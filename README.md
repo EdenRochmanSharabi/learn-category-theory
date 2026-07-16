@@ -6,9 +6,11 @@ The lessons are interactive HTML pages with rendered math (KaTeX) and quizzes. T
 
 ## Lessons
 
-| # | Topic | Read |
-|---|-------|------|
-| 1 | What Is a Category? | [open lesson](https://edenrochmansharabi.github.io/learn-category-theory/lessons/0001-what-is-a-category.html) |
+Each lesson has two versions: a **readable markdown** (just click the lesson link below) and an **interactive HTML** with quizzes (via GitHub Pages).
+
+| # | Topic | Read | Interactive |
+|---|-------|------|-------------|
+| 1 | What Is a Category? | [read](lessons/0001-what-is-a-category/) | [open](https://edenrochmansharabi.github.io/learn-category-theory/lessons/0001-what-is-a-category.html) |
 
 ## Reference
 
