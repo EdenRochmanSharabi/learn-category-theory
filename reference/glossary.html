@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Category Theory Glossary</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});"></script>
+</head>
+<body>
+  <h1>Category Theory Glossary</h1>
+  <p class="lesson-meta">Living reference — updated as new terms are introduced</p>
+
+  <h2>Chapter 1: Categories, Functors, and Natural Transformations</h2>
+
+  <dl>
+    <dt><strong>Category</strong> (Leinster Def. 1.1.1)</dt>
+    <dd>A collection of <em>objects</em>, together with a collection of <em>morphisms</em> (maps/arrows) between them, a <em>composition</em> operation, and <em>identity</em> morphisms — satisfying associativity and identity laws. Notation: $\mathscr{A}$, $\mathscr{B}$, etc.</dd>
+
+    <dt><strong>Object</strong></dt>
+    <dd>A member of a category. Written $A \in \text{ob}(\mathscr{A})$ or just $A \in \mathscr{A}$. Objects need not be sets.</dd>
+
+    <dt><strong>Morphism</strong> (map, arrow)</dt>
+    <dd>A relationship from one object to another in a category. The collection of morphisms from $A$ to $B$ is written $\mathscr{A}(A, B)$ or $\text{Hom}(A, B)$. Morphisms need not be functions.</dd>
+
+    <dt><strong>Composition</strong></dt>
+    <dd>Given $f \in \mathscr{A}(A, B)$ and $g \in \mathscr{A}(B, C)$, their composite is $g \circ f \in \mathscr{A}(A, C)$. Must be associative.</dd>
+
+    <dt><strong>Identity</strong></dt>
+    <dd>For each object $A$, a morphism $1_A \in \mathscr{A}(A, A)$ such that $f \circ 1_A = f$ and $1_A \circ g = g$ for all compatible $f, g$.</dd>
+
+    <dt><strong>Domain / Codomain</strong></dt>
+    <dd>For $f \in \mathscr{A}(A, B)$: $A$ is the domain, $B$ is the codomain.</dd>
+
+    <dt><strong>Isomorphism</strong> (Leinster Def. 1.1.4)</dt>
+    <dd>A morphism $f: A \to B$ such that there exists $g: B \to A$ with $g \circ f = 1_A$ and $f \circ g = 1_B$. We write $A \cong B$.</dd>
+
+    <dt><strong>Commutative diagram</strong></dt>
+    <dd>A diagram of objects and morphisms where all paths between the same two objects yield the same composite morphism.</dd>
+  </dl>
+
+  <h3>Named Categories</h3>
+  <table>
+    <thead><tr><th>Name</th><th>Objects</th><th>Morphisms</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Set</strong></td><td>Sets</td><td>Functions</td></tr>
+      <tr><td><strong>Grp</strong></td><td>Groups</td><td>Group homomorphisms</td></tr>
+      <tr><td><strong>Vect</strong>$_k$</td><td>Vector spaces over $k$</td><td>Linear maps</td></tr>
+      <tr><td><strong>Top</strong></td><td>Topological spaces</td><td>Continuous maps</td></tr>
+      <tr><td><strong>Ring</strong></td><td>Rings</td><td>Ring homomorphisms</td></tr>
+    </tbody>
+  </table>
+
+  <style>
+    dl { margin: 1rem 0; }
+    dt { margin-top: 1rem; font-family: var(--sans); }
+    dd { margin-left: 1.5rem; margin-top: 0.2rem; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-family: var(--sans); font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.4rem 0.8rem; text-align: left; }
+    th { background: var(--accent-light); }
+  </style>
+</body>
+</html>
