@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 3 — Functors: Maps Between Categories</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});"></script>
+  <script defer src="../assets/quiz.js"></script>
+</head>
+<body>
+
+  <h1>Lesson 3: Functors — Maps Between Categories</h1>
+  <p class="lesson-meta">
+    Leinster, <em>Basic Category Theory</em> — Section 1.2<br>
+    Reference: <a href="../reference/glossary.html">Glossary</a>
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Why Functors?</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    En la Leccion 1, definimos las <strong>categories</strong>: mundos de objetos y morphisms con composicion asociativa e identidades. En la Leccion 2, vimos que las categorias estan en <em>todas partes</em> — grupos, monoides, preordenes, categorias discretas, categorias opuestas. Ahora la pregunta natural:
+  </p>
+
+  <p>
+    <strong>¿Como se relacionan diferentes categorias entre si?</strong>
+  </p>
+
+  <p>
+    Ya hemos visto este patron antes. Cada vez que inventamos un nuevo tipo de estructura matematica, la siguiente pregunta es: "¿cuales son los mapas entre estas estructuras?"
+  </p>
+  <ul>
+    <li>Cuando teniamos <strong>conjuntos</strong>, preguntamos "¿cuales son los mapas entre conjuntos?" La respuesta: <strong>funciones</strong>.</li>
+    <li>Cuando teniamos <strong>grupos</strong>, preguntamos "¿cuales son los mapas entre grupos?" La respuesta: <strong>homomorfismos</strong> — funciones que preservan la operacion del grupo.</li>
+    <li>Cuando teniamos <strong>espacios vectoriales</strong>, preguntamos "¿cuales son los mapas entre espacios vectoriales?" La respuesta: <strong>mapas lineales</strong> — funciones que preservan la suma y el escalamiento.</li>
+  </ul>
+  <p>
+    Ahora tenemos <strong>categorias</strong>. Son objetos matematicos con estructura (objetos, morphisms, composicion, identidades). Entonces debemos preguntar:
+  </p>
+  <p style="text-align: center; font-size: 1.1rem;">
+    <strong>"¿Cuales son los mapas entre categorias?"</strong>
+  </p>
+  <p>
+    La respuesta es: <strong>functors</strong> (funtores). Un functor es un mapa de una categoria a otra que <strong>preserva toda la estructura</strong> — objetos, morphisms, composicion e identidades. Es una "traduccion sistematica" entre dos mundos matematicos.
+  </p>
+
+  <p>
+    Y aqui es donde la teoria de categorias empieza a mostrar su verdadero poder. Los functors nos permiten <strong>conectar</strong> areas de las matematicas que parecen completamente diferentes. Son los "puentes" entre mundos.
+  </p>
+
+  <div class="remark">
+    <strong>Historical note — Why category theory was invented</strong>
+    <p>Las categorias, los functors, y las natural transformations fueron inventados en la decada de 1940 por Samuel Eilenberg y Saunders Mac Lane. Su motivacion original era definir con precision que significa que un mapa sea "natural" (natural transformation — que veremos en la Leccion 4). Pero para definir "natural transformation", necesitaban primero definir "functor", y para definir "functor" necesitaban definir "category". Asi que toda la teoria se construyo de abajo hacia arriba, con el objetivo final de hacer precisa una idea intuitiva.</p>
+    <p>Es como construir un rascacielos: las categorias son los cimientos, los functors son la estructura, y las natural transformations son el edificio que querian construir desde el principio.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Building the Definition — Piece by Piece</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Supongamos que tenemos dos categorias $\mathscr{A}$ y $\mathscr{B}$. Un functor $F: \mathscr{A} \to \mathscr{B}$ es un "mapa" de la primera a la segunda. ¿Que necesita hacer? Recordemos que una categoria consiste en objetos, morphisms, composicion e identidades. El functor debe "traducir" cada uno de estos ingredientes:
+  </p>
+
+  <h3>Piece 1: A function on objects</h3>
+
+  <p>
+    A cada objeto $A$ de la categoria $\mathscr{A}$, el functor asigna un objeto $F(A)$ en la categoria $\mathscr{B}$.
+  </p>
+  <p>
+    <strong>Intuicion:</strong> el functor traduce las "cosas" de un mundo a las "cosas" del otro. Si $\mathscr{A}$ es el mundo de los grupos y $\mathscr{B}$ es el mundo de los conjuntos, el functor toma un grupo y le asigna un conjunto.
+  </p>
+
+  <h3>Piece 2: A function on morphisms</h3>
+
+  <p>
+    A cada morphism $f: A \to A'$ en $\mathscr{A}$, el functor asigna un morphism $F(f): F(A) \to F(A')$ en $\mathscr{B}$.
+  </p>
+  <p>
+    <strong>Observa algo crucial:</strong> si $f$ va de $A$ a $A'$ en $\mathscr{A}$, entonces $F(f)$ va de $F(A)$ a $F(A')$ en $\mathscr{B}$. Los dominios y codominios se traducen correctamente. El functor no solo traduce objetos y flechas por separado — traduce <em>las conexiones</em> de forma coherente.
+  </p>
+  <p>
+    <strong>Intuicion:</strong> el functor traduce tambien las "relaciones" entre cosas. No basta con traducir los sustantivos de un idioma; hay que traducir tambien los verbos, y hacerlo de forma consistente.
+  </p>
+
+  <h3>Piece 3 (Axiom): Preservation of composition</h3>
+
+  <p>
+    Si tenemos morphisms $A \xrightarrow{f} A' \xrightarrow{g} A''$ en $\mathscr{A}$, entonces:
+  </p>
+  $$F(g \circ f) = F(g) \circ F(f)$$
+  <p>
+    <strong>¿Que dice esto?</strong> Que hay dos maneras de ir de $A$ a $A''$ y traducir:
+  </p>
+  <ol>
+    <li><strong>Componer primero, traducir despues:</strong> componer $f$ y $g$ en $\mathscr{A}$ (obteniendo $g \circ f$) y luego aplicar $F$ para obtener $F(g \circ f)$ en $\mathscr{B}$.</li>
+    <li><strong>Traducir primero, componer despues:</strong> aplicar $F$ a cada morphism por separado (obteniendo $F(f)$ y $F(g)$ en $\mathscr{B}$) y luego componerlos alli: $F(g) \circ F(f)$.</li>
+  </ol>
+  <p>
+    Ambas maneras dan el mismo resultado. El functor "respeta" la composicion.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy</strong>
+    <p>Imagina que tienes dos APIs y un "adaptador" entre ellas. El axioma de composicion dice que si encadenas dos llamadas en la API original y luego traduces el resultado, obtienes lo mismo que si traduces cada llamada y las encadenas en la API destino. Es una garantia de <strong>consistencia</strong>: el adaptador no introduce errores al convertir operaciones compuestas.</p>
+  </div>
+
+  <h3>Piece 4 (Axiom): Preservation of identities</h3>
+
+  <p>
+    Para cada objeto $A$ de $\mathscr{A}$:
+  </p>
+  $$F(1_A) = 1_{F(A)}$$
+  <p>
+    <strong>¿Que dice esto?</strong> Que "no hacer nada" en $\mathscr{A}$ se traduce a "no hacer nada" en $\mathscr{B}$. El morphism identidad de $A$ se mapea al morphism identidad de $F(A)$.
+  </p>
+  <p>
+    Esto es natural: si traduces la frase "quedate quieto" del espanol al ingles, deberias obtener "stay still", no "da tres pasos al norte". Traducir la inaccion debe dar inaccion.
+  </p>
+
+  <h3>Visualizing a functor</h3>
+
+  <p>
+    Aqui hay un diagrama que muestra como un functor $F$ traduce una composicion. A la izquierda esta la categoria $\mathscr{A}$, a la derecha la categoria $\mathscr{B}$:
+  </p>
+
+  <div class="diagram">
+    <svg width="500" height="200" viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+        <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2c5aa0"/>
+        </marker>
+      </defs>
+
+      <!-- Category A label -->
+      <text x="80" y="18" font-family="sans-serif" font-size="14" fill="#666" text-anchor="middle">Category A</text>
+
+      <!-- Objects in A -->
+      <text x="30" y="65" font-family="serif" font-style="italic" font-size="18">A</text>
+      <text x="120" y="65" font-family="serif" font-style="italic" font-size="18">A'</text>
+      <text x="75" y="165" font-family="serif" font-style="italic" font-size="18">A''</text>
+
+      <!-- Morphisms in A -->
+      <line x1="47" y1="58" x2="115" y2="58" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+      <text x="80" y="50" font-family="serif" font-style="italic" font-size="14" text-anchor="middle">f</text>
+
+      <line x1="128" y1="75" x2="95" y2="148" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+      <text x="120" y="118" font-family="serif" font-style="italic" font-size="14">g</text>
+
+      <line x1="38" y1="75" x2="72" y2="148" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+      <text x="38" y="118" font-family="serif" font-style="italic" font-size="14">g&#8728;f</text>
+
+      <!-- Big arrow F -->
+      <line x1="195" y1="100" x2="275" y2="100" stroke="#2c5aa0" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+      <text x="235" y="90" font-family="sans-serif" font-weight="bold" font-size="16" fill="#2c5aa0" text-anchor="middle">F</text>
+
+      <!-- Category B label -->
+      <text x="390" y="18" font-family="sans-serif" font-size="14" fill="#666" text-anchor="middle">Category B</text>
+
+      <!-- Objects in B -->
+      <text x="310" y="65" font-family="serif" font-style="italic" font-size="16">F(A)</text>
+      <text x="415" y="65" font-family="serif" font-style="italic" font-size="16">F(A')</text>
+      <text x="355" y="165" font-family="serif" font-style="italic" font-size="16">F(A'')</text>
+
+      <!-- Morphisms in B -->
+      <line x1="345" y1="58" x2="410" y2="58" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+      <text x="377" y="50" font-family="serif" font-style="italic" font-size="13" text-anchor="middle">F(f)</text>
+
+      <line x1="432" y1="75" x2="393" y2="148" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+      <text x="422" y="118" font-family="serif" font-style="italic" font-size="13">F(g)</text>
+
+      <line x1="330" y1="75" x2="362" y2="148" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+      <text x="310" y="118" font-family="serif" font-style="italic" font-size="11">F(g&#8728;f)</text>
+
+      <!-- Dashed boxes -->
+      <rect x="10" y="30" width="160" height="155" rx="8" fill="none" stroke="#ccc" stroke-width="1" stroke-dasharray="5,4"/>
+      <rect x="295" y="30" width="175" height="155" rx="8" fill="none" stroke="#ccc" stroke-width="1" stroke-dasharray="5,4"/>
+    </svg>
+  </div>
+
+  <p>
+    El axioma de composicion dice que el triangulo de la derecha conmuta: $F(g \circ f) = F(g) \circ F(f)$. El functor "preserva" la forma del diagrama.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>The Formal Definition</h2>
+  <!-- ============================================================ -->
+
+  <div class="definition">
+    <strong>Definition 1.2.1 (Functor)</strong>
+    <p>Let $\mathscr{A}$ and $\mathscr{B}$ be categories. A <strong>functor</strong> $F: \mathscr{A} \to \mathscr{B}$ consists of:</p>
+    <ul>
+      <li>A function on objects: for each $A \in \text{ob}(\mathscr{A})$, an object $F(A) \in \text{ob}(\mathscr{B})$;</li>
+      <li>A function on morphisms: for each morphism $f: A \to A'$ in $\mathscr{A}$, a morphism
+        $$F(f): F(A) \to F(A') \quad \text{in } \mathscr{B};$$
+      </li>
+    </ul>
+    <p>satisfying:</p>
+    <ul>
+      <li><strong>Preservation of composition:</strong> for all $A \xrightarrow{f} A' \xrightarrow{g} A''$ in $\mathscr{A}$,
+        $$F(g \circ f) = F(g) \circ F(f);$$
+      </li>
+      <li><strong>Preservation of identities:</strong> for all $A \in \text{ob}(\mathscr{A})$,
+        $$F(1_A) = 1_{F(A)}.$$
+      </li>
+    </ul>
+  </div>
+
+  <p>
+    Nota que los dos axiomas son exactamente las condiciones de "structure-preserving map". En la Leccion 1 vimos que las dos piezas fundamentales de estructura de una categoria son la composicion y las identidades. Un functor preserva exactamente esas dos cosas — nada mas y nada menos.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Forgetful Functors — Learning to Forget</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Los ejemplos mas faciles de functors son los que "olvidan" estructura. Esto suena raro — ¿por que querriamos olvidar informacion? Pero resulta ser extremadamente util.
+  </p>
+
+  <h3>Example 1: The forgetful functor $U: \mathbf{Grp} \to \mathbf{Set}$</h3>
+
+  <p>
+    Recuerda de la Leccion 1: un <strong>grupo</strong> es un conjunto $G$ junto con una operacion (como la suma o la multiplicacion) que satisface asociatividad, tiene un elemento neutro, y cada elemento tiene inverso. Un <strong>homomorfismo de grupos</strong> es una funcion entre grupos que preserva la operacion: $\phi(a \cdot b) = \phi(a) \cdot \phi(b)$.
+  </p>
+  <p>
+    El functor $U: \mathbf{Grp} \to \mathbf{Set}$ toma un grupo y "olvida" que es un grupo, recordando solo el conjunto subyacente:
+  </p>
+  <ul>
+    <li><strong>En objetos:</strong> $U(G, \cdot) = G$ — toma un grupo y devuelve su conjunto de elementos, ignorando la operacion.</li>
+    <li><strong>En morphisms:</strong> $U(\phi) = \phi$ — toma un homomorfismo y lo trata como una funcion ordinaria, olvidando que preserva la operacion del grupo.</li>
+  </ul>
+
+  <div class="example">
+    <strong>Concrete example — Forgetting the group structure of the integers</strong>
+    <p>Considera el grupo $(\mathbb{Z}, +)$ — los numeros enteros con la suma. Al aplicar el functor de olvido:</p>
+    $$U(\mathbb{Z}, +) = \mathbb{Z}$$
+    <p>El resultado es simplemente $\mathbb{Z}$ como conjunto: la coleccion $\{\ldots, -2, -1, 0, 1, 2, \ldots\}$, pero ya no "recordamos" que podemos sumar estos numeros.</p>
+    <p>Ahora considera el homomorfismo "multiplicar por 2":</p>
+    $$\phi: (\mathbb{Z}, +) \to (\mathbb{Z}, +), \quad \phi(n) = 2n$$
+    <p>(Es un homomorfismo porque $\phi(a + b) = 2(a+b) = 2a + 2b = \phi(a) + \phi(b)$.)</p>
+    <p>Al aplicar $U$:</p>
+    $$U(\phi) = \phi: \mathbb{Z} \to \mathbb{Z}, \quad n \mapsto 2n$$
+    <p>Es la misma regla "$n \mapsto 2n$", pero ahora la vemos simplemente como una funcion de conjuntos. Hemos "olvidado" que preserva la suma.</p>
+  </div>
+
+  <p>
+    <strong>¿Por que es un functor?</strong> Verifiquemos los dos axiomas:
+  </p>
+  <ul>
+    <li><strong>Preserva composicion:</strong> si $\phi: G \to H$ y $\psi: H \to K$ son homomorfismos, entonces $U(\psi \circ \phi)$ es la funcion $\psi \circ \phi$, y $U(\psi) \circ U(\phi)$ es componer las funciones $\psi$ y $\phi$. Son la misma cosa: la composicion de funciones no cambia al "olvidar" que son homomorfismos.</li>
+    <li><strong>Preserva identidades:</strong> $U(1_G)$ es la funcion identidad en $G$, que es la misma que $1_{U(G)} = 1_G$.</li>
+  </ul>
+
+  <h3>Example 2: The forgetful functor $U: \mathbf{Vect}_\mathbb{R} \to \mathbf{Set}$</h3>
+
+  <p>
+    Recuerda: un <strong>espacio vectorial</strong> (sobre $\mathbb{R}$) es un conjunto de "vectores" que puedes sumar entre si y multiplicar por numeros reales. Un <strong>mapa lineal</strong> entre espacios vectoriales es una funcion que preserva la suma y el escalamiento: $T(u + v) = T(u) + T(v)$ y $T(cv) = cT(v)$.
+  </p>
+  <p>
+    El functor $U: \mathbf{Vect}_\mathbb{R} \to \mathbf{Set}$ funciona asi:
+  </p>
+  <ul>
+    <li><strong>En objetos:</strong> $U(V) = V$ — toma un espacio vectorial y devuelve su conjunto de vectores, olvidando que puedes sumarlos o escalarlos.</li>
+    <li><strong>En morphisms:</strong> $U(T) = T$ — toma un mapa lineal y lo trata como una funcion ordinaria, olvidando que es lineal.</li>
+  </ul>
+
+  <div class="example">
+    <strong>Concrete example — Forgetting that R^2 is a vector space</strong>
+    <p>Considera $\mathbb{R}^2$ como espacio vectorial: los pares $(x, y)$ donde podemos sumar $(1, 3) + (2, -1) = (3, 2)$ y escalar $5 \cdot (1, 2) = (5, 10)$.</p>
+    <p>Al aplicar $U$:</p>
+    $$U(\mathbb{R}^2) = \mathbb{R}^2 \text{ (como conjunto)}$$
+    <p>El resultado es el conjunto de todos los pares de numeros reales. Pero ya no "recordamos" que podemos sumarlos o escalarlos — es solo una coleccion de pares.</p>
+    <p>Y si tenemos el mapa lineal $T: \mathbb{R}^2 \to \mathbb{R}^3$ definido por $T(x, y) = (x, y, x + y)$:</p>
+    $$U(T): \mathbb{R}^2 \to \mathbb{R}^3, \quad (x, y) \mapsto (x, y, x + y)$$
+    <p>La misma regla, pero ahora vista como una funcion entre conjuntos, sin recordar que es lineal.</p>
+  </div>
+
+  <h3>Why is "forgetting" useful?</h3>
+
+  <p>
+    Olvidar estructura es util porque simplifica las cosas. A veces quieres ignorar los detalles extra para ver la imagen general. Si tienes un grupo complicado, a veces ayuda preguntarse: "olvidando la operacion del grupo, ¿cuantos elementos tiene el conjunto subyacente?"
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy — Upcasting</strong>
+    <p>En programacion, esto es como <strong>upcasting</strong>: tratar un tipo especifico como un tipo mas general. Si tienes una clase <code>SortedList</code> que extiende <code>List</code>, puedes "olvidar" que esta ordenada y tratarla como un <code>List</code> normal. Si tu funcion solo necesita un <code>Iterable</code>, puedes "olvidar" aun mas estructura. Cada vez que haces upcasting, estas aplicando un functor de olvido:</p>
+    <pre>def process(items: Iterable[int]):  # "olvida" que es un SortedList
+    for x in items:
+        print(x)</pre>
+    <p>El functor de olvido va del "mundo de SortedLists" al "mundo de Iterables", olvidando la propiedad de estar ordenado.</p>
+  </div>
+
+  <p>
+    Hay muchos functors de olvido: $U: \mathbf{Grp} \to \mathbf{Set}$, $U: \mathbf{Vect}_\mathbb{R} \to \mathbf{Set}$, e incluso "olvidos parciales" — por ejemplo, un functor que toma un anillo (un conjunto con dos operaciones: suma y multiplicacion) y olvida la multiplicacion, quedandose solo con el grupo aditivo. El patron es siempre el mismo: tomas algo con mucha estructura y olvidas parte de ella.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Free Functors — Building Structure from Scratch</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Los functors de olvido tienen un "opuesto" intuitivo: los <strong>free functors</strong> (functors libres). En vez de olvidar estructura, los functors libres <em>anaden</em> estructura de la forma mas economica posible.
+  </p>
+
+  <h3>The free vector space functor $F: \mathbf{Set} \to \mathbf{Vect}_\mathbb{R}$</h3>
+
+  <p>
+    Pregunta: dado un conjunto $S$ (sin ninguna estructura algebraica), ¿cual es el espacio vectorial mas "simple" o "economico" que podemos construir a partir de $S$?
+  </p>
+  <p>
+    La respuesta: el <strong>free vector space</strong> (espacio vectorial libre) sobre $S$, que escribimos $F(S)$. La idea es tratar los elementos de $S$ como si fueran vectores "basicos" (una base), y luego dejar que la gente sume y escale estos vectores libremente.
+  </p>
+
+  <div class="example">
+    <strong>Concrete example — The free vector space on {a, b, c}</strong>
+    <p>Sea $S = \{a, b, c\}$, un conjunto de tres elementos (son solo etiquetas; podrian ser colores, nombres, lo que quieras).</p>
+    <p>El espacio vectorial libre $F(S)$ consiste en todas las <strong>combinaciones lineales formales</strong> de los elementos de $S$. Una combinacion lineal formal es una expresion de la forma:</p>
+    $$x_1 \cdot a + x_2 \cdot b + x_3 \cdot c \quad \text{donde } x_1, x_2, x_3 \in \mathbb{R}$$
+    <p>Ejemplos concretos de elementos de $F(S)$:</p>
+    <ul>
+      <li>$3a + (-2)b + 0.5c$</li>
+      <li>$0a + 0b + 7c = 7c$</li>
+      <li>$1a + 0b + 0c = a$ (el propio $a$ es un vector en este espacio)</li>
+      <li>$0a + 0b + 0c = \mathbf{0}$ (el vector cero)</li>
+    </ul>
+    <p>Puedes sumar estos vectores:</p>
+    $$(3a + 2b) + (a - b + 4c) = 4a + b + 4c$$
+    <p>Y escalarlos:</p>
+    $$5 \cdot (3a + 2b) = 15a + 10b$$
+    <p>Exactamente como con vectores normales, pero usando $a$, $b$, $c$ como "ejes" en lugar de $e_1$, $e_2$, $e_3$.</p>
+    <p>Como $S$ tiene 3 elementos, el espacio $F(S)$ tiene dimension 3. De hecho, $F(\{a, b, c\}) \cong \mathbb{R}^3$, donde la correspondencia es $a \leftrightarrow (1,0,0)$, $b \leftrightarrow (0,1,0)$, $c \leftrightarrow (0,0,1)$.</p>
+    <p>En general: si $S$ tiene $n$ elementos, entonces $F(S) \cong \mathbb{R}^n$.</p>
+  </div>
+
+  <div class="example">
+    <strong>Concrete example — Two elements</strong>
+    <p>Si $S = \{a, b\}$, entonces:</p>
+    $$F(\{a, b\}) = \{x \cdot a + y \cdot b : x, y \in \mathbb{R}\} \cong \mathbb{R}^2$$
+    <p>El espacio de todas las combinaciones lineales de $a$ y $b$, que es simplemente un plano (dos dimensiones), con $a$ y $b$ como base.</p>
+  </div>
+
+  <p>
+    <strong>¿Y que hace $F$ con las funciones?</strong> Aqui es donde el functor se vuelve realmente interesante. Si tenemos una funcion $f: S \to S'$ entre conjuntos, el functor produce un mapa lineal $F(f): F(S) \to F(S')$ que "extiende $f$ linealmente":
+  </p>
+
+  <div class="example">
+    <strong>Concrete example — Extending a function linearly</strong>
+    <p>Sean $S = \{a, b\}$ y $S' = \{x, y, z\}$, y sea la funcion $f: S \to S'$ dada por $f(a) = x$, $f(b) = z$.</p>
+    <p>El mapa lineal $F(f): F(S) \to F(S')$ extiende $f$ asi: para cualquier combinacion lineal en $F(S)$, aplica $f$ a cada "vector base" y distribuye los coeficientes:</p>
+    $$F(f)(3a + 2b) = 3 \cdot f(a) + 2 \cdot f(b)
+    = 3x + 2z$$
+    <p>Mas generalmente:</p>
+    $$F(f)(r_1 a + r_2 b)
+    = r_1 \cdot f(a) + r_2 \cdot f(b)
+    = r_1 x + r_2 z$$
+    <p>Esto es un mapa lineal de $F(S) \cong \mathbb{R}^2$ a $F(S') \cong \mathbb{R}^3$, representado por la matriz:</p>
+    $$\begin{pmatrix} 1 & 0 \\ 0 & 0 \\ 0 & 1 \end{pmatrix}$$
+    <p>(La columna 1 dice a donde va $a$: al vector $(1, 0, 0) = x$. La columna 2 dice a donde va $b$: al vector $(0, 0, 1) = z$.)</p>
+  </div>
+
+  <p>
+    <strong>¿Por que es un functor?</strong> Verifica:
+  </p>
+  <ul>
+    <li><strong>Preserva composicion:</strong> si $f: S \to S'$ y $g: S' \to S''$, extender $g \circ f$ linealmente da lo mismo que extender $f$ y luego $g$. En formulas: $F(g \circ f)(r_1 a + r_2 b) = r_1 (g \circ f)(a) + r_2 (g \circ f)(b) = r_1 g(f(a)) + r_2 g(f(b))$, que es lo mismo que $F(g)(F(f)(r_1 a + r_2 b))$.</li>
+    <li><strong>Preserva identidades:</strong> extender la funcion identidad linealmente da la identidad lineal.</li>
+  </ul>
+
+  <h3>Why "free" constructions matter</h3>
+
+  <p>
+    El functor libre $F$ construye un espacio vectorial de la forma mas <em>economica</em> posible. Dado un conjunto $S$, el espacio $F(S)$ contiene exactamente lo que es forzado por los axiomas de espacio vectorial (suma y escalamiento) y nada mas. No se imponen relaciones extra entre los elementos.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy — Wrapping data in a container</strong>
+    <p>La construccion libre es como envolver datos crudos en un contenedor que anade estructura. Dado un conjunto de etiquetas $\{$feature_1, feature_2, feature_3$\}$, el espacio vectorial libre es como crear un <code>DataFrame</code> donde cada etiqueta se convierte en una columna — has anadido estructura algebraica (puedes sumar filas, escalarlas) a simples nombres.</p>
+    <p>En machine learning, el <strong>one-hot encoding</strong> es exactamente la construccion libre: dado un conjunto de categorias $\{$rojo, verde, azul$\}$, asignas a cada una un vector base de $\mathbb{R}^3$: rojo $\to (1,0,0)$, verde $\to (0,1,0)$, azul $\to (0,0,1)$. Esto te permite hacer operaciones lineales (como promedios ponderados) con datos categoricos.</p>
+  </div>
+
+  <p>
+    Este par de functors — el functor libre $F: \mathbf{Set} \to \mathbf{Vect}_\mathbb{R}$ y el functor de olvido $U: \mathbf{Vect}_\mathbb{R} \to \mathbf{Set}$ — estan intimamente conectados. Esta conexion tiene un nombre: son <strong>adjoints</strong> (adjuntos). Es uno de los conceptos mas profundos del curso, y lo estudiaremos en detalle mas adelante (Capitulo 2 de Leinster).
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Functors in Special Cases — Unifying Many Concepts</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Esta es una de las ideas mas importantes de la leccion. En la Leccion 2 vimos que muchas estructuras conocidas son realmente categorias "disfrazadas": los grupos son categorias de un solo objeto, los preordenes son categorias con a lo sumo un morphism entre cada par de objetos. Ahora veremos que los "mapas" conocidos entre estas estructuras son realmente functors "disfrazados".
+  </p>
+
+  <h3>Functors between groups = group homomorphisms</h3>
+
+  <p>
+    Recuerda de la Leccion 2: un <strong>grupo</strong> $(G, \cdot)$ se puede ver como una categoria $\mathscr{G}$ con:
+  </p>
+  <ul>
+    <li>Un solo objeto (llamemoslo $\bullet$)</li>
+    <li>Un morphism por cada elemento $g \in G$ (morphism $g: \bullet \to \bullet$)</li>
+    <li>La composicion es la operacion del grupo: $g' \circ g = g' \cdot g$</li>
+    <li>La identidad es el elemento neutro del grupo: $1_\bullet = e$</li>
+    <li>Cada morphism es un isomorfismo (porque cada elemento tiene inverso)</li>
+  </ul>
+
+  <p>
+    Ahora, sean $(G, \cdot)$ y $(H, \star)$ dos grupos, vistos como categorias $\mathscr{G}$ y $\mathscr{H}$. ¿Que es un functor $F: \mathscr{G} \to \mathscr{H}$?
+  </p>
+
+  <p><strong>En objetos:</strong> $F$ debe enviar el unico objeto $\bullet$ de $\mathscr{G}$ al unico objeto $\bullet$ de $\mathscr{H}$. No hay eleccion aqui — solo hay un objeto en cada categoria.</p>
+
+  <p><strong>En morphisms:</strong> $F$ asigna a cada morphism $g$ de $\mathscr{G}$ (es decir, a cada elemento $g \in G$) un morphism $F(g)$ de $\mathscr{H}$ (es decir, un elemento $F(g) \in H$). Asi que $F$ es simplemente una funcion $F: G \to H$.</p>
+
+  <p><strong>Axioma de composicion:</strong> $F(g' \circ g) = F(g') \circ F(g)$. Pero la composicion en $\mathscr{G}$ es la operacion del grupo $G$, y la composicion en $\mathscr{H}$ es la operacion del grupo $H$. Asi que esto dice:</p>
+  $$F(g' \cdot g) = F(g') \star F(g)$$
+  <p>
+    Esto es exactamente la condicion de <strong>homomorfismo de grupos</strong>: la funcion $F$ preserva la operacion.
+  </p>
+
+  <p><strong>Axioma de identidades:</strong> $F(e_G) = e_H$. (En realidad, esto ya se sigue de la condicion de homomorfismo, pero aqui viene "gratis" del axioma de functor.)</p>
+
+  <div class="example">
+    <strong>Example — The determinant as a functor</strong>
+    <p>El determinante $\det: \text{GL}_n(\mathbb{R}) \to (\mathbb{R}\setminus\{0\}, \times)$ es un homomorfismo de grupos porque $\det(AB) = \det(A) \cdot \det(B)$. Visto como functor entre categorias de un solo objeto, simplemente dice: traduce cada "morphism" (matriz invertible) a un "morphism" (numero real no cero), preservando la composicion (multiplicacion).</p>
+  </div>
+
+  <div class="remark">
+    <strong>The key insight</strong>
+    <p>No tuvimos que inventar una definicion nueva de "homomorfismo de grupos". El concepto general de functor, cuando se aplica al caso particular de grupos-como-categorias, <em>automaticamente reproduce</em> la nocion de homomorfismo de grupos. El concepto de functor es mas general y lo contiene como caso particular.</p>
+  </div>
+
+  <h3>Functors between preorders = order-preserving maps</h3>
+
+  <p>
+    Recuerda de la Leccion 2: un <strong>preorden</strong> $(A, \leq)$ (un conjunto $A$ con una relacion $\leq$ que es reflexiva y transitiva) se puede ver como una categoria donde:
+  </p>
+  <ul>
+    <li>Los objetos son los elementos de $A$</li>
+    <li>Existe exactamente un morphism $a \to a'$ si $a \leq a'$, y ningun morphism si $a \not\leq a'$</li>
+    <li>La composicion y las identidades vienen de la transitividad y reflexividad</li>
+  </ul>
+
+  <p>
+    Ahora, sean $(A, \leq)$ y $(B, \leq)$ dos preordenes, vistos como categorias. ¿Que es un functor $F$ de uno al otro?
+  </p>
+
+  <p><strong>En objetos:</strong> $F$ asigna a cada elemento $a \in A$ un elemento $F(a) \in B$. Es simplemente una funcion $f: A \to B$.</p>
+
+  <p><strong>En morphisms:</strong> si existe un morphism $a \to a'$ en $(A, \leq)$ (es decir, si $a \leq a'$), entonces $F$ debe enviar ese morphism a un morphism $F(a) \to F(a')$ en $(B, \leq)$ (es decir, debe ocurrir que $F(a) \leq F(a')$). Asi que:</p>
+  $$a \leq a' \implies F(a) \leq F(a')$$
+  <p>
+    Esto es exactamente la definicion de una <strong>funcion que preserva el orden</strong> (order-preserving map, tambien llamada funcion monotona).
+  </p>
+
+  <div class="example">
+    <strong>Concrete example — An order-preserving map</strong>
+    <p>Sea $A = \{1, 2, 3\}$ con el orden usual $1 \leq 2 \leq 3$, y $B = \{10, 20, 30, 40\}$ con el orden usual.</p>
+    <p>La funcion $f(1) = 10$, $f(2) = 20$, $f(3) = 40$ preserva el orden:</p>
+    <ul>
+      <li>$1 \leq 2$ y $f(1) = 10 \leq 20 = f(2)$ &#10003;</li>
+      <li>$2 \leq 3$ y $f(2) = 20 \leq 40 = f(3)$ &#10003;</li>
+      <li>$1 \leq 3$ y $f(1) = 10 \leq 40 = f(3)$ &#10003;</li>
+    </ul>
+    <p>Asi que $f$ es un functor entre estos preordenes vistos como categorias.</p>
+    <p>En cambio, $g(1) = 30$, $g(2) = 10$, $g(3) = 40$ <strong>no</strong> preserva el orden: $1 \leq 2$ pero $g(1) = 30 \not\leq 10 = g(2)$. Asi que $g$ no es un functor.</p>
+  </div>
+
+  <p>
+    Los axiomas de composicion e identidades del functor se satisfacen automaticamente aqui, porque en un preorden hay a lo sumo un morphism entre cada par de objetos — no hay nada que verificar.
+  </p>
+
+  <h3>Functors between monoids = monoid homomorphisms</h3>
+
+  <p>
+    Recuerda de la Leccion 2: un <strong>monoide</strong> es como un grupo, pero sin la exigencia de inversas. Es un conjunto $M$ con una operacion asociativa y un elemento neutro. Se puede ver como una categoria con un solo objeto, donde los morphisms son los elementos de $M$.
+  </p>
+  <p>
+    Por el mismo razonamiento que usamos para grupos, un functor entre monoides-como-categorias es exactamente un <strong>homomorfismo de monoides</strong>: una funcion $f: M \to N$ tal que $f(a \cdot b) = f(a) \cdot f(b)$ y $f(e_M) = e_N$.
+  </p>
+
+  <h3>The unification table</h3>
+
+  <p>
+    Aqui esta el resumen, que muestra el poder unificador del concepto de functor:
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Categories are...</th><th>Functors between them are...</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>General categories</td><td>Functors (Def. 1.2.1)</td></tr>
+      <tr><td>Groups (one-object categories with all isos)</td><td>Group homomorphisms</td></tr>
+      <tr><td>Monoids (one-object categories)</td><td>Monoid homomorphisms</td></tr>
+      <tr><td>Preorders (at most one morphism per pair)</td><td>Order-preserving maps</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    <strong>Este es el poder de la abstraccion:</strong> un solo concepto (functor) <em>unifica</em> cuatro nociones diferentes de "mapa que preserva estructura". No necesitas recordar cuatro definiciones separadas — el concepto de functor las contiene todas. Y si manana alguien inventa un nuevo tipo de estructura que resulta ser una categoria, automaticamente sabemos que son los "mapas correctos" entre esas estructuras: son los functors.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Functors in Programming</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Si has trabajado con programacion funcional (Haskell, Scala, o incluso Python con <code>map</code>), ya has usado functors sin saberlo. Veamos por que.
+  </p>
+
+  <p>
+    Hay una categoria importante en programacion:
+  </p>
+  <ul>
+    <li><strong>Objetos:</strong> los tipos (<code>int</code>, <code>str</code>, <code>List[int]</code>, <code>Optional[str]</code>, ...)</li>
+    <li><strong>Morphisms:</strong> las funciones entre tipos (una funcion <code>f: A -> B</code>)</li>
+    <li><strong>Composicion:</strong> componer funciones: <code>g(f(x))</code></li>
+    <li><strong>Identidad:</strong> <code>lambda x: x</code></li>
+  </ul>
+  <p>
+    (Esto es esencialmente la categoria <strong>Set</strong>, o mas precisamente, una categoria de tipos y funciones puras.)
+  </p>
+
+  <p>
+    Un <strong>functor en programacion</strong> es un type constructor $F$ que:
+  </p>
+  <ol>
+    <li><strong>En tipos (objetos):</strong> toma un tipo <code>T</code> y produce un nuevo tipo <code>F[T]</code>.</li>
+    <li><strong>En funciones (morphisms):</strong> dada una funcion <code>f: A -> B</code>, produce una funcion <code>map(f): F[A] -> F[B]</code>.</li>
+    <li><strong>Preserva composicion:</strong> <code>map(g . f) = map(g) . map(f)</code>.</li>
+    <li><strong>Preserva identidad:</strong> <code>map(id) = id</code>.</li>
+  </ol>
+
+  <h3>Example: <code>List</code> is a functor</h3>
+
+  <div class="example">
+    <strong>Example — The List functor</strong>
+    <p><strong>En tipos:</strong> <code>List</code> toma un tipo <code>T</code> y produce el tipo <code>List[T]</code>.</p>
+    <ul>
+      <li><code>int</code> $\mapsto$ <code>List[int]</code></li>
+      <li><code>str</code> $\mapsto$ <code>List[str]</code></li>
+    </ul>
+    <p><strong>En funciones:</strong> dada <code>f: int -> str</code> (por ejemplo, <code>f = str</code>, que convierte numeros a texto), <code>List</code> la convierte en <code>map(f): List[int] -> List[str]</code>, que aplica <code>f</code> a cada elemento:</p>
+    <pre>xs = [1, 2, 3]          # List[int]
+f = str                  # int -> str
+list(map(f, xs))         # ["1", "2", "3"]  -- List[str]</pre>
+    <p><strong>Preserva composicion:</strong></p>
+    <pre>f = lambda x: x + 1     # int -> int
+g = lambda x: x * 2     # int -> int
+xs = [1, 2, 3]
+
+# Compose first, then map:
+list(map(lambda x: g(f(x)), xs))    # [4, 6, 8]
+
+# Map each, then compose:
+list(map(g, list(map(f, xs))))      # [4, 6, 8]
+
+# Same result!</pre>
+    <p><strong>Preserva identidad:</strong></p>
+    <pre>list(map(lambda x: x, [1, 2, 3]))  # [1, 2, 3] -- no change</pre>
+  </div>
+
+  <h3>Other programming functors</h3>
+
+  <div class="example">
+    <strong>Example — Optional / Maybe is a functor</strong>
+    <p><code>Optional</code> (en Python) o <code>Maybe</code> (en Haskell) toma un tipo <code>T</code> y produce <code>Optional[T]</code> — un valor que puede ser de tipo <code>T</code> o puede ser <code>None</code>.</p>
+    <p><strong>En tipos:</strong> <code>int</code> $\mapsto$ <code>Optional[int]</code>.</p>
+    <p><strong>En funciones:</strong> si <code>f: A -> B</code>, entonces <code>map(f)</code> aplica <code>f</code> al valor si existe, y devuelve <code>None</code> si no hay valor:</p>
+    <pre>def fmap(f, opt):
+    if opt is None:
+        return None
+    return f(opt)
+
+fmap(str, 42)       # "42"
+fmap(str, None)     # None</pre>
+    <p>Esto preserva composicion e identidad (verificalo mentalmente). Es un functor.</p>
+  </div>
+
+  <div class="remark">
+    <strong>This is not just an analogy</strong>
+    <p>Los functors en programacion no son una "analogia" con los functors matematicos — <strong>son</strong> functors matematicos. <code>List</code> es un functor de la categoria de tipos a si misma. La operacion <code>map</code> es exactamente la accion del functor sobre morphisms. Las leyes <code>map(g . f) = map(g) . map(f)</code> y <code>map(id) = id</code> son exactamente los axiomas de functor.</p>
+    <p>Esto es un ejemplo perfecto de como la teoria de categorias captura patrones que aparecen en contextos muy diferentes — el mismo concepto unifica la estructura algebraica de la matematica pura con los patrones de diseno de la programacion funcional.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Functors Preserve Isomorphisms</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Aqui hay un resultado elegante que sale gratis de los axiomas de functor:
+  </p>
+
+  <div class="theorem">
+    <strong>Proposition — Functors preserve isomorphisms</strong>
+    <p>If $F: \mathscr{A} \to \mathscr{B}$ is a functor and $f: A \to A'$ is an isomorphism in $\mathscr{A}$, then $F(f): F(A) \to F(A')$ is an isomorphism in $\mathscr{B}$.</p>
+  </div>
+
+  <p><strong>Demostracion:</strong> Si $f$ es un isomorfismo, existe $g: A' \to A$ con $g \circ f = 1_A$ y $f \circ g = 1_{A'}$. Aplicando $F$:</p>
+  $$F(g \circ f) = F(1_A)$$
+  <p>Por preservacion de composicion (lado izquierdo) y preservacion de identidades (lado derecho):</p>
+  $$F(g) \circ F(f) = 1_{F(A)}$$
+  <p>Analogamente:</p>
+  $$F(f) \circ F(g) = 1_{F(A')}$$
+  <p>
+    Asi que $F(g)$ es el inverso de $F(f)$, y por tanto $F(f)$ es un isomorfismo. $\square$
+  </p>
+
+  <p>
+    <strong>Nota:</strong> la demostracion usa <em>solo</em> los dos axiomas de functor. No necesitamos saber nada sobre las categorias especificas. Este es un resultado completamente general.
+  </p>
+
+  <div class="remark">
+    <strong>What this means in practice</strong>
+    <p>Si dos objetos son "esencialmente iguales" (isomorfos) en una categoria, entonces siguen siendo "esencialmente iguales" despues de aplicar cualquier functor. Los functors no pueden "romper" isomorfismos. Por ejemplo: si dos grupos son isomorfos, sus conjuntos subyacentes (aplicando el functor de olvido) tambien lo son — es decir, tienen la misma cantidad de elementos.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Composition of Functors and the Category CAT</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Los functors se pueden componer, exactamente como las funciones:
+  </p>
+
+  <div class="definition">
+    <strong>Definition — Composition of functors</strong>
+    <p>If $F: \mathscr{A} \to \mathscr{B}$ and $G: \mathscr{B} \to \mathscr{C}$ are functors, then their <strong>composite</strong> $G \circ F: \mathscr{A} \to \mathscr{C}$ is defined by:</p>
+    <ul>
+      <li>On objects: $(G \circ F)(A) = G(F(A))$</li>
+      <li>On morphisms: $(G \circ F)(f) = G(F(f))$</li>
+    </ul>
+  </div>
+
+  <p>
+    Esto es un functor: preserva composicion porque $F$ y $G$ la preservan, y lo mismo para identidades. (Es un buen ejercicio verificar los detalles.)
+  </p>
+
+  <p>
+    Ademas, para cada categoria $\mathscr{A}$, existe el <strong>identity functor</strong> $1_\mathscr{A}: \mathscr{A} \to \mathscr{A}$ que no cambia nada:
+  </p>
+  <ul>
+    <li>$1_\mathscr{A}(A) = A$ para cada objeto</li>
+    <li>$1_\mathscr{A}(f) = f$ para cada morphism</li>
+  </ul>
+
+  <p>
+    Ahora observa algo notable: tenemos "cosas" (categorias), "flechas" entre ellas (functors), la composicion es asociativa (por la misma razon que la composicion de funciones es asociativa), y hay identidades. Esto es...
+  </p>
+
+  <div class="remark">
+    <strong>Mind-bending observation</strong>
+    <p>Las categorias y los functors forman a su vez una categoria, llamada <strong>Cat</strong>:</p>
+    <table>
+      <tr><td><strong>Objects:</strong></td><td>Categories (all of them)</td></tr>
+      <tr><td><strong>Morphisms:</strong></td><td>Functors between categories</td></tr>
+      <tr><td><strong>Composition:</strong></td><td>Composition of functors</td></tr>
+      <tr><td><strong>Identity:</strong></td><td>Identity functor $1_\mathscr{A}$</td></tr>
+    </table>
+    <p>La teoria se estudia a si misma. Las categorias son objetos en una categoria. Los functors son morphisms en una categoria. Esto parece circular, pero es perfectamente consistente y extremadamente util: podemos aplicar el razonamiento categorico a las propias categorias.</p>
+  </div>
+
+  <p>
+    <strong>Una analogia:</strong> es como un diccionario que se define a si mismo. Un diccionario es un libro que contiene definiciones de palabras — y "diccionario" es una palabra que aparece en el propio diccionario. No hay paradoja: el diccionario es un ejemplo de la estructura que el mismo describe.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Where This Is Going</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Ahora que tenemos functors, podemos hacer la siguiente pregunta natural:
+  </p>
+  <p style="text-align: center; font-size: 1.1rem;">
+    <strong>"¿Cuales son los mapas entre functors?"</strong>
+  </p>
+  <p>
+    Dos functors $F, G: \mathscr{A} \to \mathscr{B}$ pueden ser diferentes "traducciones" de la misma categoria $\mathscr{A}$ a la misma categoria $\mathscr{B}$. ¿Hay una forma sistematica de comparar estas traducciones? La respuesta es <strong>si</strong>, y el concepto se llama <strong>natural transformation</strong> (transformacion natural). Es exactamente lo que Eilenberg y Mac Lane querian definir desde el principio.
+  </p>
+  <p>
+    Esto sera el tema de la Leccion 4. Y una vez que tengamos natural transformations, podremos hablar de <strong>equivalencia de categorias</strong> (cuando dos categorias son "esencialmente iguales") y de <strong>adjunciones</strong> (cuando dos functors son "optimos" el uno para el otro).
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Check Your Understanding</h2>
+  <!-- ============================================================ -->
+
+  <div class="quiz">
+    <p class="quiz-question">1. A functor $F: \mathscr{A} \to \mathscr{B}$ must preserve which two things?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Objects and morphisms</li>
+      <li data-correct="true">Composition and identities</li>
+      <li data-correct="false">Injections and surjections</li>
+      <li data-correct="false">Domains and codomains only</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! A functor does map objects to objects and morphisms to morphisms, but the two AXIOMS (the things it must PRESERVE) are composition and identities. These are the two structural features of a category."
+      data-incorrect="A functor maps objects to objects and morphisms to morphisms, but that's part of its data, not its axioms. The two things it must PRESERVE (the axioms) are composition: F(g ∘ f) = F(g) ∘ F(f), and identities: F(1_A) = 1_{F(A)}.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. The forgetful functor $U: \mathbf{Vect}_\mathbb{R} \to \mathbf{Set}$ sends a linear map $T: V \to W$ to...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">The zero map $0: V \to W$</li>
+      <li data-correct="false">The matrix representing $T$</li>
+      <li data-correct="true">The same function $T: V \to W$, but viewed as an ordinary function between sets (forgetting linearity)</li>
+      <li data-correct="false">The identity function on $V$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The forgetful functor 'forgets' the extra structure. A linear map is, in particular, a function. The forgetful functor simply views it as a function, ignoring the fact that it preserves addition and scalar multiplication."
+      data-incorrect="The forgetful functor 'forgets' the linear structure but keeps the underlying function. T is still the same rule assigning outputs to inputs — we just no longer remember that it's linear. Think of it as upcasting: treating a LinearMap as a plain Function.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. If $G$ and $H$ are groups viewed as one-object categories, a functor $F: G \to H$ is the same as...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">An isomorphism of groups</li>
+      <li data-correct="false">A subgroup of $H$</li>
+      <li data-correct="true">A group homomorphism $G \to H$</li>
+      <li data-correct="false">Any function $G \to H$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The functor's action on morphisms gives a function F: G → H, and the preservation-of-composition axiom F(g'g) = F(g')F(g) is exactly the homomorphism condition. The concept of functor automatically specializes to group homomorphism in this case."
+      data-incorrect="When groups are viewed as one-object categories, the functor must map morphisms (= group elements) to morphisms, and preserve composition (= the group operation). This means F(g'g) = F(g')F(g), which is exactly the definition of a group homomorphism. It doesn't have to be bijective (that would be an isomorphism), and it can't be just any function (it must preserve the operation).">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">4. If $(A, \leq)$ and $(B, \leq)$ are preorders viewed as categories, a functor from $(A, \leq)$ to $(B, \leq)$ is the same as...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Any function $A \to B$</li>
+      <li data-correct="false">A bijection $A \to B$</li>
+      <li data-correct="true">An order-preserving (monotone) function: $a \leq a' \Rightarrow f(a) \leq f(a')$</li>
+      <li data-correct="false">An order-reversing function: $a \leq a' \Rightarrow f(a) \geq f(a')$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! A morphism a → a' exists iff a ≤ a'. The functor must send existing morphisms to existing morphisms, so: if a ≤ a' then f(a) ≤ f(a'). This is exactly the condition for an order-preserving function."
+      data-incorrect="In a preorder-category, a morphism a → a' exists precisely when a ≤ a'. The functor must send each morphism to a morphism, so if there is a morphism a → a' (meaning a ≤ a'), there must be a morphism f(a) → f(a') (meaning f(a) ≤ f(a')). This gives exactly an order-preserving map. An order-reversing map would be a functor involving the OPPOSITE category.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">5. In programming, <code>List</code> is a functor because...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Lists can contain any type of element</li>
+      <li data-correct="false">Lists have a <code>sort</code> method</li>
+      <li data-correct="true">It has a <code>map</code> operation: given <code>f: A -> B</code>, it produces <code>map(f): List[A] -> List[B]</code>, and this operation preserves composition and identities</li>
+      <li data-correct="false">Lists are iterable</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The key is the map operation. List transforms types to types (int → List[int]) and functions to functions (f: A→B becomes map(f): List[A]→List[B]). The functor laws say: map(g ∘ f) = map(g) ∘ map(f) and map(id) = id. This is exactly the definition of a functor."
+      data-incorrect="Being a functor is about having a map operation that 'lifts' functions from A→B to List[A]→List[B], and doing so in a way that preserves composition (map(g∘f) = map(g)∘map(f)) and identities (map(id) = id). Being able to hold any type or being iterable are different properties.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">6. True or false: A functor must send isomorphisms to isomorphisms.</p>
+    <ul class="quiz-options">
+      <li data-correct="true">True — this follows from the functor axioms</li>
+      <li data-correct="false">False — a functor can send an isomorphism to a non-isomorphism</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! If f has inverse g (so g∘f = 1 and f∘g = 1), then F(g)∘F(f) = F(g∘f) = F(1) = 1, and similarly F(f)∘F(g) = 1. So F(g) is the inverse of F(f), making F(f) an isomorphism. We only used preservation of composition and identities — the two functor axioms."
+      data-incorrect="This is actually TRUE. If f: A → A' is an isomorphism with inverse g, then F(g∘f) = F(1_A) gives F(g)∘F(f) = 1_{F(A)} by the functor axioms. Similarly F(f)∘F(g) = 1_{F(A')}. So F(f) is an isomorphism with inverse F(g). Functors always preserve isomorphisms.">
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Reading Assignment</h2>
+  <!-- ============================================================ -->
+
+  <div class="remark">
+    <strong>Primary source</strong>
+    <p>Lee del libro de Leinster:</p>
+    <ul>
+      <li><strong>Section 1.2</strong> (pp. 16–25):
+        <ul>
+          <li>Definition 1.2.1 — la definicion de functor, comparala con nuestra explicacion pieza por pieza</li>
+          <li>Examples 1.2.3 — functors de olvido (forgetful functors)</li>
+          <li>Examples 1.2.4 — functors libres (free functors), incluyendo el espacio vectorial libre</li>
+          <li>Example 1.2.7 — functors entre grupos = homomorfismos (el caso especial que mas nos importa)</li>
+          <li>Example 1.2.9 — functors entre preordenes = funciones que preservan el orden</li>
+          <li>Observacion sobre la composicion de functors y la categoria <strong>Cat</strong></li>
+        </ul>
+      </li>
+    </ul>
+    <p><strong>Pon atencion especial a:</strong> la tabla de casos especiales (grupos, monoides, preordenes). Entender como un concepto general (functor) reproduce automaticamente conceptos especificos (homomorfismo, funcion monotona) es la esencia del pensamiento categorico.</p>
+    <p><strong>Que puedes leer por encima:</strong> los ejemplos que involucren topologia o anillos, si no te son familiares. Los retomaremos mas adelante cuando los necesitemos.</p>
+  </div>
+
+  <div class="ask-reminder">
+    ¿Algo no queda claro? Preguntale a tu tutor — escribe tu pregunta en el chat y lo trabajamos juntos. Los functors son una de las ideas mas importantes del curso; vale la pena tomarse el tiempo de entenderlos bien.
+  </div>
+
+  <div class="nav-links">
+    <a href="0002-categories-are-everywhere.html">&larr; Lesson 2: Categories Are Everywhere</a>
+    <a href="0004-natural-transformations.html">Lesson 4: Natural Transformations &rarr;</a>
+  </div>
+
+  <style>
+    table { border-collapse: collapse; margin: 0.5rem 0; font-family: var(--sans); font-size: 0.9rem; }
+    td, th { padding: 0.4rem 0.8rem; vertical-align: top; border: 1px solid var(--border); }
+    th { background: var(--accent-light); text-align: left; }
+    td:first-child { white-space: nowrap; }
+  </style>
+</body>
+</html>

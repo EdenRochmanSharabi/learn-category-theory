@@ -11,6 +11,8 @@ Each lesson has two versions: a **readable markdown** (just click the lesson lin
 | # | Topic | Read | Interactive |
 |---|-------|------|-------------|
 | 1 | What Is a Category? | [read](lessons/0001-what-is-a-category/) | [open](https://edenrochmansharabi.github.io/learn-category-theory/lessons/0001-what-is-a-category.html) |
+| 2 | Categories Are Everywhere | [read](lessons/0002-categories-are-everywhere/) | [open](https://edenrochmansharabi.github.io/learn-category-theory/lessons/0002-categories-are-everywhere.html) |
+| 3 | Functors: Maps Between Categories | [read](lessons/0003-functors/) | [open](https://edenrochmansharabi.github.io/learn-category-theory/lessons/0003-functors.html) |
 
 ## Reference
 

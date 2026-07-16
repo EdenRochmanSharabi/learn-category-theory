@@ -40,6 +40,33 @@
 
     <dt><strong>Commutative diagram</strong></dt>
     <dd>A diagram of objects and morphisms where all paths between the same two objects yield the same composite morphism.</dd>
+
+    <dt><strong>Discrete category</strong> (Leinster Ex. 1.1.8b)</dt>
+    <dd>A category with only identity morphisms — no arrows between distinct objects. Amounts to a bare collection of objects with no relationships.</dd>
+
+    <dt><strong>Monoid</strong></dt>
+    <dd>A set $M$ with an associative binary operation and an identity element. Equivalently, a category with exactly one object. Elements of $M$ correspond to morphisms; the operation corresponds to composition.</dd>
+
+    <dt><strong>Preorder</strong></dt>
+    <dd>A set $S$ with a reflexive, transitive relation $\leq$. Equivalently, a category where between any two objects there is at most one morphism. A morphism $A \to B$ exists iff $A \leq B$.</dd>
+
+    <dt><strong>Opposite category</strong> $\mathscr{A}^{\text{op}}$ (Leinster Constr. 1.1.9)</dt>
+    <dd>The category obtained from $\mathscr{A}$ by reversing all arrows. Same objects; $\mathscr{A}^{\text{op}}(A, B) = \mathscr{A}(B, A)$.</dd>
+
+    <dt><strong>Functor</strong> (Leinster Def. 1.2.1)</dt>
+    <dd>A structure-preserving map $F: \mathscr{A} \to \mathscr{B}$ between categories. Sends objects to objects and morphisms to morphisms, preserving composition ($F(g \circ f) = F(g) \circ F(f)$) and identities ($F(1_A) = 1_{F(A)}$).</dd>
+
+    <dt><strong>Forgetful functor</strong></dt>
+    <dd>A functor that "forgets" some structure. E.g., $U: \mathbf{Grp} \to \mathbf{Set}$ forgets the group operation, remembering only the underlying set and function.</dd>
+
+    <dt><strong>Free functor</strong></dt>
+    <dd>A functor that "freely adds" structure. E.g., $F: \mathbf{Set} \to \mathbf{Vect}_\mathbb{R}$ sends a set $S$ to the free vector space with basis $S$. Dual to a forgetful functor (made precise via adjoints, Ch. 2).</dd>
+
+    <dt><strong>Faithful / Full functor</strong> (Leinster Def. 1.2.16)</dt>
+    <dd>A functor $F: \mathscr{A} \to \mathscr{B}$ is <em>faithful</em> if for each pair $A, A'$, the map $\mathscr{A}(A,A') \to \mathscr{B}(F(A),F(A'))$ is injective. It is <em>full</em> if this map is surjective.</dd>
+
+    <dt><strong>CAT</strong></dt>
+    <dd>The category whose objects are (small) categories and whose morphisms are functors. Composition is composition of functors.</dd>
   </dl>
 
   <h3>Named Categories</h3>
@@ -51,6 +78,7 @@
       <tr><td><strong>Vect</strong>$_k$</td><td>Vector spaces over $k$</td><td>Linear maps</td></tr>
       <tr><td><strong>Top</strong></td><td>Topological spaces</td><td>Continuous maps</td></tr>
       <tr><td><strong>Ring</strong></td><td>Rings</td><td>Ring homomorphisms</td></tr>
+      <tr><td><strong>CAT</strong></td><td>Categories</td><td>Functors</td></tr>
     </tbody>
   </table>
 
