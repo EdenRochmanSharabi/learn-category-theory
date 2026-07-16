@@ -71,6 +71,13 @@ pre {
   text-align: center;
   margin: 1.5rem 0;
   font-size: 1.1rem;
+  overflow-x: auto;
+}
+
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.2rem 0;
 }
 
 .definition, .example, .exercise, .theorem, .lemma, .remark {
@@ -79,6 +86,7 @@ pre {
   margin: 1.5rem 0;
   background: #fafafa;
   border-radius: 0 4px 4px 0;
+  overflow-x: auto;
 }
 
 .definition { border-left-color: #6a1b9a; }
