@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lección 5 — Adjoints: Definición y Ejemplos</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});"></script>
+  <script defer src="../assets/quiz.js"></script>
+</head>
+<body>
+
+  <h1>Lección 5: Adjoints — Definición y Ejemplos</h1>
+  <p class="lesson-meta">
+    Leinster, <em>Basic Category Theory</em> — Section 2.1<br>
+    Reference: <a href="../reference/glossary.html">Glossary</a>
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>¿Por qué adjunctions?</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    El lema del libro de Saunders Mac Lane, <em>Categories for the Working Mathematician</em>, dice:
+  </p>
+  <blockquote>
+    <em>Adjoint functors arise everywhere.</em>
+  </blockquote>
+  <p>
+    Esta no es una exageración. Las adjunctions (adjunciones) son, posiblemente, el concepto más importante de toda la teoría de categorías. Son más importantes que las categorías mismas, más importantes que los functors, más importantes que las natural transformations. Todos esos conceptos fueron inventados, en cierto sentido, como andamiaje para llegar aquí.
+  </p>
+
+  <p>
+    ¿Por qué son tan importantes? Porque capturan una idea que aparece una y otra vez en las matemáticas y en la programación: la idea de la <strong>mejor aproximación posible</strong>. Cada vez que tienes dos mundos con diferente nivel de estructura y quieres traducir entre ellos de la manera "más eficiente" o "más económica", lo que estás describiendo es una adjunction.
+  </p>
+
+  <div class="remark">
+    <strong>Analogía de programación: serialize / deserialize</strong>
+    <p>
+      Piensa en un par <code>serialize</code> / <code>deserialize</code>. Tienes objetos ricos en memoria (con métodos, estado, referencias) y strings planos en JSON. <code>serialize</code> toma un objeto y produce un string — pierde información (la estructura interna). <code>deserialize</code> toma un string y produce un objeto — añade estructura. Estos dos procesos no son inversos exactos (¡un round-trip puede perder datos!), pero están "lo más cerca posible" de serlo. Esa relación de "mejor aproximación" es exactamente una adjunction.
+    </p>
+    <p>
+      Otro ejemplo: piensa en un <strong>compilador</strong> y un <strong>decompilador</strong>. El compilador va de código fuente de alto nivel a código máquina de bajo nivel. El decompilador intenta hacer lo contrario. No son inversos perfectos, pero cada uno es la "mejor traducción posible" en su dirección.
+    </p>
+  </div>
+
+  <p>
+    En las lecciones anteriores construimos la maquinaria necesaria: categorías (Lección 1), functors (Lección 3), y natural transformations (Lección 4). Ahora estamos listos para la definición que conecta todo.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>La configuración: dos categorías, dos functors</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Imaginemos que tenemos dos categorías $\mathscr{A}$ y $\mathscr{B}$. Piensa en $\mathscr{A}$ como un mundo "simple" (por ejemplo, conjuntos) y en $\mathscr{B}$ como un mundo "rico" (por ejemplo, grupos). Tenemos un functor $F: \mathscr{A} \to \mathscr{B}$ que va de lo simple a lo rico (construyendo estructura) y un functor $G: \mathscr{B} \to \mathscr{A}$ que va de lo rico a lo simple (olvidando estructura):
+  </p>
+
+  <!-- SVG Diagram 1: The adjunction setup -->
+  <svg viewBox="0 0 520 200" style="max-width:520px; display:block; margin:1.5rem auto;" xmlns="http://www.w3.org/2000/svg" font-family="serif" font-size="18">
+    <!-- Category A -->
+    <ellipse cx="120" cy="100" rx="85" ry="70" fill="none" stroke="#2c5f8a" stroke-width="2"/>
+    <text x="120" y="35" text-anchor="middle" font-style="italic" font-size="22" fill="#2c5f8a">A</text>
+    <text x="120" y="180" text-anchor="middle" font-size="13" fill="#555">(mundo simple)</text>
+
+    <!-- Category B -->
+    <ellipse cx="400" cy="100" rx="85" ry="70" fill="none" stroke="#8a2c2c" stroke-width="2"/>
+    <text x="400" y="35" text-anchor="middle" font-style="italic" font-size="22" fill="#8a2c2c">B</text>
+    <text x="400" y="180" text-anchor="middle" font-size="13" fill="#555">(mundo rico)</text>
+
+    <!-- Arrow F: A -> B (top, going right) -->
+    <line x1="210" y1="72" x2="310" y2="72" stroke="#333" stroke-width="2" marker-end="url(#arrowhead5)"/>
+    <text x="260" y="62" text-anchor="middle" font-style="italic" font-size="18" fill="#333">F</text>
+    <text x="260" y="52" text-anchor="middle" font-size="11" fill="#666">(construir)</text>
+
+    <!-- Arrow G: B -> A (bottom, going left) -->
+    <line x1="310" y1="128" x2="210" y2="128" stroke="#333" stroke-width="2" marker-end="url(#arrowhead5)"/>
+    <text x="260" y="148" text-anchor="middle" font-style="italic" font-size="18" fill="#333">G</text>
+    <text x="260" y="160" text-anchor="middle" font-size="11" fill="#666">(olvidar)</text>
+
+    <!-- Adjunction symbol -->
+    <text x="260" y="107" text-anchor="middle" font-size="20" fill="#888">&#x22A3;</text>
+
+    <defs>
+      <marker id="arrowhead5" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#333"/>
+      </marker>
+    </defs>
+  </svg>
+
+  <p>
+    La pregunta clave es: <strong>¿qué relación deben tener $F$ y $G$ para ser un buen par de "traductores"?</strong> No les pedimos que sean inversos (eso sería demasiado estricto — una equivalencia de categorías). En cambio, les pedimos algo más sutil: que las traducciones se correspondan de manera natural.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Definición 2.1.1: Adjunction</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Antes de dar la definición formal, construyamos la intuición. Supongamos que $F$ toma un conjunto $S$ y produce un grupo $F(S)$ (el "grupo libre" sobre $S$), y $G$ toma un grupo $H$ y devuelve su conjunto subyacente $G(H)$ (olvidando la operación del grupo).
+  </p>
+
+  <p>
+    Ahora, ¿cuál es la relación entre estos dos functors? Resulta que hay una correspondencia perfecta:
+  </p>
+
+  <p style="text-align:center; font-size:1.05rem;">
+    <em>Los homomorfismos de grupos $F(S) \to H$ están en biyección natural con las funciones de conjuntos $S \to G(H)$.</em>
+  </p>
+
+  <p>
+    Es decir: dar un mapa en el mundo rico (un homomorfismo desde el grupo libre) es exactamente lo mismo que dar un mapa en el mundo simple (una función desde el conjunto original). ¡Las dos perspectivas son intercambiables!
+  </p>
+
+  <div class="definition">
+    <strong>Definición 2.1.1 (Adjunction).</strong>
+    Sean $\mathscr{A}$ y $\mathscr{B}$ categorías y sean $F: \mathscr{A} \to \mathscr{B}$ y $G: \mathscr{B} \to \mathscr{A}$ functors. Decimos que $F$ es <strong>left adjoint</strong> de $G$, y que $G$ es <strong>right adjoint</strong> de $F$, y escribimos $F \dashv G$, si existe una biyección
+    $$\mathscr{B}(F(A), B) \cong \mathscr{A}(A, G(B))$$
+    que es <strong>natural</strong> en $A \in \mathscr{A}$ y en $B \in \mathscr{B}$. Una <strong>adjunction</strong> entre $F$ y $G$ es una elección de tal isomorfismo natural.
+  </div>
+
+  <p>
+    Desempaquetemos esta definición pieza por pieza:
+  </p>
+  <ul>
+    <li>$\mathscr{B}(F(A), B)$ es el conjunto de morphisms de $F(A)$ a $B$ en la categoría $\mathscr{B}$. Es decir, todos los mapas <em>en el mundo rico</em> que salen de $F(A)$.</li>
+    <li>$\mathscr{A}(A, G(B))$ es el conjunto de morphisms de $A$ a $G(B)$ en la categoría $\mathscr{A}$. Es decir, todos los mapas <em>en el mundo simple</em> que llegan a $G(B)$.</li>
+    <li>El símbolo $\cong$ significa que hay una <strong>biyección</strong> entre estos dos conjuntos — cada morphism de un lado corresponde exactamente a uno del otro.</li>
+    <li>"Natural en $A$ y $B$" significa que la biyección se comporta de manera coherente cuando cambiamos $A$ o $B$. No es una colección arbitraria de biyecciones, sino una familia <strong>sistemática</strong>.</li>
+  </ul>
+
+  <div class="remark">
+    <strong>Mnemotécnica: "F a la izquierda, G a la derecha"</strong>
+    <p>En la expresión $\mathscr{B}(F(A), B) \cong \mathscr{A}(A, G(B))$, el <strong>left adjoint</strong> $F$ aparece en el <strong>lado izquierdo</strong> del primer hom-set, y el <strong>right adjoint</strong> $G$ aparece en el <strong>lado derecho</strong> del segundo. También puedes recordar: $F$ está a la izquierda del símbolo $\dashv$ en $F \dashv G$.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>El transpose: la biyección en acción</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Dado un morphism $g: F(A) \to B$ en $\mathscr{B}$, llamamos a su imagen bajo la biyección $\bar{g}: A \to G(B)$ su <strong>transpose</strong> (o "adjunto"). Y viceversa: dado $f: A \to G(B)$, su transpose es $\tilde{f}: F(A) \to B$. Visualmente:
+  </p>
+
+  <!-- SVG Diagram 2: The bijection between hom-sets -->
+  <svg viewBox="0 0 560 210" style="max-width:560px; display:block; margin:1.5rem auto;" xmlns="http://www.w3.org/2000/svg" font-family="serif" font-size="16">
+    <!-- Left hom-set box -->
+    <rect x="20" y="30" width="220" height="140" rx="10" fill="#eef3f8" stroke="#2c5f8a" stroke-width="2"/>
+    <text x="130" y="22" text-anchor="middle" font-size="15" fill="#2c5f8a" font-weight="bold">B(F(A), B)</text>
+    <text x="130" y="55" text-anchor="middle" font-size="14" fill="#333">morphisms en el mundo rico</text>
+    <text x="130" y="85" text-anchor="middle" font-style="italic" font-size="17" fill="#333">g : F(A) → B</text>
+    <text x="130" y="115" text-anchor="middle" font-size="13" fill="#666">(homomorfismos desde</text>
+    <text x="130" y="132" text-anchor="middle" font-size="13" fill="#666">el objeto "libre")</text>
+
+    <!-- Right hom-set box -->
+    <rect x="320" y="30" width="220" height="140" rx="10" fill="#f8eee6" stroke="#8a2c2c" stroke-width="2"/>
+    <text x="430" y="22" text-anchor="middle" font-size="15" fill="#8a2c2c" font-weight="bold">A(A, G(B))</text>
+    <text x="430" y="55" text-anchor="middle" font-size="14" fill="#333">morphisms en el mundo simple</text>
+    <text x="430" y="85" text-anchor="middle" font-style="italic" font-size="17" fill="#333">f : A → G(B)</text>
+    <text x="430" y="115" text-anchor="middle" font-size="13" fill="#666">(funciones hacia el</text>
+    <text x="430" y="132" text-anchor="middle" font-size="13" fill="#666">conjunto subyacente)</text>
+
+    <!-- Double arrow (bijection) -->
+    <line x1="250" y1="88" x2="310" y2="88" stroke="#333" stroke-width="2" marker-end="url(#arrowhead5)"/>
+    <line x1="310" y1="102" x2="250" y2="102" stroke="#333" stroke-width="2" marker-end="url(#arrowhead5)"/>
+    <text x="280" y="80" text-anchor="middle" font-size="20" fill="#333">&#x2245;</text>
+
+    <!-- Labels -->
+    <text x="280" y="195" text-anchor="middle" font-size="14" fill="#555">Cada morphism de un lado tiene exactamente un "transpose" del otro</text>
+  </svg>
+
+  <p>
+    Formalmente, si $\bar{g} = f$, entonces $\tilde{f} = g$. Además, $\bar{\tilde{f}} = f$ y $\tilde{\bar{g}} = g$. Las dos funciones "bar" y "tilde" son inversas entre sí.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>El axioma de naturalidad</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    La definición exige que la biyección sea <strong>natural</strong> en ambas variables. ¿Qué significa esto concretamente? El axioma de naturalidad tiene dos partes:
+  </p>
+
+  <p>
+    <strong>Naturalidad en $B$:</strong> Si tenemos $g: F(A) \to B$ y $q: B \to B'$, entonces el transpose de la composición $q \circ g$ es $G(q) \circ \bar{g}$. En notación:
+  </p>
+  $$\overline{q \circ g} = G(q) \circ \bar{g}$$
+  <p>
+    Esto dice: componer <em>después</em> en el mundo rico (con $q$) corresponde a componer <em>después</em> en el mundo simple (con $G(q)$).
+  </p>
+
+  <p>
+    <strong>Naturalidad en $A$:</strong> Si tenemos $f: A \to G(B)$ y $p: A' \to A$, entonces el transpose de la composición $f \circ p$ es $\tilde{f} \circ F(p)$. En notación:
+  </p>
+  $$\widetilde{f \circ p} = \tilde{f} \circ F(p)$$
+  <p>
+    Esto dice: componer <em>antes</em> en el mundo simple (con $p$) corresponde a componer <em>antes</em> en el mundo rico (con $F(p)$).
+  </p>
+
+  <div class="remark">
+    <strong>¿Por qué importa la naturalidad?</strong>
+    <p>
+      Sin el axioma de naturalidad, la biyección sería arbitraria — podría ser cualquier emparejamiento aleatorio entre los dos conjuntos de morphisms. La naturalidad garantiza que la biyección es <strong>sistemática y coherente</strong>. Es como la diferencia entre un diccionario que traduce frases de forma consistente versus uno que da traducciones aleatorias para cada frase.
+    </p>
+    <p>
+      En programación, la naturalidad es como decir que un adaptador entre dos APIs "conmuta con la composición": si encadenas operaciones antes o después de aplicar el adaptador, obtienes el mismo resultado.
+    </p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Ejemplo detallado: espacios vectoriales libres</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Veamos la definición en acción con un ejemplo concreto. Sea $k$ un campo (piensa en $\mathbb{R}$, los números reales). Consideremos:
+  </p>
+  <ul>
+    <li>$\mathscr{A} = \mathbf{Set}$ — la categoría de conjuntos y funciones.</li>
+    <li>$\mathscr{B} = \mathbf{Vect}_k$ — la categoría de espacios vectoriales sobre $k$ y transformaciones lineales.</li>
+    <li>$F: \mathbf{Set} \to \mathbf{Vect}_k$ — el functor de <strong>espacio vectorial libre</strong>.</li>
+    <li>$U: \mathbf{Vect}_k \to \mathbf{Set}$ — el functor de <strong>olvido</strong> (que toma un espacio vectorial y devuelve su conjunto subyacente de vectores).</li>
+  </ul>
+
+  <p>
+    <strong>¿Qué es $F(S)$, el espacio vectorial libre sobre un conjunto $S$?</strong> Toma un conjunto, digamos $S = \{a, b, c\}$, y construye el espacio vectorial cuya base es exactamente $S$. Es decir, $F(S)$ consiste en todas las combinaciones lineales formales:
+  </p>
+  $$F(S) = \left\{ \lambda_a \cdot a + \lambda_b \cdot b + \lambda_c \cdot c \;\middle|\; \lambda_a, \lambda_b, \lambda_c \in k \right\}$$
+  <p>
+    Si $S$ tiene 3 elementos, $F(S)$ es un espacio vectorial de dimensión 3 (es decir, $F(S) \cong k^3$). Cada elemento del conjunto se convierte en un vector de la base. El functor $F$ "libremente genera" la estructura de espacio vectorial — añade la mínima estructura necesaria, sin imponer ninguna relación extra entre los elementos.
+  </p>
+
+  <div class="remark">
+    <strong>Analogía de programación: el constructor libre</strong>
+    <p>
+      $F$ es como un constructor que crea un objeto con las propiedades mínimas necesarias. Si en Python tienes un tipo <code>Vector</code> y una lista <code>["a", "b", "c"]</code>, el "functor libre" construiría <code>Vector(basis=["a", "b", "c"])</code> — sin restricciones adicionales, sin relaciones especiales entre los elementos. Es la forma más "perezosa" de construir un espacio vectorial a partir de un conjunto.
+    </p>
+  </div>
+
+  <p>
+    <strong>La biyección de la adjunction:</strong> Ahora veamos la biyección $F \dashv U$ en acción. Para cualquier conjunto $S$ y espacio vectorial $V$:
+  </p>
+  $$\mathbf{Vect}_k(F(S), V) \cong \mathbf{Set}(S, U(V))$$
+  <p>
+    En palabras: <strong>las transformaciones lineales desde el espacio libre $F(S)$ hacia $V$ están en biyección con las funciones de conjuntos desde $S$ hacia el conjunto subyacente de $V$</strong>.
+  </p>
+
+  <p>
+    ¿Por qué? Pensemos en un ejemplo concreto. Sea $S = \{a, b\}$ y $V = \mathbb{R}^3$.
+  </p>
+  <ul>
+    <li><strong>Lado izquierdo</strong>: una transformación lineal $T: F(S) \to \mathbb{R}^3$. Como $F(S) \cong \mathbb{R}^2$ con base $\{a, b\}$, una transformación lineal queda determinada por $T(a)$ y $T(b)$, que son vectores de $\mathbb{R}^3$.</li>
+    <li><strong>Lado derecho</strong>: una función de conjuntos $f: \{a, b\} \to \mathbb{R}^3$. Esto es simplemente elegir dos vectores: $f(a)$ y $f(b)$ en $\mathbb{R}^3$.</li>
+  </ul>
+  <p>
+    ¡Son exactamente los mismos datos! Una transformación lineal desde un espacio libre queda completamente determinada por lo que hace con los elementos de la base, que son exactamente los elementos del conjunto original. Dar una transformación lineal $T: F(S) \to V$ es lo mismo que dar una función $f: S \to U(V)$.
+  </p>
+
+  <div class="example">
+    <strong>Ejemplo concreto con números.</strong>
+    <p>Sea $S = \{a, b\}$, $V = \mathbb{R}^2$. Definamos una función $f: S \to \mathbb{R}^2$ por:</p>
+    $$f(a) = \begin{pmatrix} 3 \\ 1 \end{pmatrix}, \quad f(b) = \begin{pmatrix} 0 \\ -2 \end{pmatrix}$$
+    <p>Su transpose $\tilde{f}: F(S) \to \mathbb{R}^2$ es la única transformación lineal tal que:</p>
+    $$\tilde{f}(\lambda_1 a + \lambda_2 b) = \lambda_1 \begin{pmatrix} 3 \\ 1 \end{pmatrix} + \lambda_2 \begin{pmatrix} 0 \\ -2 \end{pmatrix}$$
+    <p>Y viceversa: dada esta transformación lineal, su transpose $\bar{g}: S \to \mathbb{R}^2$ simplemente "restringe" a los elementos de la base: $\bar{g}(a) = g(a)$, $\bar{g}(b) = g(b)$.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Ejemplo: grupos libres</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Del mismo modo, hay una adjunction:
+  </p>
+  $$F \dashv U: \quad \mathbf{Set} \rightleftarrows \mathbf{Grp}$$
+  <p>
+    donde $U: \mathbf{Grp} \to \mathbf{Set}$ es el functor de olvido (toma un grupo y devuelve su conjunto subyacente de elementos) y $F: \mathbf{Set} \to \mathbf{Grp}$ es el functor de grupo libre.
+  </p>
+
+  <p>
+    <strong>¿Qué es el grupo libre $F(S)$?</strong> Dado un conjunto $S$, el grupo libre $F(S)$ es el grupo formado por todas las "palabras" que puedes escribir usando los elementos de $S$ y sus inversos, donde la operación del grupo es la concatenación. Por ejemplo, si $S = \{a, b\}$, algunos elementos de $F(S)$ son:
+  </p>
+  $$a, \quad b, \quad ab, \quad a^{-1}, \quad aba^{-1}b^{-2}, \quad e \text{ (la palabra vacía = identidad)}$$
+  <p>
+    La única simplificación permitida es cancelar un elemento con su inverso: $aa^{-1} = e$, $b^{-1}b = e$. No hay <em>ninguna otra relación</em>. Es el grupo "más libre posible" generado por los elementos de $S$.
+  </p>
+
+  <p>
+    La biyección de la adjunction dice:
+  </p>
+  $$\mathbf{Grp}(F(S), H) \cong \mathbf{Set}(S, U(H))$$
+  <p>
+    En palabras: <strong>un homomorfismo de grupos desde el grupo libre $F(S)$ hacia un grupo $H$ está determinado por (y es lo mismo que) una función de conjuntos desde $S$ hacia el conjunto subyacente de $H$</strong>.
+  </p>
+  <p>
+    ¿Por qué? Porque un homomorfismo $\phi: F(S) \to H$ queda completamente determinado por las imágenes $\phi(s)$ para $s \in S$ — ya que cualquier palabra se puede reconstruir a partir de sus letras y la operación del grupo. Y las imágenes $\phi(s)$ son simplemente una función $S \to U(H)$.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>El patrón general: free &#x22A3; forgetful</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Los dos ejemplos anteriores son instancias de un patrón vastísimo. Siempre que tienes una categoría de "objetos con estructura" (grupos, anillos, espacios vectoriales, espacios topológicos, etc.) y un functor de olvido $U$ que "tira" esa estructura, hay (casi siempre) un functor libre $F$ que es su left adjoint:
+  </p>
+  $$F \dashv U$$
+
+  <p>
+    Más ejemplos del libro:
+  </p>
+  <ul>
+    <li><strong>Abelianización:</strong> Hay una adjunction $F \dashv U: \mathbf{Grp} \rightleftarrows \mathbf{Ab}$, donde $U$ incluye los grupos abelianos en los grupos, y $F(G) = G_{\text{ab}} = G / [G,G]$ es la abelianización (el "mejor" grupo abeliano que se obtiene de $G$, forzando que todos los elementos conmuten). La biyección dice: un homomorfismo $G_{\text{ab}} \to A$ (con $A$ abeliano) es lo mismo que un homomorfismo $G \to A$.</li>
+    <li><strong>Grupos y monoides:</strong> El functor de inclusión $U: \mathbf{Grp} \hookrightarrow \mathbf{Mon}$ (todo grupo es un monoide) tiene tanto left adjoint $F$ (que añade inversos) como right adjoint $R$ (que extrae los elementos invertibles).</li>
+    <li><strong>Topología discreta/indiscreta:</strong> El functor de olvido $U: \mathbf{Top} \to \mathbf{Set}$ tiene un left adjoint $D$ (topología discreta — todos los conjuntos son abiertos) y un right adjoint $I$ (topología indiscreta — solo $\varnothing$ y el total son abiertos): $D \dashv U \dashv I$.</li>
+  </ul>
+
+  <div class="remark">
+    <strong>¿Qué tienen en común todos estos ejemplos?</strong>
+    <p>
+      En cada caso, el left adjoint $F$ <strong>construye libremente la estructura mínima</strong>, y el right adjoint $G$ (o $U$) <strong>olvida la estructura</strong>. El left adjoint siempre produce la "mejor solución desde la izquierda": el objeto más libre, el más económico, el que no impone restricciones innecesarias. Por eso se llama "left" — se aproxima "desde la izquierda" al problema.
+    </p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Ejemplo: producto y exponencial (currying)</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Este ejemplo es especialmente relevante para programadores. Fijemos un conjunto $B$. Consideremos dos functors $\mathbf{Set} \to \mathbf{Set}$:
+  </p>
+  <ul>
+    <li>$(-) \times B$: toma un conjunto $A$ y produce $A \times B$ (el producto cartesiano).</li>
+    <li>$(-)^B$: toma un conjunto $C$ y produce $C^B$ (el conjunto de funciones de $B$ a $C$).</li>
+  </ul>
+  <p>
+    Resulta que hay una adjunction:
+  </p>
+  $$(-) \times B \;\dashv\; (-)^B$$
+  <p>
+    La biyección dice:
+  </p>
+  $$\mathbf{Set}(A \times B, C) \cong \mathbf{Set}(A, C^B)$$
+  <p>
+    En palabras: <strong>una función de dos argumentos $A \times B \to C$ es lo mismo que una función de un argumento $A \to C^B$ que devuelve una función</strong>.
+  </p>
+
+  <p>
+    ¡Esto es exactamente <strong>currying</strong>! En programación:
+  </p>
+  <ul>
+    <li>Una función <code>f(a, b) -> c</code> es lo mismo que una función <code>g(a) -> (b -> c)</code>.</li>
+    <li>En Python: <code>lambda a, b: a + b</code> es "lo mismo que" <code>lambda a: lambda b: a + b</code>.</li>
+    <li>En Haskell, currying es automático: <code>add :: Int -> Int -> Int</code> es <code>add :: Int -> (Int -> Int)</code>.</li>
+  </ul>
+
+  <p>
+    El hecho de que currying sea una adjunction explica por qué funciona de manera tan natural y por qué aparece en tantos contextos. No es un truco de programación — es una propiedad fundamental de la teoría de conjuntos (y más generalmente, de cualquier <strong>categoría cerrada cartesiana</strong>).
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Objetos iniciales y terminales como adjoints</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Incluso conceptos simples como objetos iniciales y terminales son casos de adjunctions. Sea $\mathbf{1}$ la categoría con un solo objeto y un solo morphism (la identidad). Entonces:
+  </p>
+  <ul>
+    <li>Hay un único functor $!: \mathscr{A} \to \mathbf{1}$ (que envía todo al único objeto de $\mathbf{1}$).</li>
+    <li>Un functor $\mathbf{1} \to \mathscr{A}$ es esencialmente un objeto de $\mathscr{A}$ (el objeto al que se mapea el único objeto de $\mathbf{1}$).</li>
+    <li>Un <strong>left adjoint</strong> de $!$ es un objeto inicial de $\mathscr{A}$.</li>
+    <li>Un <strong>right adjoint</strong> de $!$ es un objeto terminal de $\mathscr{A}$.</li>
+  </ul>
+
+  <div class="definition">
+    <strong>Definición 2.1.7 (Objetos iniciales y terminales).</strong>
+    Un objeto $I \in \mathscr{A}$ es <strong>inicial</strong> si para cada $A \in \mathscr{A}$, existe exactamente un morphism $I \to A$. Un objeto $T \in \mathscr{A}$ es <strong>terminal</strong> si para cada $A \in \mathscr{A}$, existe exactamente un morphism $A \to T$.
+  </div>
+
+  <p>Ejemplos:</p>
+  <ul>
+    <li>En $\mathbf{Set}$: el conjunto vacío $\varnothing$ es inicial (hay una única función $\varnothing \to S$ para todo $S$), y cualquier conjunto de un elemento $\{*\}$ es terminal.</li>
+    <li>En $\mathbf{Grp}$: el grupo trivial $\{e\}$ es tanto inicial como terminal (se dice que es un <strong>zero object</strong>).</li>
+    <li>En $\mathbf{Ring}$: $\mathbb{Z}$ es inicial (hay un único homomorfismo de anillos $\mathbb{Z} \to R$ para todo anillo $R$).</li>
+  </ul>
+
+  <!-- ============================================================ -->
+  <h2>La interpretación de "mejor solución"</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Hay una forma muy intuitiva de pensar en los left adjoints: como <strong>la mejor solución posible a un problema de aproximación</strong>.
+  </p>
+
+  <p>
+    Pensemos en el grupo libre $F(S)$. El "problema" es: <em>dado un conjunto $S$, ¿cuál es el grupo que mejor lo representa?</em> Hay muchos grupos que "contienen" a $S$ de alguna forma. Pero $F(S)$ es el "mejor" en un sentido preciso: cualquier otro grupo $H$ que reciba un mapa desde $S$ lo recibe <strong>a través de</strong> $F(S)$.
+  </p>
+
+  <p>
+    Es como un <strong>adaptador universal</strong>. Si quieres conectar un conjunto $S$ con cualquier grupo $H$ (vía una función $S \to U(H)$), el grupo libre $F(S)$ es el "hub" central por el que pasan todas las conexiones. El mapa $S \to U(H)$ se factoriza únicamente como $S \to U(F(S)) \to U(H)$, donde el primer mapa es la inclusión canónica y el segundo viene del único homomorfismo $F(S) \to H$.
+  </p>
+
+  <div class="remark">
+    <strong>Analogía: formato de intercambio universal</strong>
+    <p>
+      Piensa en JSON como un formato de intercambio para datos estructurados. Si tienes datos en Python y quieres enviarlos a JavaScript, podrías crear un convertidor directo Python→JavaScript. Pero es más práctico tener un formato intermedio: Python→JSON→JavaScript. JSON juega el papel del "objeto libre" — es la representación más genérica, sin comprometerse con ningún lenguaje particular. El functor libre "serializa" a este formato universal, y los homomorfismos desde el objeto libre "deserializan" hacia el destino concreto.
+    </p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Propiedades básicas</h2>
+  <!-- ============================================================ -->
+
+  <div class="lemma">
+    <strong>Lema 2.1.8 (Unicidad de objetos iniciales).</strong>
+    Si $I$ e $I'$ son ambos objetos iniciales de una categoría, entonces existe un único isomorfismo $I \to I'$. En particular, $I \cong I'$.
+    <p><em>Demostración:</em> Como $I$ es inicial, hay un único mapa $f: I \to I'$. Como $I'$ es inicial, hay un único mapa $f': I' \to I$. Ahora, $f' \circ f$ y $1_I$ son ambos mapas $I \to I$, y como $I$ es inicial, solo hay un mapa $I \to I$. Por tanto, $f' \circ f = 1_I$. De la misma forma, $f \circ f' = 1_{I'}$. Así, $f$ es un isomorfismo.</p>
+  </div>
+
+  <div class="remark">
+    <strong>Composición de adjunctions (Remark 2.1.11)</strong>
+    <p>
+      Si $F \dashv G$ entre $\mathscr{A}$ y $\mathscr{A}'$, y $F' \dashv G'$ entre $\mathscr{A}'$ y $\mathscr{A}''$, entonces $F' \circ F \dashv G \circ G'$ entre $\mathscr{A}$ y $\mathscr{A}''$. Esto se verifica directamente: $$\mathscr{A}''(F'(F(A)), A'') \cong \mathscr{A}'(F(A), G'(A'')) \cong \mathscr{A}(A, G(G'(A'')))$$
+      naturalmente en $A$ y $A''$. Las adjunctions se componen como eslabones de una cadena.
+    </p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Resumen: ¿qué captura una adjunction?</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Una adjunction $F \dashv G$ dice que $F$ y $G$ son "la mejor pareja posible" de traductores entre dos mundos. No son inversos exactos, pero satisfacen algo casi tan bueno: hay una correspondencia natural entre los mapas "a través de" $F$ y los mapas "a través de" $G$.
+  </p>
+
+  <table>
+    <tr><th>Concepto</th><th>Descripción</th><th>Ejemplo</th></tr>
+    <tr><td>Left adjoint $F$</td><td>Construye estructura libremente</td><td>Grupo libre, espacio vectorial libre</td></tr>
+    <tr><td>Right adjoint $G$</td><td>Olvida estructura</td><td>Functor de olvido $U$</td></tr>
+    <tr><td>Biyección</td><td>$\mathscr{B}(F(A),B) \cong \mathscr{A}(A, G(B))$</td><td>Homomorfismos $\cong$ funciones</td></tr>
+    <tr><td>Transpose</td><td>Pasar un mapa de un lado al otro</td><td>Extender linealmente / restringir a base</td></tr>
+    <tr><td>Naturalidad</td><td>La biyección es coherente</td><td>Componer antes/después conmuta</td></tr>
+  </table>
+
+  <!-- ============================================================ -->
+  <h2>Quizzes</h2>
+  <!-- ============================================================ -->
+
+  <div class="quiz">
+    <p class="quiz-question">1. En una adjunction $F \dashv G$ con $F: \mathscr{A} \to \mathscr{B}$ y $G: \mathscr{B} \to \mathscr{A}$, la biyección fundamental es...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$\mathscr{A}(F(A), B) \cong \mathscr{B}(A, G(B))$</li>
+      <li data-correct="true">$\mathscr{B}(F(A), B) \cong \mathscr{A}(A, G(B))$</li>
+      <li data-correct="false">$\mathscr{A}(A, F(B)) \cong \mathscr{B}(G(A), B)$</li>
+      <li data-correct="false">$\mathscr{B}(G(B), A) \cong \mathscr{A}(B, F(A))$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="¡Correcto! La biyección va entre B(F(A), B) y A(A, G(B)). El left adjoint F aparece en la posición izquierda del primer hom-set, y el right adjoint G aparece en la posición derecha del segundo."
+      data-incorrect="No exactamente. Recuerda: en la biyección, F va 'hacia afuera' en la categoría destino B, y G va 'hacia adentro' en la categoría origen A. La forma correcta es B(F(A), B) ≅ A(A, G(B)), donde F(A) y B viven en B, y A y G(B) viven en A.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. Sea $F: \mathbf{Set} \to \mathbf{Vect}_\mathbb{R}$ el functor de espacio vectorial libre y $U$ el functor de olvido. Si $S = \{x, y, z\}$, ¿cuál es la dimensión de $F(S)$?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">1</li>
+      <li data-correct="false">2</li>
+      <li data-correct="true">3</li>
+      <li data-correct="false">Infinita</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="¡Correcto! El espacio vectorial libre sobre un conjunto de 3 elementos tiene dimensión 3. Cada elemento del conjunto se convierte en un vector de la base, así que F({x,y,z}) ≅ R^3."
+      data-incorrect="El espacio vectorial libre F(S) tiene como base los elementos de S. Si S tiene 3 elementos, entonces F(S) tiene 3 vectores de base, y por tanto dimensión 3. Piensa: F(S) ≅ R^|S|.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. La adjunction $(-) \times B \dashv (-)^B$ en $\mathbf{Set}$ corresponde en programación a...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Herencia de clases</li>
+      <li data-correct="true">Currying: transformar una función de dos argumentos en una función que devuelve una función</li>
+      <li data-correct="false">Pattern matching</li>
+      <li data-correct="false">Recursión</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="¡Correcto! La biyección Set(A × B, C) ≅ Set(A, C^B) dice exactamente que una función f(a,b) = c es lo mismo que una función g(a) = (b ↦ c). Eso es currying. En Haskell, curry y uncurry son los dos lados de esta biyección."
+      data-incorrect="La biyección Set(A × B, C) ≅ Set(A, C^B) transforma una función de dos argumentos (a,b) ↦ c en una función de un argumento a ↦ (b ↦ c), que devuelve una función. Esto es exactamente currying, un concepto fundamental en programación funcional.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">4. Si $F \dashv G$ y $F' \dashv G'$ son adjunctions componibles, ¿cuál es la adjunction compuesta?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$G \circ G' \dashv F' \circ F$</li>
+      <li data-correct="true">$F' \circ F \dashv G \circ G'$</li>
+      <li data-correct="false">$F \circ F' \dashv G' \circ G$</li>
+      <li data-correct="false">$F' \circ G \dashv G' \circ F$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="¡Correcto! Los left adjoints se componen en el mismo orden (F' ∘ F), y los right adjoints se componen en orden inverso (G ∘ G'). Esto es porque el right adjoint 'deshace' lo que hizo el left adjoint, paso a paso en reversa — como quitar capas de una cebolla."
+      data-incorrect="Cuando componemos adjunctions F ⊣ G (entre A y A') y F' ⊣ G' (entre A' y A''), los left adjoints se componen como F' ∘ F (primero F, luego F'), y los right adjoints se componen en orden inverso como G ∘ G' (primero G', luego G). Esto da F' ∘ F ⊣ G ∘ G'.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">5. ¿Por qué el functor de olvido $\mathbf{Field} \to \mathbf{Set}$ (de campos a conjuntos) NO tiene left adjoint?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Porque la categoría de campos es demasiado grande</li>
+      <li data-correct="false">Porque no hay functors entre $\mathbf{Field}$ y $\mathbf{Set}$</li>
+      <li data-correct="true">Porque la teoría de campos no es una teoría algebraica — la operación $x \mapsto x^{-1}$ no está definida para todo $x$ (solo para $x \neq 0$)</li>
+      <li data-correct="false">Porque todo functor de olvido carece de left adjoint</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="¡Correcto! Los left adjoints 'libres' existen para teorías algebraicas, donde las operaciones están definidas en todo el conjunto y las ecuaciones se cumplen en todas partes. Los campos violan esto: la operación de inverso multiplicativo $x^{-1}$ solo tiene sentido cuando $x \neq 0$. Esto hace imposible construir un 'campo libre' sobre un conjunto arbitrario."
+      data-incorrect="La razón clave es que los campos no forman una teoría algebraica. En una teoría algebraica (grupos, anillos, espacios vectoriales...), las operaciones están definidas para todos los elementos. Pero en un campo, la operación $x \mapsto x^{-1}$ solo existe para $x \neq 0$. Esta parcialidad impide la construcción de un 'campo libre'. ¡Ojo: NO es cierto que todo functor de olvido carezca de left adjoint — la mayoría sí lo tiene!">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">6. En la adjunction de grupos libres $F \dashv U: \mathbf{Set} \rightleftarrows \mathbf{Grp}$, el transpose de una función $f: S \to U(H)$ es...</p>
+    <ul class="quiz-options">
+      <li data-correct="true">El único homomorfismo $\tilde{f}: F(S) \to H$ que extiende $f$, es decir, $\tilde{f}(s) = f(s)$ para todo $s \in S$</li>
+      <li data-correct="false">Una función $U(F(S)) \to U(H)$ cualquiera</li>
+      <li data-correct="false">Un isomorfismo $F(S) \cong H$</li>
+      <li data-correct="false">La función inversa $H \to F(S)$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="¡Correcto! El transpose de f: S → U(H) es el único homomorfismo de grupos que 'extiende' f al grupo libre. Como F(S) está generado libremente por S, una vez que sabes qué pasa con los generadores (dado por f), el homomorfismo queda completamente determinado. Esta es la esencia de la propiedad universal del grupo libre."
+      data-incorrect="El transpose toma una función de conjuntos f: S → U(H) y produce el único homomorfismo de grupos F(S) → H que coincide con f sobre los generadores. No es cualquier función, no es un isomorfismo, y no es una inversa. Es la 'extensión lineal' (o más bien, la 'extensión libre') de f al grupo libre.">
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Lectura asignada</h2>
+  <!-- ============================================================ -->
+
+  <div class="remark">
+    <strong>Fuente primaria</strong>
+    <p>Lee del libro de Leinster:</p>
+    <ul>
+      <li><strong>Section 2.1</strong> (pp. 41–50):
+        <ul>
+          <li>Definición 2.1.1 — la definición de adjunction, con la notación de transpose</li>
+          <li>Remarks 2.1.2 — el axioma de naturalidad y la omnipresencia de los adjoints</li>
+          <li>Examples 2.1.3 — free &#x22A3; forgetful: espacios vectoriales libres, grupos libres, abelianización, grupos y monoides</li>
+          <li>Example 2.1.5 — topología discreta/indiscreta: $D \dashv U \dashv I$</li>
+          <li>Example 2.1.6 — currying como adjunction: $(-) \times B \dashv (-)^B$</li>
+          <li>Example 2.1.9 — objetos iniciales y terminales como adjunctions con la categoría $\mathbf{1}$</li>
+        </ul>
+      </li>
+    </ul>
+    <p><strong>Pon atención especial a:</strong> la biyección en el caso del espacio vectorial libre (pp. 43–44). Leinster la verifica explícitamente, mostrando que las dos funciones "bar" son inversas. Entender este cálculo concreto es esencial antes de pasar a la maquinaria abstracta de units y counits en la siguiente lección.</p>
+    <p><strong>Que puedes leer por encima:</strong> Remark 2.1.4 sobre teorías algebraicas, si no te interesa la lógica abstracta. Lo importante es la conclusión: los functors de olvido para teorías algebraicas siempre tienen left adjoint.</p>
+  </div>
+
+  <div class="ask-reminder">
+    ¿Algo no queda claro? Las adjunctions son el concepto más importante del curso. No dudes en preguntar — escribe tu duda en el chat y la resolvemos juntos. Si la biyección $\mathscr{B}(F(A), B) \cong \mathscr{A}(A, G(B))$ aún se siente abstracta, pide más ejemplos concretos con números.
+  </div>
+
+  <div class="nav-links">
+    <a href="0004-natural-transformations.html">&larr; Lección 4: Natural Transformations</a>
+    <a href="0006-adjunctions-units-counits.html">Lección 6: Units y Counits &rarr;</a>
+  </div>
+
+  <style>
+    table { border-collapse: collapse; margin: 0.5rem 0; font-family: var(--sans); font-size: 0.9rem; }
+    td, th { padding: 0.4rem 0.8rem; vertical-align: top; border: 1px solid var(--border); }
+    th { background: var(--accent-light); text-align: left; }
+    td:first-child { white-space: nowrap; }
+    blockquote { border-left: 4px solid #2c5f8a; padding: 0.5rem 1rem; margin: 1rem 0; background: #f4f8fb; font-style: italic; }
+  </style>
+</body>
+</html>

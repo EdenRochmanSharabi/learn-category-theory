@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lección 14 — Functors and Limits</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});"></script>
+  <script defer src="../assets/quiz.js"></script>
+</head>
+<body>
+
+  <h1>Lección 14: Interactions between Functors and Limits</h1>
+  <p class="lesson-meta">
+    Leinster, <em>Basic Category Theory</em> — Section 5.3 &amp; Section 6.2&ndash;6.3<br>
+    Reference: <a href="../reference/glossary.html">Glossary</a>
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>The Big Question</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    En las lecciones anteriores definimos <strong>limits</strong> y <strong>colimits</strong> &mdash; las construcciones universales más importantes de la teoría de categorías: products, equalizers, pullbacks, terminal objects, y sus duales. También conocemos los <strong>functors</strong>, que son los "mapas" entre categorías.
+  </p>
+  <p>
+    Ahora llega una pregunta fundamental:
+  </p>
+  <p style="text-align: center; font-size: 1.1rem;">
+    <strong>Cuando un functor $F\colon \mathscr{A} \to \mathscr{B}$ ve un limit en $\mathscr{A}$, ¿lo convierte en un limit en $\mathscr{B}$?</strong>
+  </p>
+  <p>
+    ¿Por qué importa esto? Porque si sabes que un functor "preserva limits", entonces puedes <em>calcular limits en una categoría complicada</em> reduciéndolos a limits en una categoría más simple. Por ejemplo, si el functor de olvido $U\colon \mathbf{Grp} \to \mathbf{Set}$ preserva limits, entonces para calcular el product de dos grupos, basta calcular el product de sus conjuntos subyacentes y luego "vestirlo" con estructura de grupo.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy &mdash; Serialization that preserves structure</strong>
+    <p>Imagina un serializador que convierte objetos complejos a JSON. Si el serializador "preserva products", significa que serializar un par <code>(a, b)</code> da lo mismo que serializar <code>a</code> y <code>b</code> por separado y luego juntarlos en un JSON array. Si no preservara products, la serialización de un par podría perder información sobre la estructura interna. Un functor que preserva limits es como un serializador que siempre respeta la estructura de objetos anidados.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>What Does "Preserves Limits" Mean?</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    La idea intuitiva es simple: un functor $F$ "preserva limits" si al aplicar $F$ a un limit cone en $\mathscr{A}$, el resultado es un limit cone en $\mathscr{B}$. Pero hay que ser preciso.
+  </p>
+
+  <p>
+    Recordemos que un <strong>limit</strong> de un diagrama $D\colon \mathbf{I} \to \mathscr{A}$ es un cone $(L \xrightarrow{p_I} D(I))_{I \in \mathbf{I}}$ que es universal: para cualquier otro cone $(A \xrightarrow{f_I} D(I))_{I \in \mathbf{I}}$, existe un único morphism $\bar{f}\colon A \to L$ tal que $p_I \circ \bar{f} = f_I$ para todo $I$.
+  </p>
+
+  <p>
+    Ahora, dado un functor $F\colon \mathscr{A} \to \mathscr{B}$, podemos aplicar $F$ a todo el cone: obtenemos $(F(L) \xrightarrow{F(p_I)} F(D(I)))_{I \in \mathbf{I}}$. Esto es automáticamente un cone sobre el diagrama $F \circ D\colon \mathbf{I} \to \mathscr{B}$ (por los axiomas de functor). Pero, ¿es un <em>limit</em> cone?
+  </p>
+
+  <div class="definition">
+    <strong>Definition 5.3.1 (Preserves limits)</strong>
+    <p>(a) Un functor $F\colon \mathscr{A} \to \mathscr{B}$ <strong>preserva limits de forma $\mathbf{I}$</strong> si para todo diagrama $D\colon \mathbf{I} \to \mathscr{A}$ y todo cone $(A \xrightarrow{p_I} D(I))_{I \in \mathbf{I}}$ sobre $D$:</p>
+    $$(A \xrightarrow{p_I} D(I))_{I \in \mathbf{I}} \text{ es un limit cone en } \mathscr{A}$$
+    $$\implies (F(A) \xrightarrow{Fp_I} FD(I))_{I \in \mathbf{I}} \text{ es un limit cone en } \mathscr{B}.$$
+    <p>(b) $F$ <strong>preserva limits</strong> (sin calificación) si preserva limits de forma $\mathbf{I}$ para toda categoría pequeña $\mathbf{I}$.</p>
+  </div>
+
+  <p>
+    En otras palabras: si $F$ preserva limits y $D$ tiene un limit $\varprojlim D$ en $\mathscr{A}$, entonces el diagrama compuesto $F \circ D$ también tiene un limit en $\mathscr{B}$, y además:
+  </p>
+  $$F\!\left(\varprojlim_{\mathbf{I}} D\right) \cong \varprojlim_{\mathbf{I}} (F \circ D)$$
+  <p>
+    Es decir, $F$ "conmuta" con la operación de tomar limits. Primero tomar el limit y luego aplicar $F$ da (esencialmente) lo mismo que primero aplicar $F$ y luego tomar el limit.
+  </p>
+
+  <div class="remark">
+    <strong>La preservación dice más que un isomorfismo</strong>
+    <p>La definición de "preserva limits" es más fuerte que solo pedir $F(\varprojlim D) \cong \varprojlim (F \circ D)$. Exige que el isomorfismo sea el <em>canónico</em> &mdash; el que viene de aplicar $F$ a las proyecciones del limit cone. Es la diferencia entre decir "estos dos objetos resultan ser isomorfos" y "este isomorfismo específico es el correcto".</p>
+  </div>
+
+  <!-- SVG diagram: functor mapping a limit cone -->
+  <h3>Visualizing preservation of limits</h3>
+  <p>
+    El siguiente diagrama muestra la idea: a la izquierda, un limit cone en $\mathscr{A}$; a la derecha, su imagen bajo $F$ en $\mathscr{B}$. Si $F$ preserva limits, la imagen es también un limit cone.
+  </p>
+
+  <div class="diagram">
+    <svg width="620" height="220" viewBox="0 0 620 220" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr14" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+        <marker id="arr14-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2c5aa0"/>
+        </marker>
+      </defs>
+
+      <!-- Category A box -->
+      <rect x="10" y="15" width="200" height="190" rx="8" fill="none" stroke="#ccc" stroke-width="1" stroke-dasharray="5,4"/>
+      <text x="110" y="12" font-family="sans-serif" font-size="13" fill="#666" text-anchor="middle">Category A</text>
+
+      <!-- Limit vertex L -->
+      <text x="90" y="55" font-family="serif" font-style="italic" font-size="16" text-anchor="middle">L = lim D</text>
+
+      <!-- Diagram objects -->
+      <text x="40" y="165" font-family="serif" font-style="italic" font-size="15">D(I)</text>
+      <text x="130" y="165" font-family="serif" font-style="italic" font-size="15">D(J)</text>
+
+      <!-- Projections p_I, p_J -->
+      <line x1="80" y1="62" x2="52" y2="145" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr14)"/>
+      <text x="48" y="100" font-family="serif" font-style="italic" font-size="12">p<tspan font-size="9" dy="3">I</tspan></text>
+
+      <line x1="105" y1="62" x2="145" y2="145" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr14)"/>
+      <text x="140" y="100" font-family="serif" font-style="italic" font-size="12">p<tspan font-size="9" dy="3">J</tspan></text>
+
+      <!-- Arrow between D(I) and D(J) -->
+      <line x1="75" y1="160" x2="125" y2="160" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr14)"/>
+
+      <!-- Big arrow F -->
+      <line x1="240" y1="110" x2="340" y2="110" stroke="#2c5aa0" stroke-width="2.5" marker-end="url(#arr14-blue)"/>
+      <text x="290" y="100" font-family="sans-serif" font-weight="bold" font-size="16" fill="#2c5aa0" text-anchor="middle">F</text>
+
+      <!-- Category B box -->
+      <rect x="370" y="15" width="235" height="190" rx="8" fill="none" stroke="#ccc" stroke-width="1" stroke-dasharray="5,4"/>
+      <text x="487" y="12" font-family="sans-serif" font-size="13" fill="#666" text-anchor="middle">Category B</text>
+
+      <!-- F(L) -->
+      <text x="470" y="55" font-family="serif" font-style="italic" font-size="15" text-anchor="middle">F(L) = lim(F&#8728;D) ?</text>
+
+      <!-- FD(I), FD(J) -->
+      <text x="395" y="165" font-family="serif" font-style="italic" font-size="14">FD(I)</text>
+      <text x="510" y="165" font-family="serif" font-style="italic" font-size="14">FD(J)</text>
+
+      <!-- F(p_I), F(p_J) -->
+      <line x1="455" y1="62" x2="418" y2="145" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr14)"/>
+      <text x="415" y="100" font-family="serif" font-style="italic" font-size="11">Fp<tspan font-size="8" dy="3">I</tspan></text>
+
+      <line x1="488" y1="62" x2="530" y2="145" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr14)"/>
+      <text x="525" y="100" font-family="serif" font-style="italic" font-size="11">Fp<tspan font-size="8" dy="3">J</tspan></text>
+
+      <!-- Arrow between FD(I) and FD(J) -->
+      <line x1="443" y1="160" x2="505" y2="160" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr14)"/>
+
+      <!-- "limit cone!" label -->
+      <text x="487" y="198" font-family="sans-serif" font-size="11" fill="#2c5aa0" text-anchor="middle">limit cone si F preserva limits</text>
+    </svg>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Example: When Forgetful Functors Preserve (or Don't Preserve) Limits</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Esta asimetría entre limits y colimits es una de las observaciones más importantes de la sección 5.3 de Leinster.
+  </p>
+
+  <h3>The forgetful functor $U\colon \mathbf{Grp} \to \mathbf{Set}$ preserves limits</h3>
+
+  <p>
+    Veamos el caso concreto de <strong>products</strong>. Dados dos grupos $G$ y $H$, su product en $\mathbf{Grp}$ es el <strong>product directo</strong> $G \times H$, con la operación componente a componente:
+  </p>
+  $$(g_1, h_1) \cdot (g_2, h_2) = (g_1 g_2, h_1 h_2).$$
+  <p>
+    ¿Cuál es el conjunto subyacente de $G \times H$? Es $U(G) \times U(H)$ &mdash; el product cartesiano de los conjuntos subyacentes. Es decir:
+  </p>
+  $$U(G \times H) = U(G) \times U(H).$$
+  <p>
+    El functor de olvido preserva binary products. ¿Por qué? Porque la operación de grupo en $G \times H$ está <em>completamente determinada</em> por la exigencia de que las proyecciones $p_1\colon G \times H \to G$ y $p_2\colon G \times H \to H$ sean homomorfismos. (Si $p_1$ es un homomorfismo, entonces $p_1((g_1,h_1) \cdot (g_2,h_2)) = g_1 g_2 = p_1(g_1,h_1) \cdot p_1(g_2,h_2)$, lo cual fuerza la operación componente a componente.)
+  </p>
+  <p>
+    De hecho, el functor de olvido $U\colon \mathbf{Grp} \to \mathbf{Set}$ preserva <em>todos</em> los limits. Lo mismo ocurre con $U\colon \mathbf{Ring} \to \mathbf{Set}$, $U\colon \mathbf{Ab} \to \mathbf{Set}$, $U\colon \mathbf{Vect}_k \to \mathbf{Set}$, etc. El patrón es general: para "categorías de álgebras", los limits se calculan tomando el limit de los conjuntos subyacentes y luego añadiendo la estructura algebraica de la única forma posible.
+  </p>
+
+  <h3>But $U\colon \mathbf{Grp} \to \mathbf{Set}$ does NOT preserve colimits</h3>
+
+  <p>
+    La situación con colimits es completamente diferente. El objeto inicial de $\mathbf{Grp}$ es el grupo trivial $\{e\}$, cuyo conjunto subyacente tiene <strong>un</strong> elemento. Pero el objeto inicial de $\mathbf{Set}$ es $\emptyset$, que tiene <strong>cero</strong> elementos. Así que:
+  </p>
+  $$U(\text{initial object of } \mathbf{Grp}) = \{e\} \neq \emptyset = \text{initial object of } \mathbf{Set}.$$
+  <p>
+    El functor de olvido no preserva initial objects (que son colimits de la forma vacía). Tampoco preserva coproducts: el coproduct de dos grupos es el <strong>free product</strong> $G * H$, cuyo conjunto subyacente es mucho más grande que la unión disjunta $U(G) + U(H)$.
+  </p>
+
+  <div class="remark">
+    <strong>¿Por qué la asimetría?</strong>
+    <p>La razón profunda es que los functors de olvido de "categorías de álgebras" a $\mathbf{Set}$ son <strong>right adjoints</strong> (tienen un left adjoint: el functor "libre"). Y como veremos enseguida, los right adjoints siempre preservan limits pero no necesariamente colimits. Los left adjoints preservan colimits pero no necesariamente limits. Esta es la regla mnemotécnica <strong>RAPL</strong>: Right Adjoints Preserve Limits.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Creates Limits &mdash; A Stronger Notion</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Preservar limits dice: "si ya tienes un limit cone arriba, su imagen abajo también es un limit cone". Pero hay una noción más fuerte:
+  </p>
+
+  <div class="definition">
+    <strong>Definition 5.3.5 (Creates limits)</strong>
+    <p>Un functor $F\colon \mathscr{A} \to \mathscr{B}$ <strong>crea limits de forma $\mathbf{I}$</strong> si para todo diagrama $D\colon \mathbf{I} \to \mathscr{A}$:</p>
+    <ul>
+      <li>Para cualquier limit cone $(B \xrightarrow{q_I} FD(I))_{I \in \mathbf{I}}$ sobre $F \circ D$ en $\mathscr{B}$, existe un <strong>único</strong> cone $(A \xrightarrow{p_I} D(I))_{I \in \mathbf{I}}$ sobre $D$ en $\mathscr{A}$ tal que $F(A) = B$ y $F(p_I) = q_I$ para todo $I$;</li>
+      <li>Este cone es un limit cone en $\mathscr{A}$.</li>
+    </ul>
+  </div>
+
+  <p>
+    "Crea limits" significa que el functor no solo preserva limits &mdash; le permite <em>levantar</em> limits desde la categoría de abajo. Si sabes que un limit existe en $\mathscr{B}$, puedes deducir que existe en $\mathscr{A}$ y que $F$ lo preserva.
+  </p>
+
+  <p>
+    Los functors de olvido $U\colon \mathbf{Grp} \to \mathbf{Set}$, $U\colon \mathbf{Ring} \to \mathbf{Set}$, etc., no solo preservan limits &mdash; los <strong>crean</strong>. Dado un limit en $\mathbf{Set}$, hay exactamente una forma de añadirle estructura algebraica para obtener un limit en $\mathbf{Grp}$.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy</strong>
+    <p>"Crea limits" es como un deserializador perfecto: dado el resultado serializado de una operación (el limit en $\mathbf{Set}$), puedes reconstruir de forma única el objeto original con toda su estructura (el limit en $\mathbf{Grp}$). No hay ambigüedad en la reconstrucción.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Representable Functors Preserve Limits</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Ahora llegamos a los grandes teoremas. El primero dice que los <strong>representable functors</strong> siempre preservan limits.
+  </p>
+
+  <p>
+    Recordemos: dado un objeto $A$ en una categoría localmente pequeña $\mathscr{A}$, el <strong>representable functor</strong> es:
+  </p>
+  $$\mathscr{A}(A, -)\colon \mathscr{A} \to \mathbf{Set}, \quad X \mapsto \mathscr{A}(A, X).$$
+  <p>
+    Este functor toma un objeto $X$ y devuelve el conjunto de todos los morphisms de $A$ a $X$.
+  </p>
+
+  <div class="theorem">
+    <strong>Proposition 6.2.2 (Representables preserve limits)</strong>
+    <p>Sea $\mathscr{A}$ una categoría localmente pequeña y $A \in \mathscr{A}$. Entonces el functor $\mathscr{A}(A, -)\colon \mathscr{A} \to \mathbf{Set}$ preserva limits.</p>
+  </div>
+
+  <p>
+    Es decir, si $D\colon \mathbf{I} \to \mathscr{A}$ es un diagrama con limit, entonces:
+  </p>
+  $$\mathscr{A}\!\left(A, \varprojlim_{\mathbf{I}} D\right) \cong \varprojlim_{\mathbf{I}} \mathscr{A}(A, D)$$
+  <p>
+    En el caso de products, esto dice:
+  </p>
+  $$\mathscr{A}(A, X \times Y) \cong \mathscr{A}(A, X) \times \mathscr{A}(A, Y)$$
+  <p>
+    ¡Pero esto es exactamente la <strong>propiedad universal del product</strong>! Un morphism $A \to X \times Y$ corresponde biyectivamente a un par de morphisms $(A \to X, A \to Y)$. Así que la preservación de limits por representables es, en cierto sentido, simplemente una reformulación de la definición de limit.
+  </p>
+
+  <div class="remark">
+    <strong>¿Por qué importa?</strong>
+    <p>Parece una tautología, pero es profundamente útil. Nos dice que la propiedad "ser un limit" puede detectarse mirando los hom-sets $\mathscr{A}(A, -)$ para todos los objetos $A$. Un cone es un limit cone si y solo si "se ve como un limit" desde la perspectiva de cada objeto. Esto conecta limits con representability &mdash; una de las tres perspectivas fundamentales del libro de Leinster.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>RAPL: Right Adjoints Preserve Limits</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Este es, posiblemente, el resultado más útil en la práctica de toda la teoría de categorías. Se conoce como <strong>RAPL</strong> (Right Adjoints Preserve Limits), y su dual <strong>LAPC</strong> (Left Adjoints Preserve Colimits).
+  </p>
+
+  <div class="theorem">
+    <strong>Theorem 6.3.1 (RAPL / LAPC)</strong>
+    <p>Sea $F \dashv G$ una adjunción, es decir $F\colon \mathscr{A} \to \mathscr{B}$ es left adjoint de $G\colon \mathscr{B} \to \mathscr{A}$:</p>
+    $$\mathscr{A} \underset{G}{\overset{F}{\rightleftarrows}} \mathscr{B}$$
+    <p>Entonces:</p>
+    <ul>
+      <li>$G$ (el <strong>right adjoint</strong>) <strong>preserva todos los limits</strong>.</li>
+      <li>$F$ (el <strong>left adjoint</strong>) <strong>preserva todos los colimits</strong>.</li>
+    </ul>
+  </div>
+
+  <p>
+    <strong>La demostración es elegante y corta.</strong> Probemos que $G$ preserva limits (el caso de $F$ es dual). Sea $D\colon \mathbf{I} \to \mathscr{B}$ un diagrama con limit. Para cualquier $A \in \mathscr{A}$:
+  </p>
+
+  $$\mathscr{A}\!\left(A,\, G\!\left(\varprojlim_{\mathbf{I}} D\right)\right) \cong \mathscr{B}\!\left(F(A),\, \varprojlim_{\mathbf{I}} D\right)$$
+  <p style="margin-left: 2em;">(por la adjunción $F \dashv G$)</p>
+
+  $$\cong \varprojlim_{\mathbf{I}}\, \mathscr{B}(F(A), D)$$
+  <p style="margin-left: 2em;">(porque los representables preservan limits)</p>
+
+  $$\cong \varprojlim_{\mathbf{I}}\, \mathscr{A}(A, G \circ D)$$
+  <p style="margin-left: 2em;">(por la adjunción de nuevo)</p>
+
+  $$\cong \text{Cone}(A, G \circ D)$$
+  <p style="margin-left: 2em;">(por la relación entre limits y cones)</p>
+
+  <p>
+    Esto dice que $G(\varprojlim D)$ representa el functor $\text{Cone}(-, G \circ D)$, lo cual significa exactamente que es un limit de $G \circ D$. $\square$
+  </p>
+
+  <div class="remark">
+    <strong>¿Por qué RAPL es tan importante en la práctica?</strong>
+    <p>Porque te da información <strong>gratis</strong>. Cada vez que identificas una adjunción $F \dashv G$, inmediatamente sabes que:</p>
+    <ul>
+      <li>$G$ preserva products, equalizers, pullbacks, terminal objects, y todo tipo de limit.</li>
+      <li>$F$ preserva coproducts, coequalizers, pushouts, initial objects, y todo tipo de colimit.</li>
+    </ul>
+    <p>No tienes que verificar cada tipo de limit por separado &mdash; la adjunción lo garantiza todo de golpe. Es como obtener infinitos teoremas por el precio de uno.</p>
+  </div>
+
+  <h3>Why forgetful functors preserve limits &mdash; explained by RAPL</h3>
+
+  <p>
+    Ahora podemos entender <em>por qué</em> el functor de olvido $U\colon \mathbf{Grp} \to \mathbf{Set}$ preserva limits. Sabemos que $U$ tiene un left adjoint: el functor de grupo libre $F\colon \mathbf{Set} \to \mathbf{Grp}$, que toma un conjunto $S$ y construye el grupo libre $F(S)$. La adjunción $F \dashv U$ nos dice:
+  </p>
+  $$\mathbf{Grp}(F(S), G) \cong \mathbf{Set}(S, U(G)).$$
+  <p>
+    Como $U$ es un <strong>right adjoint</strong>, RAPL nos garantiza que $U$ preserva todos los limits. Y como $F$ es un <strong>left adjoint</strong>, LAPC nos garantiza que $F$ preserva todos los colimits. No necesitamos verificar la preservación de products, equalizers, etc., caso por caso &mdash; ¡la adjunción lo hace todo!
+  </p>
+
+  <div class="example">
+    <strong>Example &mdash; RAPL explains why $U\colon \mathbf{Top} \to \mathbf{Set}$ preserves limits and colimits</strong>
+    <p>El functor de olvido $U\colon \mathbf{Top} \to \mathbf{Set}$ tiene tanto un left adjoint (la topología discreta) como un right adjoint (la topología indiscreta). Siendo right adjoint del functor discreto, $U$ preserva limits. Y siendo left adjoint del functor indiscreto, $U$ preserva colimits. ¡El functor $U\colon \mathbf{Top} \to \mathbf{Set}$ preserva <em>todo</em>!</p>
+  </div>
+
+  <div class="example">
+    <strong>Example &mdash; RAPL proves no left adjoint for $U\colon \mathbf{Field} \to \mathbf{Set}$</strong>
+    <p>Si el functor de olvido $U\colon \mathbf{Field} \to \mathbf{Set}$ tuviera un left adjoint $F$, entonces $F$ preservaría colimits. En particular, $F(\emptyset)$ sería un initial object en $\mathbf{Field}$. Pero $\mathbf{Field}$ no tiene initial object (no hay un field que admita un homomorfismo a todo otro field, porque $\mathbb{F}_2$ y $\mathbb{F}_3$ no tienen homomorfismos entre sí). Contradicción. Así que $U\colon \mathbf{Field} \to \mathbf{Set}$ no tiene left adjoint &mdash; no existe un "campo libre" sobre un conjunto.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Continuous Functors</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Un functor que preserva <em>todos</em> los limits recibe un nombre especial:
+  </p>
+
+  <div class="definition">
+    <strong>Definition &mdash; Continuous functor</strong>
+    <p>Un functor $F\colon \mathscr{A} \to \mathscr{B}$ es <strong>continuo</strong> si preserva todos los limits (de toda forma $\mathbf{I}$). Dualmente, es <strong>cocontinuo</strong> si preserva todos los colimits.</p>
+  </div>
+
+  <p>
+    Así que RAPL dice: todo right adjoint es continuo. Y LAPC dice: todo left adjoint es cocontinuo. El <strong>adjoint functor theorem</strong> (que veremos más adelante) dice que, bajo ciertas condiciones, el converso también es cierto: un functor continuo entre categorías con suficientes limits es un right adjoint.
+  </p>
+
+  <div class="remark">
+    <strong>El nombre "continuo" no es casualidad</strong>
+    <p>En topología, una función continua preserva limits de sucesiones (y nets). En análisis, una función continua preserva limits de sucesiones convergentes. El nombre categórico es una generalización de estas ideas: un functor "continuo" preserva limits categóricos, que generalizan los limits de análisis.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>The Hierarchy of Limit-Related Properties</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Resumamos las tres nociones que hemos visto, en orden de fuerza creciente:
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Propiedad</th><th>Significado</th><th>Ejemplo</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Preserva limits</strong></td>
+        <td>Limit cones van a limit cones</td>
+        <td>Todo right adjoint</td>
+      </tr>
+      <tr>
+        <td><strong>Refleja limits</strong></td>
+        <td>Si la imagen es un limit cone, el original también</td>
+        <td>Functors fieles que preservan limits</td>
+      </tr>
+      <tr>
+        <td><strong>Crea limits</strong></td>
+        <td>Limits de abajo se levantan de forma única a limits de arriba</td>
+        <td>$U\colon \mathbf{Grp} \to \mathbf{Set}$</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    La relación es: <strong>crea $\implies$ preserva</strong> (Lemma 5.3.6). Es decir, si un functor crea limits, automáticamente los preserva. La demostración es inmediata de las definiciones.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy &mdash; Levels of "structure preservation"</strong>
+    <p>Piensa en tres niveles de garantía para una función de conversión de datos:</p>
+    <ul>
+      <li><strong>Preserva:</strong> si la entrada es válida, la salida es válida. (Un compilador que preserva la semántica.)</li>
+      <li><strong>Refleja:</strong> si la salida es válida, la entrada era válida. (Un parser que solo acepta inputs bien formados.)</li>
+      <li><strong>Crea:</strong> para cada salida válida, existe exactamente una entrada válida que la produce. (Una biyección perfecta entre representaciones.)</li>
+    </ul>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Summary: The Big Picture</h2>
+  <!-- ============================================================ -->
+
+  <div class="diagram">
+    <svg width="550" height="180" viewBox="0 0 550 180" xmlns="http://www.w3.org/2000/svg">
+      <!-- Adjunction box -->
+      <rect x="20" y="20" width="150" height="140" rx="10" fill="#f0f4fa" stroke="#2c5aa0" stroke-width="1.5"/>
+      <text x="95" y="50" font-family="sans-serif" font-size="13" fill="#2c5aa0" text-anchor="middle" font-weight="bold">Adjunction</text>
+      <text x="95" y="72" font-family="serif" font-style="italic" font-size="14" text-anchor="middle">F &#8869; G</text>
+      <text x="95" y="100" font-family="sans-serif" font-size="11" fill="#333" text-anchor="middle">F = left adjoint</text>
+      <text x="95" y="118" font-family="sans-serif" font-size="11" fill="#333" text-anchor="middle">G = right adjoint</text>
+
+      <!-- Arrows to consequences -->
+      <line x1="170" y1="65" x2="270" y2="40" stroke="#2c5aa0" stroke-width="1.5" marker-end="url(#arr14-blue)"/>
+      <line x1="170" y1="115" x2="270" y2="140" stroke="#2c5aa0" stroke-width="1.5" marker-end="url(#arr14-blue)"/>
+
+      <!-- RAPL box -->
+      <rect x="280" y="15" width="250" height="50" rx="8" fill="#e8f5e9" stroke="#388e3c" stroke-width="1.5"/>
+      <text x="405" y="37" font-family="sans-serif" font-size="12" fill="#388e3c" text-anchor="middle" font-weight="bold">RAPL: G preserva limits</text>
+      <text x="405" y="53" font-family="sans-serif" font-size="10" fill="#555" text-anchor="middle">products, equalizers, pullbacks, ...</text>
+
+      <!-- LAPC box -->
+      <rect x="280" y="115" width="250" height="50" rx="8" fill="#fff3e0" stroke="#e65100" stroke-width="1.5"/>
+      <text x="405" y="137" font-family="sans-serif" font-size="12" fill="#e65100" text-anchor="middle" font-weight="bold">LAPC: F preserva colimits</text>
+      <text x="405" y="153" font-family="sans-serif" font-size="10" fill="#555" text-anchor="middle">coproducts, coequalizers, pushouts, ...</text>
+    </svg>
+  </div>
+
+  <p>
+    Esta es la imagen central de la lección:
+  </p>
+  <ul>
+    <li>Un functor puede preservar limits, reflejarlos, o crearlos.</li>
+    <li>Los <strong>representable functors</strong> $\mathscr{A}(A, -)$ siempre preservan limits.</li>
+    <li>Los <strong>right adjoints</strong> siempre preservan limits (RAPL). Los <strong>left adjoints</strong> siempre preservan colimits (LAPC).</li>
+    <li>Los functors de olvido de categorías de álgebras ($\mathbf{Grp}$, $\mathbf{Ring}$, $\mathbf{Vect}_k$, ...) a $\mathbf{Set}$ son right adjoints, así que preservan (de hecho, crean) todos los limits.</li>
+    <li>RAPL puede usarse "en negativo" para demostrar que ciertos functors <em>no</em> tienen adjoint.</li>
+  </ul>
+
+  <!-- ============================================================ -->
+  <h2>Check Your Understanding</h2>
+  <!-- ============================================================ -->
+
+  <div class="quiz">
+    <p class="quiz-question">1. A functor $F\colon \mathscr{A} \to \mathscr{B}$ "preserves limits" means:</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$F$ creates limits in $\mathscr{B}$ from scratch</li>
+      <li data-correct="true">If a cone in $\mathscr{A}$ is a limit cone, then its image under $F$ is also a limit cone in $\mathscr{B}$</li>
+      <li data-correct="false">$F$ reflects limits back from $\mathscr{B}$ to $\mathscr{A}$</li>
+      <li data-correct="false">$F$ maps all objects to terminal objects</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! 'Preserves limits' means that F sends limit cones to limit cones. If you have a universal cone in the source category, applying F gives you a universal cone in the target category."
+      data-incorrect="'Preserves limits' has a precise meaning: if (L, p_I) is a limit cone on D in A, then (F(L), F(p_I)) is a limit cone on F∘D in B. It does NOT mean creating limits from nothing, nor reflecting limits back, nor mapping to terminal objects.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. The forgetful functor $U\colon \mathbf{Grp} \to \mathbf{Set}$ preserves limits but not colimits. Why?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Because $\mathbf{Grp}$ has limits but not colimits</li>
+      <li data-correct="false">Because $U$ is a left adjoint</li>
+      <li data-correct="true">Because $U$ is a right adjoint (the free group functor is its left adjoint), so RAPL guarantees it preserves limits; but being a right adjoint gives no guarantee about colimits</li>
+      <li data-correct="false">Because groups are sets</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The free group functor F: Set → Grp is left adjoint to U. By RAPL, U (the right adjoint) preserves all limits. Since U is NOT a left adjoint, there is no reason for it to preserve colimits — and indeed it does not (the initial object of Grp has one element, while the initial object of Set is empty)."
+      data-incorrect="Grp does have both limits and colimits (it is both complete and cocomplete). The key is that U is a RIGHT adjoint (F ⊣ U, where F is the free group functor). RAPL says right adjoints preserve limits. Since U is not a left adjoint, there is no guarantee it preserves colimits.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. If $F \dashv G$ is an adjunction, which functor preserves products?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$F$ (the left adjoint)</li>
+      <li data-correct="true">$G$ (the right adjoint)</li>
+      <li data-correct="false">Both $F$ and $G$</li>
+      <li data-correct="false">Neither</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! Products are a type of limit, and RAPL says the right adjoint G preserves all limits, including products. The left adjoint F preserves colimits (coproducts, coequalizers, etc.) but not necessarily limits."
+      data-incorrect="Products are limits, not colimits. By RAPL (Right Adjoints Preserve Limits), the right adjoint G preserves all limits. The left adjoint F preserves colimits (LAPC) but not necessarily products.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">4. If a functor $G\colon \mathscr{B} \to \mathscr{A}$ is known to NOT preserve the terminal object (a type of limit), what can you conclude?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$G$ is not a functor</li>
+      <li data-correct="false">$G$ does not have a right adjoint</li>
+      <li data-correct="true">$G$ does not have a left adjoint (i.e., $G$ is not a right adjoint)</li>
+      <li data-correct="false">$\mathscr{B}$ does not have a terminal object</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! If G were a right adjoint (i.e., had a left adjoint), then RAPL would force G to preserve ALL limits, including terminal objects. Since G fails to preserve the terminal object, G cannot be a right adjoint. This is one of the most common uses of RAPL: proving that a functor does NOT have a left adjoint."
+      data-incorrect="The key insight is using RAPL 'in reverse.' RAPL says: if G is a right adjoint, then G preserves limits. Contrapositive: if G does NOT preserve some limit, then G is NOT a right adjoint (has no left adjoint). This is a powerful negative tool.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">5. The isomorphism $\mathscr{A}(A, X \times Y) \cong \mathscr{A}(A, X) \times \mathscr{A}(A, Y)$ is an instance of:</p>
+    <ul class="quiz-options">
+      <li data-correct="false">RAPL (right adjoints preserve limits)</li>
+      <li data-correct="true">Representable functors preserve limits</li>
+      <li data-correct="false">The Yoneda lemma</li>
+      <li data-correct="false">Left adjoints preserve colimits</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The representable functor A(A, -) sends the product X × Y (a limit) to the product A(A, X) × A(A, Y) of sets. This is exactly what it means for A(A, -) to preserve binary products. More generally, representable functors preserve all limits (Proposition 6.2.2)."
+      data-incorrect="This isomorphism says that the functor A(A, -) sends products to products — that is, A(A, -) preserves binary products. This is a special case of the theorem that representable functors preserve limits. While it is related to RAPL (the proof of RAPL uses the fact that representables preserve limits), it is most directly an instance of the representable-functor theorem.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">6. A functor that "creates limits" also:</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Creates colimits</li>
+      <li data-correct="false">Reflects limits but does not preserve them</li>
+      <li data-correct="true">Preserves limits (and reflects them)</li>
+      <li data-correct="false">Is always an equivalence of categories</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! Creation of limits implies both preservation and reflection of limits (Lemma 5.3.6 and Exercise 5.3.10). Creation is the strongest of the three notions. However, creating limits says nothing about colimits, and a functor that creates limits need not be an equivalence."
+      data-incorrect="Creation of limits is the strongest notion: it implies both preservation AND reflection of limits. If F creates limits, then: (1) F preserves them (limit cones map to limit cones), and (2) F reflects them (if the image is a limit cone, the original was too). But creating limits does not imply creating colimits, and does not make F an equivalence.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">7. Consider the adjunction $\text{Free}\colon \mathbf{Set} \rightleftarrows \mathbf{Grp} \,:\! U$ where Free is left adjoint to the forgetful functor $U$. Which of the following does Free preserve?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Products of groups</li>
+      <li data-correct="true">Coproducts (disjoint unions) of sets</li>
+      <li data-correct="false">Equalizers of set maps</li>
+      <li data-correct="false">Terminal objects</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! Free is a left adjoint, so by LAPC it preserves all colimits. Coproducts (disjoint unions) are colimits, so Free preserves them: the free group on a disjoint union S + T is the free product F(S) * F(T) of the free groups. Products, equalizers, and terminal objects are limits, and left adjoints do not generally preserve limits."
+      data-incorrect="Free is the LEFT adjoint in this pair. By LAPC (Left Adjoints Preserve Colimits), Free preserves all colimits: coproducts, coequalizers, pushouts, initial objects. Coproducts of sets are disjoint unions, so Free preserves them. Products, equalizers, and terminal objects are limits, and there is no reason for a left adjoint to preserve limits.">
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Reading Assignment</h2>
+  <!-- ============================================================ -->
+
+  <div class="remark">
+    <strong>Primary source</strong>
+    <p>Lee del libro de Leinster:</p>
+    <ul>
+      <li><strong>Section 5.3</strong> (pp. 136&ndash;140): la sección completa. Definición de "preserva limits", "crea limits", y los ejemplos con functors de olvido.</li>
+      <li><strong>Section 6.2</strong> (pp. 145&ndash;147): Proposition 6.2.2 &mdash; los representables preservan limits.</li>
+      <li><strong>Section 6.3</strong> (pp. 157&ndash;159): Theorem 6.3.1 (RAPL) y sus ejemplos.</li>
+    </ul>
+    <p><strong>Pon atención especial a:</strong> el ejemplo 5.3.4 (por qué $U\colon \mathbf{Grp} \to \mathbf{Set}$ preserva binary products), la demostración del Theorem 6.3.1 (que encadena adjunción y representabilidad), y el Example 6.3.5 (cómo usar RAPL para demostrar que un functor no tiene adjoint).</p>
+    <p><strong>Que puedes leer por encima:</strong> los detalles sobre el adjoint functor theorem (Theorem 6.3.10 y lo que sigue). Es un resultado profundo, pero los detalles técnicos no son esenciales en esta etapa.</p>
+  </div>
+
+  <div class="ask-reminder">
+    ¿Algo no queda claro? Pregúntale a tu tutor &mdash; escribe tu pregunta en el chat y lo trabajamos juntos. Las interacciones entre functors y limits son uno de los temas más ricos del curso; entender RAPL te dará una herramienta que usarás una y otra vez.
+  </div>
+
+  <div class="nav-links">
+    <a href="0013-colimits.html">&larr; Lección 13: Colimits</a>
+    <a href="0015-adjunctions-representables-limits.html">Lección 15: Adjoints, Representables and Limits &rarr;</a>
+  </div>
+
+  <style>
+    table { border-collapse: collapse; margin: 0.5rem 0; font-family: var(--sans); font-size: 0.9rem; }
+    td, th { padding: 0.4rem 0.8rem; vertical-align: top; border: 1px solid var(--border); }
+    th { background: var(--accent-light); text-align: left; }
+    td:first-child { white-space: nowrap; }
+  </style>
+</body>
+</html>

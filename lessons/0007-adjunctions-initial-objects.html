@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lección 7 — Adjunctions via Initial Objects</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});"></script>
+  <script defer src="../assets/quiz.js"></script>
+</head>
+<body>
+
+  <h1>Lección 7: Adjunctions via Initial Objects</h1>
+  <p class="lesson-meta">
+    Leinster, <em>Basic Category Theory</em> — Section 2.3<br>
+    Reference: <a href="../reference/glossary.html">Glossary</a>
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Why Yet Another Perspective on Adjunctions?</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    En las lecciones anteriores vimos dos formas de definir una adjunción: la definición original (un isomorfismo natural entre hom-sets) y la formulación via units y counits. Ahora llegamos a la <strong>tercera y última formulación</strong>, que es la que más aparece en la práctica matemática cotidiana.
+  </p>
+
+  <p>
+    <strong>¿Por qué necesitamos otra perspectiva?</strong> Porque esta nueva formulación revela algo profundo: cada problema de adjunción es realmente un problema de encontrar un <strong>initial object</strong> (objeto inicial). La idea es que una adjunción existe precisamente cuando hay una "mejor solución" a cierto problema, y esa mejor solución es única en un sentido muy preciso.
+  </p>
+
+  <p>
+    Piensa en esto como tres niveles de zoom sobre el mismo fenómeno:
+  </p>
+  <ol>
+    <li><strong>Definición original</strong> (hom-set isomorphism): vista panorámica. Te dice que existe una correspondencia global entre morphisms.</li>
+    <li><strong>Units y counits</strong>: vista intermedia. Te da las dos natural transformations que "implementan" la correspondencia.</li>
+    <li><strong>Initial objects</strong> (esta lección): vista microscópica. Te dice que, para cada objeto $A$, hay una "mejor aproximación" $F(A)$ que es inicial en cierta categoría. Es la perspectiva más elemental y concreta.</li>
+  </ol>
+
+  <div class="remark">
+    <strong>Programming/AI analogy</strong>
+    <p>Imagina que estás diseñando un sistema de recomendación. La formulación via initial objects dice: para cada usuario $A$, existe un "perfil óptimo" $F(A)$ en el espacio de recomendaciones tal que <em>cualquier</em> otra recomendación factible se obtiene de forma única a partir de $F(A)$. No es solo que existe una buena solución — es que existe <em>la</em> solución de la cual todas las demás se derivan. El initial object es el "constructor por defecto" del que todo lo demás se genera.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Initial and Terminal Objects</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Antes de llegar a la conexión con adjunciones, necesitamos entender dos conceptos fundamentales: los objetos iniciales y terminales. Son las ideas más simples de la teoría de categorías, pero también de las más poderosas.
+  </p>
+
+  <div class="definition">
+    <strong>Definition (Initial object)</strong>
+    <p>An object $I$ in a category $\mathscr{A}$ is <strong>initial</strong> if, for every object $A \in \mathscr{A}$, there exists exactly one morphism $I \to A$.</p>
+    <p>Es decir: desde $I$ hay <strong>exactamente un camino</strong> hacia cualquier otro objeto. Ni cero, ni dos — exactamente uno.</p>
+  </div>
+
+  <div class="definition">
+    <strong>Definition (Terminal object)</strong>
+    <p>An object $T$ in a category $\mathscr{A}$ is <strong>terminal</strong> if, for every object $A \in \mathscr{A}$, there exists exactly one morphism $A \to T$.</p>
+    <p>Es decir: hacia $T$ hay <strong>exactamente un camino</strong> desde cualquier otro objeto.</p>
+  </div>
+
+  <p>
+    Observa la dualidad perfecta: un objeto es terminal en $\mathscr{A}$ si y solo si es inicial en $\mathscr{A}^{\text{op}}$ (la categoría opuesta). Esto significa que cualquier teorema sobre objetos iniciales tiene un teorema "gratis" sobre objetos terminales, simplemente invirtiendo las flechas.
+  </p>
+
+  <!-- SVG: Initial object -->
+  <div class="diagram">
+    <svg width="320" height="220" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr7" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+      </defs>
+      <!-- Initial object -->
+      <circle cx="50" cy="110" r="20" fill="#e8f0fe" stroke="#2c5aa0" stroke-width="2"/>
+      <text x="50" y="115" font-family="serif" font-style="italic" font-size="18" text-anchor="middle" fill="#2c5aa0">I</text>
+      <!-- Target objects -->
+      <circle cx="220" cy="30" r="14" fill="#f5f5f5" stroke="#999" stroke-width="1.2"/>
+      <text x="220" y="35" font-family="serif" font-style="italic" font-size="15" text-anchor="middle">A</text>
+      <circle cx="270" cy="110" r="14" fill="#f5f5f5" stroke="#999" stroke-width="1.2"/>
+      <text x="270" y="115" font-family="serif" font-style="italic" font-size="15" text-anchor="middle">B</text>
+      <circle cx="220" cy="190" r="14" fill="#f5f5f5" stroke="#999" stroke-width="1.2"/>
+      <text x="220" y="195" font-family="serif" font-style="italic" font-size="15" text-anchor="middle">C</text>
+      <!-- Arrows from I -->
+      <line x1="70" y1="98" x2="204" y2="36" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr7)"/>
+      <line x1="72" y1="110" x2="254" y2="110" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr7)"/>
+      <line x1="70" y1="122" x2="204" y2="184" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr7)"/>
+      <!-- Labels "!'' -->
+      <text x="130" y="58" font-family="serif" font-size="13" fill="#555">!</text>
+      <text x="160" y="103" font-family="serif" font-size="13" fill="#555">!</text>
+      <text x="130" y="168" font-family="serif" font-size="13" fill="#555">!</text>
+      <!-- Caption -->
+      <text x="160" y="215" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#666">Initial object: exactly one arrow to each object</text>
+    </svg>
+  </div>
+
+  <p>
+    El símbolo "!" en las flechas indica que el morphism es <strong>único</strong>. Esta es la notación estándar: cuando escribimos $!: I \to A$, queremos decir "el único morphism de $I$ a $A$".
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogies</strong>
+    <p><strong>Initial object</strong> es como el "valor cero" o "constructor por defecto" en Go: <code>var x int</code> te da <code>0</code>, <code>var s string</code> te da <code>""</code>. Es el punto de partida canónico desde el cual puedes llegar a cualquier otro valor, y no hay ambigüedad en cómo empezar.</p>
+    <p><strong>Terminal object</strong> es como <code>void</code> en C/Java, <code>Unit</code> en Scala/Haskell, o <code>None</code> en un sentido abstracto. Cualquier función puede "terminar" en <code>void</code> — no importa qué tipo de datos tengas, siempre puedes descartarlos y devolver "nada". Y solo hay una forma de hacerlo.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Examples of Initial and Terminal Objects</h2>
+  <!-- ============================================================ -->
+
+  <h3>In Set (the category of sets and functions)</h3>
+
+  <div class="example">
+    <strong>Initial object in Set: the empty set $\emptyset$</strong>
+    <p>El conjunto vacío $\emptyset$ es inicial en <strong>Set</strong>. ¿Por qué? Porque para cualquier conjunto $A$, existe <strong>exactamente una función</strong> $\emptyset \to A$: la función vacía (vacuous function). No hay elementos en $\emptyset$ que asignar, así que "no hay nada que hacer" — y solo hay una forma de no hacer nada.</p>
+    <p>¿Por qué no hay <em>cero</em> funciones? Porque una función $f: X \to Y$ es una regla que asigna a cada elemento de $X$ un elemento de $Y$. Si $X = \emptyset$, la regla es trivialmente satisfecha — no hay elementos que necesiten asignación. Así que la función vacía existe, y es la única.</p>
+    <p><strong>Analogía:</strong> es como un <code>for</code> loop sobre una lista vacía: el cuerpo del loop nunca se ejecuta, pero el loop "se completa exitosamente". Hay exactamente una forma de iterar sobre nada.</p>
+  </div>
+
+  <div class="example">
+    <strong>Terminal object in Set: any one-element set $\{*\}$</strong>
+    <p>Cualquier conjunto con exactamente un elemento (lo llamamos $\mathbf{1}$ o $\{*\}$) es terminal en <strong>Set</strong>. ¿Por qué? Porque para cualquier conjunto $A$, existe <strong>exactamente una función</strong> $A \to \{*\}$: la que envía todo a $*$. Cada elemento de $A$ debe ir a algún sitio, y solo hay una opción.</p>
+    <p><strong>Analogía:</strong> es como la función <code>lambda x: None</code> en Python. Sin importar qué le pases, siempre devuelve <code>None</code>. Y esa es la única función posible con tipo <code>A -> None</code>.</p>
+  </div>
+
+  <h3>In Grp (the category of groups and homomorphisms)</h3>
+
+  <div class="example">
+    <strong>Initial and terminal object in Grp: the trivial group $\{e\}$</strong>
+    <p>El grupo trivial $\{e\}$ (el grupo con un solo elemento) es <strong>tanto inicial como terminal</strong> en <strong>Grp</strong>.</p>
+    <ul>
+      <li><strong>Inicial:</strong> para cualquier grupo $G$, hay exactamente un homomorfismo $\{e\} \to G$: el que envía $e$ al elemento neutro de $G$. (Un homomorfismo debe preservar el neutro, así que no hay elección.)</li>
+      <li><strong>Terminal:</strong> para cualquier grupo $G$, hay exactamente un homomorfismo $G \to \{e\}$: el que envía todo a $e$. (Es la única función posible hacia un conjunto de un elemento, y resulta ser un homomorfismo.)</li>
+    </ul>
+    <p>Cuando un objeto es tanto inicial como terminal, se llama <strong>zero object</strong> (objeto cero). No todas las categorías tienen un zero object — en <strong>Set</strong>, por ejemplo, el objeto inicial ($\emptyset$) y el terminal ($\{*\}$) son diferentes.</p>
+  </div>
+
+  <h3>In Top (the category of topological spaces)</h3>
+
+  <div class="example">
+    <strong>In Top</strong>
+    <p>El espacio vacío $\emptyset$ es inicial (hay exactamente una función continua desde el espacio vacío a cualquier espacio). El espacio de un punto $\{*\}$ es terminal (hay exactamente una función continua desde cualquier espacio al punto, y siempre es continua).</p>
+  </div>
+
+  <h3>In a poset (a partially ordered set viewed as a category)</h3>
+
+  <div class="example">
+    <strong>In a poset $(P, \leq)$</strong>
+    <p>Recuerda que un preorden visto como categoría tiene a lo sumo un morphism $a \to b$ (que existe si y solo si $a \leq b$). Entonces:</p>
+    <ul>
+      <li><strong>Inicial</strong> = un elemento $\bot$ tal que $\bot \leq a$ para todo $a \in P$ (el mínimo, o "bottom").</li>
+      <li><strong>Terminal</strong> = un elemento $\top$ tal que $a \leq \top$ para todo $a \in P$ (el máximo, o "top").</li>
+    </ul>
+    <p>Por ejemplo, en $(\mathbb{N}, \leq)$ el natural $0$ es inicial (porque $0 \leq n$ para todo $n$), pero no hay terminal (no hay un número natural mayor que todos los demás).</p>
+    <p>En el poset $(\{0, 1\}, \leq)$: $0$ es inicial y $1$ es terminal.</p>
+  </div>
+
+  <h3>Uniqueness up to isomorphism</h3>
+
+  <p>
+    Un hecho fundamental: si un objeto inicial existe, es <strong>único salvo isomorfismo</strong>. Si $I$ e $I'$ son ambos iniciales, hay un único morphism $I \to I'$ y un único morphism $I' \to I$. Sus composiciones deben ser las identidades (por unicidad), así que $I \cong I'$. La misma lógica aplica a objetos terminales.
+  </p>
+
+  <p>
+    Esto es un ejemplo de un patrón general en teoría de categorías: los objetos definidos por una <strong>universal property</strong> (propiedad universal) son únicos salvo isomorfismo canónico. La propiedad de ser inicial <em>es</em> una propiedad universal — de hecho, la más simple de todas.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy — Interface contracts</strong>
+    <p>Una propiedad universal es como un <em>interface contract</em>. Si defines un interface <code>InitialObject</code> que requiere "para cada tipo <code>A</code>, existe exactamente un método <code>to(A)</code>", entonces cualquier tipo que satisfaga este contrato es esencialmente "el mismo" (isomorfo). La implementación puede variar, pero el comportamiento externo es idéntico. Esto es exactamente lo que significa "único salvo isomorfismo".</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>The Comma Category</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Para conectar objetos iniciales con adjunciones, necesitamos una construcción llamada <strong>comma category</strong> (categoría coma). Es una forma de construir una nueva categoría a partir de dos functors que apuntan al mismo lugar.
+  </p>
+
+  <div class="definition">
+    <strong>Definition 2.3.1 (Comma category)</strong>
+    <p>Given categories and functors</p>
+    $$\mathscr{A} \xrightarrow{P} \mathscr{C} \xleftarrow{Q} \mathscr{B},$$
+    <p>the <strong>comma category</strong> $(P \Rightarrow Q)$ (also written $(P \downarrow Q)$) is defined as:</p>
+    <ul>
+      <li><strong>Objects:</strong> triples $(A, h, B)$ with $A \in \mathscr{A}$, $B \in \mathscr{B}$, and $h: P(A) \to Q(B)$ in $\mathscr{C}$.</li>
+      <li><strong>Morphisms:</strong> a map $(A, h, B) \to (A', h', B')$ is a pair $(f: A \to A',\; g: B \to B')$ such that the following square commutes:</li>
+    </ul>
+  </div>
+
+  <!-- SVG: Comma category commutative square -->
+  <div class="diagram">
+    <svg width="280" height="180" viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr7b" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+      </defs>
+      <!-- Objects -->
+      <text x="30" y="35" font-family="serif" font-style="italic" font-size="16">P(A)</text>
+      <text x="195" y="35" font-family="serif" font-style="italic" font-size="16">P(A')</text>
+      <text x="30" y="155" font-family="serif" font-style="italic" font-size="16">Q(B)</text>
+      <text x="195" y="155" font-family="serif" font-style="italic" font-size="16">Q(B')</text>
+      <!-- Horizontal arrows -->
+      <line x1="75" y1="28" x2="188" y2="28" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr7b)"/>
+      <text x="130" y="20" font-family="serif" font-style="italic" font-size="13" text-anchor="middle">P(f)</text>
+      <line x1="75" y1="148" x2="188" y2="148" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr7b)"/>
+      <text x="130" y="170" font-family="serif" font-style="italic" font-size="13" text-anchor="middle">Q(g)</text>
+      <!-- Vertical arrows -->
+      <line x1="45" y1="45" x2="45" y2="132" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr7b)"/>
+      <text x="32" y="92" font-family="serif" font-style="italic" font-size="13">h</text>
+      <line x1="215" y1="45" x2="215" y2="132" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr7b)"/>
+      <text x="225" y="92" font-family="serif" font-style="italic" font-size="13">h'</text>
+    </svg>
+  </div>
+
+  <p>
+    Es decir, $h' \circ P(f) = Q(g) \circ h$. Los morphisms de la comma category son pares de flechas que hacen conmutar el cuadrado.
+  </p>
+
+  <p>
+    <strong>¿Qué está pasando intuitivamente?</strong> La comma category $(P \Rightarrow Q)$ captura todas las formas en que los objetos del "mundo $\mathscr{A}$" se pueden conectar con los objetos del "mundo $\mathscr{B}$" a través del "mundo intermedio $\mathscr{C}$". Cada objeto de la comma category es una "conexión" $P(A) \to Q(B)$, y los morphisms son las formas de transformar una conexión en otra de manera compatible.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Slice Categories as Special Cases</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Las <strong>slice categories</strong> (categorías de rebanada) son un caso especial importante de comma categories.
+  </p>
+
+  <div class="example">
+    <strong>Example 2.3.3 — The slice category $\mathscr{A}/A$</strong>
+    <p>Sea $\mathscr{A}$ una categoría y $A \in \mathscr{A}$ un objeto. La <strong>slice category</strong> $\mathscr{A}/A$ (léase "$\mathscr{A}$ over $A$") es la categoría donde:</p>
+    <ul>
+      <li><strong>Objects:</strong> pares $(X, h)$ con $X \in \mathscr{A}$ y $h: X \to A$ un morphism en $\mathscr{A}$.</li>
+      <li><strong>Morphisms:</strong> un mapa $(X, h) \to (X', h')$ es un morphism $f: X \to X'$ en $\mathscr{A}$ tal que $h' \circ f = h$ (el triángulo conmuta).</li>
+    </ul>
+  </div>
+
+  <!-- SVG: Slice category triangle -->
+  <div class="diagram">
+    <svg width="240" height="160" viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr7c" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+      </defs>
+      <text x="30" y="35" font-family="serif" font-style="italic" font-size="17">X</text>
+      <text x="190" y="35" font-family="serif" font-style="italic" font-size="17">X'</text>
+      <text x="112" y="145" font-family="serif" font-style="italic" font-size="17">A</text>
+      <!-- f: X -> X' -->
+      <line x1="50" y1="28" x2="184" y2="28" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr7c)"/>
+      <text x="117" y="20" font-family="serif" font-style="italic" font-size="14" text-anchor="middle">f</text>
+      <!-- h: X -> A -->
+      <line x1="40" y1="45" x2="112" y2="125" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr7c)"/>
+      <text x="60" y="95" font-family="serif" font-style="italic" font-size="14">h</text>
+      <!-- h': X' -> A -->
+      <line x1="195" y1="45" x2="125" y2="125" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr7c)"/>
+      <text x="170" y="95" font-family="serif" font-style="italic" font-size="14">h'</text>
+    </svg>
+  </div>
+
+  <p>
+    Piensa en la slice category $\mathscr{A}/A$ como "el mundo de todas las formas de llegar a $A$". Cada objeto es un camino $h: X \to A$, y los morphisms son las formas de transformar un camino en otro de manera compatible.
+  </p>
+
+  <p>
+    Dualmente, la <strong>coslice category</strong> $A/\mathscr{A}$ (léase "$A$ under $\mathscr{A}$") tiene como objetos los morphisms $A \to X$ que <em>salen</em> de $A$.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>The Key Comma Category: $(A \Rightarrow G)$</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Ahora llegamos a la construcción que conecta todo. Sea $G: \mathscr{B} \to \mathscr{A}$ un functor y sea $A \in \mathscr{A}$. Podemos formar la comma category $(A \Rightarrow G)$ usando el diagrama:
+  </p>
+  $$\mathbf{1} \xrightarrow{A} \mathscr{A} \xleftarrow{G} \mathscr{B}$$
+  <p>
+    donde $\mathbf{1}$ es la categoría con un solo objeto y $A: \mathbf{1} \to \mathscr{A}$ es el functor que selecciona el objeto $A$.
+  </p>
+
+  <div class="definition">
+    <strong>The comma category $(A \Rightarrow G)$</strong>
+    <ul>
+      <li><strong>Objects:</strong> pares $(B, f)$ con $B \in \mathscr{B}$ y $f: A \to G(B)$ en $\mathscr{A}$.</li>
+      <li><strong>Morphisms:</strong> un mapa $(B, f) \to (B', f')$ es un morphism $q: B \to B'$ en $\mathscr{B}$ tal que el siguiente triángulo conmuta:</li>
+    </ul>
+  </div>
+
+  <!-- SVG: (A => G) triangle -->
+  <div class="diagram">
+    <svg width="260" height="170" viewBox="0 0 260 170" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr7d" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+      </defs>
+      <text x="30" y="35" font-family="serif" font-style="italic" font-size="17">A</text>
+      <text x="195" y="35" font-family="serif" font-style="italic" font-size="16">G(B)</text>
+      <text x="175" y="155" font-family="serif" font-style="italic" font-size="16">G(B')</text>
+      <!-- f: A -> G(B) -->
+      <line x1="48" y1="28" x2="188" y2="28" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr7d)"/>
+      <text x="117" y="20" font-family="serif" font-style="italic" font-size="14" text-anchor="middle">f</text>
+      <!-- f': A -> G(B') -->
+      <line x1="45" y1="42" x2="180" y2="138" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr7d)"/>
+      <text x="95" y="105" font-family="serif" font-style="italic" font-size="14">f'</text>
+      <!-- G(q): G(B) -> G(B') -->
+      <line x1="215" y1="45" x2="205" y2="132" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr7d)"/>
+      <text x="222" y="92" font-family="serif" font-style="italic" font-size="13">G(q)</text>
+    </svg>
+  </div>
+
+  <p>
+    Es decir, $G(q) \circ f = f'$. Un morphism en $(A \Rightarrow G)$ es una flecha $q: B \to B'$ en $\mathscr{B}$ que hace que el triángulo conmute.
+  </p>
+
+  <p>
+    <strong>¿Qué representa esta categoría?</strong> Los objetos de $(A \Rightarrow G)$ son todas las "formas de enviar $A$ hacia algo de la forma $G(B)$". Es decir, todas las "soluciones" al problema: "dado $A$ en $\mathscr{A}$, encuentra un objeto $B$ en $\mathscr{B}$ y un morphism $A \to G(B)$". Los morphisms entre estas soluciones son las formas de transformar una solución en otra de manera compatible.
+  </p>
+
+  <div class="remark">
+    <strong>Analogía concreta</strong>
+    <p>Piensa en el problema de linearizar un conjunto: tienes un conjunto $S$ y quieres encontrar un espacio vectorial $V$ y una función $S \to U(V)$ (donde $U$ es el functor de olvido). Cada par $(V, f: S \to U(V))$ es una "solución" — un objeto de la comma category $(S \Rightarrow U)$. El espacio vectorial libre $F(S)$ con su inclusión $\eta_S: S \to UF(S)$ resulta ser la <strong>mejor</strong> de todas estas soluciones: es el objeto inicial.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>The Big Theorem: Adjunctions = Initial Objects</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Ahora viene el resultado central de esta lección. Primero un lema y luego el teorema completo.
+  </p>
+
+  <div class="theorem">
+    <strong>Lemma 2.3.5</strong>
+    <p>Take an adjunction $\mathscr{A} \underset{G}{\overset{F}{\rightleftarrows}} \mathscr{B}$ and an object $A \in \mathscr{A}$. Then the unit map $\eta_A: A \to GF(A)$ is an <strong>initial object</strong> of the comma category $(A \Rightarrow G)$.</p>
+  </div>
+
+  <p>
+    <strong>¿Qué dice esto en palabras?</strong> Dice que el par $(F(A), \eta_A)$ es la "mejor solución" al problema de conectar $A$ con algo de la forma $G(B)$. "Mejor" significa que <em>cualquier otra</em> solución $(B, f: A \to G(B))$ se obtiene de $(F(A), \eta_A)$ de una forma <strong>única</strong>: existe un único $\hat{f}: F(A) \to B$ tal que $G(\hat{f}) \circ \eta_A = f$.
+  </p>
+
+  <p>
+    <strong>Idea de la demostración:</strong> Sea $(B, f: A \to G(B))$ cualquier objeto de $(A \Rightarrow G)$. Necesitamos mostrar que existe exactamente un morphism $(F(A), \eta_A) \to (B, f)$ en la comma category. Tal morphism es un $q: F(A) \to B$ en $\mathscr{B}$ con $G(q) \circ \eta_A = f$. Pero por el Lema 2.2.4 (de la lección anterior), $G(q) \circ \eta_A = \bar{q}$ (la transpuesta de $q$). Así que $G(q) \circ \eta_A = f$ si y solo si $\bar{q} = f$, es decir, $q = \hat{f}$. Esto da la existencia y unicidad.
+  </p>
+
+  <p>
+    Ahora el teorema principal:
+  </p>
+
+  <div class="theorem">
+    <strong>Theorem 2.3.6 (Third characterization of adjunctions)</strong>
+    <p>Take categories and functors $\mathscr{A} \underset{G}{\overset{F}{\rightleftarrows}} \mathscr{B}$. There is a one-to-one correspondence between:</p>
+    <ol type="a">
+      <li>adjunctions between $F$ and $G$ (with $F$ on the left and $G$ on the right);</li>
+      <li>natural transformations $\eta: 1_\mathscr{A} \to GF$ such that $\eta_A: A \to GF(A)$ is <strong>initial in $(A \Rightarrow G)$</strong> for every $A \in \mathscr{A}$.</li>
+    </ol>
+  </div>
+
+  <p>
+    <strong>¿Qué dice esto?</strong> Que tener una adjunción $F \dashv G$ es <em>exactamente lo mismo</em> que tener, para cada $A$, un objeto inicial en la comma category $(A \Rightarrow G)$. La adjunción existe si y solo si, para cada "problema" (cada $A$), existe una "mejor solución" (un objeto inicial).
+  </p>
+
+  <p>
+    La correspondencia funciona así: dada la adjunción, la unit $\eta$ te da los objetos iniciales (eso es el Lema 2.3.5). Y al revés, si tienes objetos iniciales para cada $A$, puedes reconstruir la adjunción completa.
+  </p>
+
+  <div class="remark">
+    <strong>Why this matters: the universal property perspective</strong>
+    <p>Esta formulación revela que cada adjunción es realmente una colección de <strong>propiedades universales</strong>. El functor izquierdo $F$ resuelve un "problema universal" para cada objeto: $F(A)$ es <em>la</em> mejor respuesta a la pregunta "¿cuál es el objeto de $\mathscr{B}$ más cercano a $A$?"</p>
+    <p>Más precisamente: $F(A)$ con la unit $\eta_A: A \to GF(A)$ es la solución <strong>inicial</strong> — todas las demás soluciones se derivan de ella de forma única. Esto es la esencia de lo que significa "libre": el grupo libre sobre un conjunto $S$ es la solución inicial al problema de encontrar un grupo $G$ y un mapa $S \to U(G)$.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>The Corollary: When Does a Functor Have a Left Adjoint?</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    El Teorema 2.3.6 tiene un corolario muy práctico que lo hace especialmente útil:
+  </p>
+
+  <div class="theorem">
+    <strong>Corollary 2.3.7</strong>
+    <p>Let $G: \mathscr{B} \to \mathscr{A}$ be a functor. Then $G$ has a left adjoint if and only if for each $A \in \mathscr{A}$, the comma category $(A \Rightarrow G)$ has an initial object.</p>
+  </div>
+
+  <p>
+    <strong>¿Por qué es tan útil?</strong> Porque reduce el problema global de "¿tiene $G$ un adjunto izquierdo?" a problemas locales: para cada $A$, ¿tiene $(A \Rightarrow G)$ un objeto inicial? Esto convierte la pregunta abstracta de la existencia de una adjunción en una pregunta concreta sobre la existencia de objetos iniciales.
+  </p>
+
+  <div class="example">
+    <strong>Revisiting the free-forgetful adjunction</strong>
+    <p>Consideremos el functor de olvido $U: \mathbf{Vect}_k \to \mathbf{Set}$. Para cada conjunto $S$, la comma category $(S \Rightarrow U)$ tiene como objetos los pares $(V, f: S \to U(V))$ — un espacio vectorial $V$ y una función que envía elementos de $S$ a vectores de $V$.</p>
+    <p>El objeto inicial es $(F(S), \eta_S: S \to UF(S))$, donde $F(S)$ es el espacio vectorial libre sobre $S$ y $\eta_S$ es la inclusión que envía cada $s \in S$ a sí mismo como vector base.</p>
+    <p>La propiedad de inicialidad dice: para cualquier espacio vectorial $V$ y cualquier función $f: S \to U(V)$, existe un <strong>único</strong> mapa lineal $\hat{f}: F(S) \to V$ tal que $U(\hat{f}) \circ \eta_S = f$. Esto es exactamente la propiedad universal del espacio vectorial libre: toda función desde la base se extiende de forma única a un mapa lineal.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>The Free Group — Another Key Example</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Para entender mejor el Corolario 2.3.7, veamos otro ejemplo fundamental.
+  </p>
+
+  <div class="example">
+    <strong>The free group on a set</strong>
+    <p>Consideremos el functor de olvido $U: \mathbf{Grp} \to \mathbf{Set}$ que toma un grupo y olvida la operación, recordando solo el conjunto de elementos.</p>
+    <p>Dado un conjunto $S$ (digamos $S = \{a, b\}$), la comma category $(S \Rightarrow U)$ tiene como objetos todos los pares $(G, f: S \to U(G))$ — un grupo $G$ y una función que asigna a cada elemento de $S$ un elemento de $G$.</p>
+    <p>Algunos objetos de $(S \Rightarrow U)$ serían:</p>
+    <ul>
+      <li>$(\mathbb{Z}, f)$ donde $f(a) = 3, f(b) = 7$.</li>
+      <li>$(S_3, g)$ donde $g(a) = (1\;2), g(b) = (1\;2\;3)$ (permutaciones).</li>
+      <li>$(F(\{a,b\}), \eta)$ donde $F(\{a,b\})$ es el grupo libre sobre $\{a, b\}$ y $\eta$ incluye los generadores.</li>
+    </ul>
+    <p>El objeto inicial es $(F(\{a,b\}), \eta)$. La propiedad universal dice: dada <em>cualquier</em> asignación de $a$ y $b$ a elementos de un grupo $G$, esa asignación se extiende de forma <strong>única</strong> a un homomorfismo $F(\{a,b\}) \to G$.</p>
+    <p>El grupo libre $F(\{a,b\})$ consiste en todas las "palabras" formadas con $a, b, a^{-1}, b^{-1}$ (como $aba^{-1}b^2$), con la operación de concatenación y simplificación. Es el grupo "más general posible" generado por $a$ y $b$ — no se impone ninguna relación entre ellos.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Summary: Three Views of Adjunctions</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Ahora tenemos las tres formulaciones equivalentes. Aquí está el resumen completo:
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Formulación</th><th>Dice que...</th><th>Énfasis</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Hom-set isomorphism (Section 2.1)</td>
+        <td>$\mathscr{B}(F(A), B) \cong \mathscr{A}(A, G(B))$ naturalmente</td>
+        <td>Correspondencia global</td>
+      </tr>
+      <tr>
+        <td>Unit and counit (Section 2.2)</td>
+        <td>Existen $\eta: 1 \to GF$ y $\varepsilon: FG \to 1$ satisfaciendo las triangle identities</td>
+        <td>Las transformaciones que "implementan" la correspondencia</td>
+      </tr>
+      <tr>
+        <td>Initial objects (Section 2.3)</td>
+        <td>$\eta_A: A \to GF(A)$ es inicial en $(A \Rightarrow G)$ para cada $A$</td>
+        <td>Existencia de "mejor solución" a cada problema</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    La tercera formulación es la que más se usa en la práctica porque es la más directa: para mostrar que una adjunción existe, basta exhibir una solución universal para cada objeto. No necesitas construir explícitamente la correspondencia entre hom-sets ni verificar las triangle identities — solo demostrar que cierta categoría tiene un objeto inicial.
+  </p>
+
+  <div class="remark">
+    <strong>The big picture</strong>
+    <p>El paso de la primera a la tercera formulación es un ejemplo de un patrón profundo en matemáticas: pasar de una descripción "global" (un isomorfismo natural entre familias de conjuntos) a una descripción "local" (para cada $A$ individualmente, existe una mejor solución). La descripción local es más concreta y más fácil de verificar en la práctica.</p>
+    <p><strong>Analogía en programación:</strong> es como la diferencia entre especificar un algoritmo describiendo su comportamiento completo de entrada/salida (la tabla de todos los inputs y outputs — formulación 1) versus especificarlo dando una invariante local que se cumple en cada paso (formulación 3). La invariante local es más manejable y más fácil de verificar.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Check Your Understanding</h2>
+  <!-- ============================================================ -->
+
+  <div class="quiz">
+    <p class="quiz-question">1. An initial object $I$ in a category $\mathscr{A}$ is one such that...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">There are no morphisms out of $I$</li>
+      <li data-correct="true">For every object $A$, there is exactly one morphism $I \to A$</li>
+      <li data-correct="false">For every object $A$, there is exactly one morphism $A \to I$</li>
+      <li data-correct="false">$I$ has no morphisms to or from any other object</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! An initial object has exactly one morphism TO each object. Think of it as having a unique path to everywhere. The option with 'exactly one morphism A to I' describes a TERMINAL object, which is the dual concept."
+      data-incorrect="An initial object I satisfies: for every A, there is exactly one morphism I to A. The keyword is 'exactly one outgoing arrow to each object.' If the condition were about incoming arrows (exactly one from each A to I), that would be a terminal object. If there were no morphisms at all, I could not even have its identity morphism.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. What is the initial object in $\mathbf{Set}$ (the category of sets and functions)?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">The one-element set $\{*\}$</li>
+      <li data-correct="true">The empty set $\emptyset$</li>
+      <li data-correct="false">The set of natural numbers $\mathbb{N}$</li>
+      <li data-correct="false">There is no initial object in Set</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! For any set A, there is exactly one function from the empty set to A: the empty function (vacuous truth — there are no elements to assign, so the requirement is trivially satisfied). The one-element set is the TERMINAL object."
+      data-incorrect="The empty set is initial because for any set A there is exactly one function from the empty set to A (the empty function). There are no elements in the empty set that need to be assigned, so the function exists vacuously. The one-element set {*} is terminal, not initial.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. In the comma category $(A \Rightarrow G)$ for a functor $G: \mathscr{B} \to \mathscr{A}$, an object is...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">A morphism $G(A) \to B$ in $\mathscr{B}$</li>
+      <li data-correct="true">A pair $(B, f)$ where $B \in \mathscr{B}$ and $f: A \to G(B)$ is a morphism in $\mathscr{A}$</li>
+      <li data-correct="false">A functor $\mathscr{A} \to \mathscr{B}$</li>
+      <li data-correct="false">A pair $(A, B)$ where $A \in \mathscr{A}$ and $B \in \mathscr{B}$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! An object of (A => G) is a pair consisting of an object B in the target category and a morphism f: A to G(B) in the source category. It represents a 'solution' to the problem of connecting A to something in the image of G."
+      data-incorrect="An object of (A => G) is a pair (B, f) where B is an object of the target category and f: A to G(B) is a morphism in the source category. The key point is that the morphism goes FROM the fixed object A TO something of the form G(B) — it represents one possible 'solution' to the problem of mapping A into the image of G.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">4. Theorem 2.3.6 says that an adjunction $F \dashv G$ is equivalent to...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">The existence of a single initial object in a single comma category</li>
+      <li data-correct="true">For each $A \in \mathscr{A}$, the unit $\eta_A: A \to GF(A)$ being initial in $(A \Rightarrow G)$</li>
+      <li data-correct="false">$F$ and $G$ being inverse functors</li>
+      <li data-correct="false">$G$ preserving all initial objects</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The theorem gives the third characterization of adjunctions: F is left adjoint to G if and only if there is a natural transformation eta such that eta_A is initial in (A => G) for EVERY A. It is not a single initial object but a whole family — one for each A."
+      data-incorrect="Theorem 2.3.6 states that F is left adjoint to G if and only if there exists a natural transformation eta: 1 to GF such that for EVERY A in the source category, eta_A: A to GF(A) is initial in the comma category (A => G). This is a family of initial objects — one for each A — not a single one.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">5. The universal property of the free vector space $F(S)$ says that any function $f: S \to U(V)$ extends to a unique linear map $\hat{f}: F(S) \to V$. In the language of this lesson, this means...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$F(S)$ is a terminal object of $(S \Rightarrow U)$</li>
+      <li data-correct="false">$V$ is an initial object of $(S \Rightarrow U)$</li>
+      <li data-correct="true">$(F(S), \eta_S)$ is an initial object of $(S \Rightarrow U)$</li>
+      <li data-correct="false">$U$ is an initial object of $(S \Rightarrow F)$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The pair (F(S), eta_S) where eta_S: S to UF(S) is the inclusion of generators, is an initial object in the comma category (S => U). For any other object (V, f) in this category, there is exactly one morphism (F(S), eta_S) to (V, f), which is the unique linear extension of f."
+      data-incorrect="The free vector space F(S) with its canonical inclusion eta_S: S to UF(S) is initial in (S => U). 'Initial' means there is exactly one map from (F(S), eta_S) to any other object (V, f) — and that unique map is precisely the linear extension of f. Being terminal would be the dual: every (V, f) mapping uniquely INTO (F(S), eta_S).">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">6. According to Corollary 2.3.7, a functor $G: \mathscr{B} \to \mathscr{A}$ has a left adjoint if and only if...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$G$ is faithful</li>
+      <li data-correct="false">$\mathscr{B}$ has an initial object</li>
+      <li data-correct="true">For each $A \in \mathscr{A}$, the comma category $(A \Rightarrow G)$ has an initial object</li>
+      <li data-correct="false">$G$ preserves composition and identities</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! This is the most practical criterion for the existence of a left adjoint. For each object A, you need to find an initial object in the comma category (A => G). This amounts to solving a universal problem for each A — finding the 'best' way to map A into the image of G."
+      data-incorrect="Corollary 2.3.7 says: G has a left adjoint if and only if for each A in the source category, the comma category (A => G) has an initial object. This is about the existence of universal solutions for each individual A — not about properties of G itself like faithfulness (which is a separate concept) or about B having an initial object (which is unrelated).">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">7. In a poset $(P, \leq)$ viewed as a category, an initial object is...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Any element of $P$</li>
+      <li data-correct="true">A minimum element $\bot$ such that $\bot \leq a$ for all $a \in P$</li>
+      <li data-correct="false">A maximum element $\top$ such that $a \leq \top$ for all $a \in P$</li>
+      <li data-correct="false">An element with no predecessors</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! In a poset-as-category, a morphism a to b exists iff a <= b. So an initial object is an element from which there is a (unique) morphism to every other element — that is, an element less than or equal to everything. This is the minimum. A maximum would be terminal."
+      data-incorrect="In a poset viewed as a category, there is a morphism a to b iff a <= b. An initial object must have exactly one morphism to every object, meaning it must satisfy bot <= a for all a. This is a minimum element. A maximum element (a <= top for all a) would be terminal, not initial. An element 'with no predecessors' is a minimal element, which is different from a minimum.">
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Reading Assignment</h2>
+  <!-- ============================================================ -->
+
+  <div class="remark">
+    <strong>Primary source</strong>
+    <p>Lee del libro de Leinster:</p>
+    <ul>
+      <li><strong>Section 2.3</strong> (pp. 58-64):
+        <ul>
+          <li>La motivación via el espacio vectorial libre y su propiedad universal (p. 58)</li>
+          <li>Definition 2.3.1 — la comma category $(P \Rightarrow Q)$</li>
+          <li>Example 2.3.3 — la slice category como caso especial</li>
+          <li>Example 2.3.4 — la comma category $(A \Rightarrow G)$, que es la clave de toda la sección</li>
+          <li>Lemma 2.3.5 — la unit es un objeto inicial de $(A \Rightarrow G)$</li>
+          <li>Theorem 2.3.6 — la tercera caracterización de adjunciones</li>
+          <li>Corollary 2.3.7 — cuándo un functor tiene adjunto izquierdo</li>
+        </ul>
+      </li>
+    </ul>
+    <p><strong>También recomendado:</strong> la sección 3.1 (pp. 66-67) donde Leinster discute objetos iniciales y terminales en <strong>Set</strong> con detalle (el conjunto vacío como inicial, el conjunto de un punto como terminal).</p>
+    <p><strong>Pon atención especial a:</strong> cómo el diagrama (2.7) en la p. 58 (la propiedad universal del espacio vectorial libre) tiene exactamente la misma forma que el triángulo de la comma category $(A \Rightarrow G)$. Esa no es una coincidencia — es la esencia de la formulación via objetos iniciales.</p>
+  </div>
+
+  <div class="ask-reminder">
+    ¿Algo no queda claro? Pregúntale a tu tutor — escribe tu pregunta en el chat y lo trabajamos juntos. Las comma categories pueden parecer abstractas al principio, pero una vez que ves que capturan la idea de "todas las soluciones posibles a un problema", todo encaja.
+  </div>
+
+  <div class="nav-links">
+    <a href="0006-adjunctions-units-counits.html">&larr; Lección 6: Units y Counits</a>
+    <a href="0008-constructions-with-sets.html">Lección 8: Constructions with Sets &rarr;</a>
+  </div>
+
+  <style>
+    table { border-collapse: collapse; margin: 0.5rem 0; font-family: var(--sans); font-size: 0.9rem; }
+    td, th { padding: 0.4rem 0.8rem; vertical-align: top; border: 1px solid var(--border); }
+    th { background: var(--accent-light); text-align: left; }
+    td:first-child { white-space: nowrap; }
+  </style>
+</body>
+</html>

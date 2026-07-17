@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lección 10 — The Yoneda Lemma</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});"></script>
+  <script defer src="../assets/quiz.js"></script>
+</head>
+<body>
+
+  <h1>Lección 10: The Yoneda Lemma</h1>
+  <p class="lesson-meta">
+    Leinster, <em>Basic Category Theory</em> — Section 4.2<br>
+    Reference: <a href="../reference/glossary.html">Glossary</a>
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Why the Yoneda Lemma?</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    El lema de Yoneda es, sin exageración, el resultado más importante de la teoría de categorías. Todo lo que viene después — límites, adjunciones, monadas, topos — depende de él. Y sin embargo, su enunciado es engañosamente simple. Dice, en esencia:
+  </p>
+
+  <p style="text-align: center; font-size: 1.1rem;">
+    <strong>Un objeto está completamente determinado por sus relaciones con todos los demás objetos.</strong>
+  </p>
+
+  <p>
+    ¿Por qué importa esto? Pensalo así: en matemáticas, muchas veces definimos objetos de forma "interna" — un grupo es un conjunto con una operación que satisface ciertos axiomas. El lema de Yoneda dice que hay otra forma, completamente "externa", de entender ese mismo objeto: basta con saber cómo se relaciona con <em>todos</em> los demás objetos de la categoría. Las dos descripciones — interna y externa — contienen exactamente la misma información.
+  </p>
+
+  <div class="remark">
+    <strong>Filosofía: "Eres lo que haces"</strong>
+    <p>El lema de Yoneda captura una idea profunda: <strong>un objeto ES su red de relaciones</strong>. Es como entender a una persona no mirando "dentro de su cabeza", sino observando todas sus interacciones con todas las demás personas. Si dos personas interactúan de forma idéntica con absolutamente todo el mundo, entonces — desde el punto de vista de la categoría — son la misma persona.</p>
+    <p>En programación, esto es exactamente <strong>duck typing</strong>: "si camina como pato y hace cuac como pato, entonces es un pato." No importa qué hay dentro del objeto — lo que importa es cómo responde a cada posible interacción.</p>
+  </div>
+
+  <div class="remark">
+    <strong>Programming/AI analogy</strong>
+    <p>Imagina que tienes una API completamente desconocida — una caja negra. El lema de Yoneda dice que si pruebas <em>todos</em> los endpoints posibles y registras todas las respuestas, has capturado toda la información sobre esa API. Dos APIs que responden idénticamente a cada posible request son, para todos los efectos prácticos, la misma API.</p>
+    <p>En machine learning, esto se parece a un <strong>embedding que preserva toda la estructura</strong>. El Yoneda embedding toma un objeto abstracto y lo mapea a algo concreto (un functor, es decir, un presheaf) de forma que no se pierde ninguna información. Es como word2vec, pero perfecto: la representación captura absolutamente todo sobre el objeto original.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Setting the Stage: Presheaves and the Question</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Recordemos de la Lección 9 que, dada una categoría localmente pequeña $\mathscr{A}$ y un objeto $A \in \mathscr{A}$, tenemos el <strong>contravariant representable functor</strong>:
+  </p>
+  $$H_A = \mathscr{A}(-, A): \mathscr{A}^{\text{op}} \to \mathbf{Set}$$
+  <p>
+    Este functor — también llamado <strong>presheaf representable</strong> — describe cómo el resto de la categoría "ve" al objeto $A$. Para cada objeto $B$, el conjunto $H_A(B) = \mathscr{A}(B, A)$ contiene todos los morphisms de $B$ a $A$: todas las formas en que $B$ puede "apuntar hacia" $A$.
+  </p>
+
+  <p>
+    Ahora, sea $X: \mathscr{A}^{\text{op}} \to \mathbf{Set}$ un presheaf <em>cualquiera</em> (no necesariamente representable). La pregunta natural es:
+  </p>
+
+  <p style="text-align: center; font-size: 1.05rem;">
+    <strong>¿Cuáles son las natural transformations de $H_A$ a $X$?</strong>
+  </p>
+
+  <p>
+    Es decir, queremos entender el conjunto $[\mathscr{A}^{\text{op}}, \mathbf{Set}](H_A, X)$ — el conjunto de todas las natural transformations $\alpha: H_A \Rightarrow X$.
+  </p>
+
+  <p>
+    Esta pregunta parece difícil. Una natural transformation $\alpha: H_A \Rightarrow X$ consiste en una familia de funciones $\alpha_B: \mathscr{A}(B, A) \to X(B)$, una para cada objeto $B$ de $\mathscr{A}$, que satisface la condición de naturalidad. Eso es mucha información — una función para cada objeto de la categoría, más una ecuación de compatibilidad para cada morphism.
+  </p>
+
+  <p>
+    La respuesta del lema de Yoneda es sorprendente por lo simple que es.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>The Yoneda Lemma — Statement</h2>
+  <!-- ============================================================ -->
+
+  <div class="theorem">
+    <strong>Theorem 4.2.1 (Yoneda Lemma)</strong>
+    <p>Let $\mathscr{A}$ be a locally small category. Then</p>
+    $$[\mathscr{A}^{\text{op}}, \mathbf{Set}](H_A, X) \cong X(A)$$
+    <p>naturally in $A \in \mathscr{A}$ and $X \in [\mathscr{A}^{\text{op}}, \mathbf{Set}]$.</p>
+  </div>
+
+  <p>
+    Vamos a desempacar esto con cuidado, pieza por pieza.
+  </p>
+
+  <p>
+    <strong>Lado izquierdo:</strong> $[\mathscr{A}^{\text{op}}, \mathbf{Set}](H_A, X)$ es el conjunto de todas las natural transformations $\alpha: H_A \Rightarrow X$. Como dijimos, esto parece un objeto muy complicado — una familia infinita de funciones con condiciones de compatibilidad.
+  </p>
+
+  <p>
+    <strong>Lado derecho:</strong> $X(A)$ es simplemente un <em>conjunto</em>. Es el valor del functor $X$ evaluado en el objeto $A$. Un solo conjunto, nada más.
+  </p>
+
+  <p>
+    <strong>La biyección:</strong> el lema dice que hay una biyección natural entre estos dos conjuntos. Cada natural transformation $\alpha: H_A \Rightarrow X$ corresponde a exactamente un elemento de $X(A)$, y viceversa.
+  </p>
+
+  <p>
+    <strong>¿Qué significa "naturalmente"?</strong> Significa que la biyección no es un accidente aislado para un $A$ y un $X$ específicos. Es una correspondencia que se comporta de forma coherente: si cambias $A$ (via un morphism $f: A' \to A$) o cambias $X$ (via una natural transformation $\theta: X \Rightarrow X'$), la biyección se transforma de forma compatible. Es functorial en ambas variables.
+  </p>
+
+  <div class="remark">
+    <strong>Why this is remarkable</strong>
+    <p>La sorpresa es la <strong>compresión radical de información</strong>. Especificar una natural transformation $\alpha: H_A \Rightarrow X$ parece requerir una cantidad enorme de datos (una función $\alpha_B$ para cada objeto $B$, más la verificación de infinitas ecuaciones de naturalidad). Pero el lema de Yoneda dice que todo eso está determinado por un solo dato: un elemento de $X(A)$. Es como descubrir que un archivo de un terabyte puede comprimirse sin pérdida a un solo byte.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>The Bijection — How It Works</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Veamos explícitamente cómo funciona la biyección. Hay dos direcciones:
+  </p>
+
+  <h3>Direction 1: From a natural transformation to an element</h3>
+
+  <p>
+    Dada una natural transformation $\alpha: H_A \Rightarrow X$, necesitamos producir un elemento de $X(A)$. ¿Cómo?
+  </p>
+  <p>
+    La natural transformation $\alpha$ tiene un componente $\alpha_A: H_A(A) \to X(A)$. Ahora, $H_A(A) = \mathscr{A}(A, A)$, y este conjunto contiene un elemento muy especial: el morphism identidad $1_A$. Así que definimos:
+  </p>
+  $$\hat{\alpha} = \alpha_A(1_A) \in X(A)$$
+
+  <p>
+    Eso es todo. Evaluamos $\alpha$ en el componente $A$ y le damos la identidad. Una definición brutalmente simple.
+  </p>
+
+  <h3>Direction 2: From an element to a natural transformation</h3>
+
+  <p>
+    Dado un elemento $x \in X(A)$, necesitamos construir una natural transformation $\tilde{x}: H_A \Rightarrow X$. Para cada objeto $B$ de $\mathscr{A}$, necesitamos una función
+  </p>
+  $$\tilde{x}_B: \mathscr{A}(B, A) \to X(B)$$
+
+  <p>
+    ¿Cómo definimos $\tilde{x}_B$? Dado un morphism $f: B \to A$ (es decir, un elemento $f \in \mathscr{A}(B, A)$), definimos:
+  </p>
+  $$\tilde{x}_B(f) = (Xf)(x) \in X(B)$$
+
+  <p>
+    ¿Qué está pasando aquí? El functor $X: \mathscr{A}^{\text{op}} \to \mathbf{Set}$ toma el morphism $f: B \to A$ y produce una función $Xf: X(A) \to X(B)$ (observa la dirección invertida — es contravariante). Aplicamos esa función al elemento $x \in X(A)$ y obtenemos un elemento de $X(B)$.
+  </p>
+
+  <div class="remark">
+    <strong>Intuición: "transportar" un elemento por los morphisms</strong>
+    <p>El elemento $x \in X(A)$ es como un "dato" almacenado en $A$. Para cada morphism $f: B \to A$, el functor $X$ nos da una forma de "transportar" ese dato de vuelta a $B$, produciendo $(Xf)(x) \in X(B)$. La natural transformation $\tilde{x}$ simplemente dice: "para ver qué hace $\tilde{x}$ en $B$, toma cualquier morphism $f: B \to A$ y transporta $x$ a lo largo de $f$."</p>
+  </div>
+
+  <h3>Why are these inverse?</h3>
+
+  <p>
+    Necesitamos verificar que las dos direcciones son inversas:
+  </p>
+
+  <ul>
+    <li><strong>$\widetilde{\hat{\alpha}} = \alpha$:</strong> Partimos de $\alpha: H_A \Rightarrow X$, tomamos $\hat{\alpha} = \alpha_A(1_A)$, y construimos $\widetilde{\hat{\alpha}}$. Para cada $B$ y cada $f: B \to A$:
+    $$\widetilde{\hat{\alpha}}_B(f) = (Xf)(\hat{\alpha}) = (Xf)(\alpha_A(1_A))$$
+    Pero por la <strong>naturalidad</strong> de $\alpha$, esto es igual a $\alpha_B(f)$. (Aquí usamos la condición de naturalidad del cuadrado conmutativo: $\alpha_B \circ H_A(g) = Xg \circ \alpha_A$ evaluado en $1_A$ con $g = f$.) Así que $\widetilde{\hat{\alpha}} = \alpha$.</li>
+
+    <li><strong>$\hat{\tilde{x}} = x$:</strong> Partimos de $x \in X(A)$, construimos $\tilde{x}$, y luego calculamos $\hat{\tilde{x}} = \tilde{x}_A(1_A) = (X1_A)(x) = 1_{X(A)}(x) = x$. Funciona porque $X$ preserva identidades (es un functor).</li>
+  </ul>
+
+  <div class="remark">
+    <strong>The key insight of the proof</strong>
+    <p>La ecuación $\widetilde{\hat{\alpha}}_B(f) = (Xf)(\alpha_A(1_A)) = \alpha_B(f)$ es el corazón de toda la demostración. Dice algo profundo: <strong>una natural transformation $\alpha: H_A \Rightarrow X$ está completamente determinada por su valor en $1_A$</strong>. Una vez que sabes $\alpha_A(1_A) \in X(A)$, la condición de naturalidad te <em>fuerza</em> a definir $\alpha_B(f) = (Xf)(\alpha_A(1_A))$ para todos los demás componentes. No hay libertad de elección — la naturalidad lo determina todo.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>A Concrete Example</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Para hacer esto tangible, trabajemos con una categoría pequeña y concreta.
+  </p>
+
+  <div class="example">
+    <strong>Example — The Yoneda lemma in a three-object category</strong>
+    <p>Sea $\mathscr{A}$ la categoría con tres objetos $\{1, 2, 3\}$ y los morphisms generados por $f: 1 \to 2$ y $g: 2 \to 3$ (más las identidades y la composición $g \circ f: 1 \to 3$). Es un preorden: el orden $1 \leq 2 \leq 3$.</p>
+
+    <p>Elijamos $A = 2$ y calculemos el representable $H_2 = \mathscr{A}(-, 2): \mathscr{A}^{\text{op}} \to \mathbf{Set}$:</p>
+    <ul>
+      <li>$H_2(1) = \mathscr{A}(1, 2) = \{f\}$ — un solo morphism</li>
+      <li>$H_2(2) = \mathscr{A}(2, 2) = \{1_2\}$ — solo la identidad</li>
+      <li>$H_2(3) = \mathscr{A}(3, 2) = \emptyset$ — no hay morphisms de $3$ a $2$</li>
+    </ul>
+
+    <p>Ahora definamos un presheaf $X: \mathscr{A}^{\text{op}} \to \mathbf{Set}$ por:</p>
+    <ul>
+      <li>$X(1) = \{a, b\}$</li>
+      <li>$X(2) = \{c, d\}$</li>
+      <li>$X(3) = \{e\}$</li>
+    </ul>
+    <p>con $Xf: X(2) \to X(1)$ dada por $Xf(c) = a, Xf(d) = b$, y $Xg: X(3) \to X(2)$ dada por $Xg(e) = c$.</p>
+
+    <p><strong>El lema de Yoneda dice:</strong> $[\mathscr{A}^{\text{op}}, \mathbf{Set}](H_2, X) \cong X(2) = \{c, d\}$.</p>
+
+    <p>Verifiquemos. Una natural transformation $\alpha: H_2 \Rightarrow X$ necesita componentes:</p>
+    <ul>
+      <li>$\alpha_1: H_2(1) \to X(1)$, es decir $\alpha_1: \{f\} \to \{a, b\}$</li>
+      <li>$\alpha_2: H_2(2) \to X(2)$, es decir $\alpha_2: \{1_2\} \to \{c, d\}$</li>
+      <li>$\alpha_3: H_2(3) \to X(3)$, es decir $\alpha_3: \emptyset \to \{e\}$ (única función)</li>
+    </ul>
+
+    <p>La condición de naturalidad para $f: 1 \to 2$ requiere que $\alpha_1(f) = (Xf)(\alpha_2(1_2))$.</p>
+
+    <ul>
+      <li>Si $\alpha_2(1_2) = c$, entonces $\alpha_1(f) = Xf(c) = a$. Esto da la natural transformation $\alpha^c$.</li>
+      <li>Si $\alpha_2(1_2) = d$, entonces $\alpha_1(f) = Xf(d) = b$. Esto da la natural transformation $\alpha^d$.</li>
+    </ul>
+
+    <p>Efectivamente hay exactamente <strong>dos</strong> natural transformations $H_2 \Rightarrow X$, en biyección con los dos elementos $\{c, d\} = X(2)$. La biyección envía $\alpha \mapsto \alpha_2(1_2)$, exactamente como dice el lema.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Diagram: The Yoneda Bijection</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    El siguiente diagrama muestra la biyección del lema de Yoneda. A la izquierda, el mundo "complicado" de las natural transformations; a la derecha, el mundo "simple" de los elementos de un conjunto:
+  </p>
+
+  <div class="diagram">
+    <svg width="560" height="260" viewBox="0 0 560 260" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+        <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2c5aa0"/>
+        </marker>
+        <marker id="arr-green" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2a7a2a"/>
+        </marker>
+      </defs>
+
+      <!-- Left box: Nat transformations -->
+      <rect x="10" y="10" width="220" height="240" rx="10" fill="#f8f4ff" stroke="#9b59b6" stroke-width="1.5"/>
+      <text x="120" y="35" font-family="sans-serif" font-size="13" fill="#7b3fa0" text-anchor="middle" font-weight="bold">Nat. Transformations</text>
+
+      <!-- Alpha -->
+      <text x="40" y="70" font-family="serif" font-style="italic" font-size="15" fill="#333">&#945;: H</text>
+      <text x="83" y="74" font-family="serif" font-style="italic" font-size="10" fill="#333">A</text>
+      <text x="95" y="70" font-family="serif" font-size="15" fill="#333">&#8658; X</text>
+
+      <!-- Components -->
+      <text x="30" y="105" font-family="sans-serif" font-size="11" fill="#666">Components:</text>
+      <text x="40" y="125" font-family="serif" font-size="12" fill="#555">&#945;</text>
+      <text x="48" y="129" font-family="serif" font-size="9" fill="#555">B</text>
+      <text x="56" y="125" font-family="serif" font-size="12" fill="#555">: A(B,A) &#8594; X(B)</text>
+      <text x="40" y="148" font-family="sans-serif" font-size="11" fill="#666">for every B in A</text>
+
+      <!-- Naturality -->
+      <text x="30" y="178" font-family="sans-serif" font-size="11" fill="#666">+ naturality squares</text>
+      <text x="30" y="198" font-family="sans-serif" font-size="11" fill="#666">for every morphism</text>
+
+      <text x="55" y="235" font-family="sans-serif" font-size="12" fill="#888" font-style="italic">"a lot of data"</text>
+
+      <!-- Right box: X(A) -->
+      <rect x="340" y="10" width="200" height="240" rx="10" fill="#f0faf0" stroke="#27ae60" stroke-width="1.5"/>
+      <text x="440" y="35" font-family="sans-serif" font-size="13" fill="#2a7a2a" text-anchor="middle" font-weight="bold">Elements of X(A)</text>
+
+      <!-- Element x -->
+      <text x="400" y="105" font-family="serif" font-style="italic" font-size="18" fill="#333">x &#8712; X(A)</text>
+
+      <text x="393" y="235" font-family="sans-serif" font-size="12" fill="#888" font-style="italic">"a single element"</text>
+
+      <!-- Bijection arrows -->
+      <line x1="240" y1="110" x2="330" y2="110" stroke="#2c5aa0" stroke-width="2" marker-end="url(#arr-blue)"/>
+      <line x1="330" y1="130" x2="240" y2="130" stroke="#2a7a2a" stroke-width="2" marker-end="url(#arr-green)"/>
+
+      <!-- Labels on arrows -->
+      <text x="285" y="100" font-family="serif" font-size="12" fill="#2c5aa0" text-anchor="middle">&#945; &#8614; &#945;</text>
+      <text x="302" y="96" font-family="serif" font-size="9" fill="#2c5aa0">A</text>
+      <text x="310" y="100" font-family="serif" font-size="12" fill="#2c5aa0">(1</text>
+      <text x="323" y="103" font-family="serif" font-size="9" fill="#2c5aa0">A</text>
+      <text x="330" y="100" font-family="serif" font-size="12" fill="#2c5aa0">)</text>
+
+      <text x="285" y="150" font-family="serif" font-size="12" fill="#2a7a2a" text-anchor="middle">x &#8614; x&#771;</text>
+
+      <!-- Cong symbol -->
+      <text x="285" y="180" font-family="serif" font-size="20" fill="#333" text-anchor="middle">&#8773;</text>
+    </svg>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>The Yoneda Embedding</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    El lema de Yoneda tiene un corolario espectacular. Recordemos de la Lección 9 que definimos el functor:
+  </p>
+  $$H_\bullet: \mathscr{A} \to [\mathscr{A}^{\text{op}}, \mathbf{Set}], \quad A \mapsto H_A$$
+  <p>
+    que envía cada objeto $A$ a su presheaf representable $H_A = \mathscr{A}(-, A)$, y cada morphism $f: A \to A'$ a la natural transformation $H_f: H_A \Rightarrow H_{A'}$ inducida por post-composición con $f$.
+  </p>
+  <p>
+    Este functor se llama el <strong>Yoneda embedding</strong> (embedding de Yoneda). El lema de Yoneda implica que es <strong>full and faithful</strong> (pleno y fiel):
+  </p>
+
+  <div class="theorem">
+    <strong>Corollary (Yoneda Embedding)</strong>
+    <p>The functor $H_\bullet: \mathscr{A} \to [\mathscr{A}^{\text{op}}, \mathbf{Set}]$ is full and faithful. That is, for all $A, A' \in \mathscr{A}$:</p>
+    $$\mathscr{A}(A, A') \cong [\mathscr{A}^{\text{op}}, \mathbf{Set}](H_A, H_{A'})$$
+  </div>
+
+  <p>
+    <strong>Demostración:</strong> Aplica el lema de Yoneda con $X = H_{A'}$. El lado derecho de Yoneda es $H_{A'}(A) = \mathscr{A}(A, A')$, así que:
+  </p>
+  $$[\mathscr{A}^{\text{op}}, \mathbf{Set}](H_A, H_{A'}) \cong H_{A'}(A) = \mathscr{A}(A, A')$$
+  <p>
+    Y se puede verificar que esta biyección es exactamente la acción de $H_\bullet$ sobre morphisms. $\square$
+  </p>
+
+  <p>
+    <strong>¿Qué significa ser "full and faithful"?</strong>
+  </p>
+  <ul>
+    <li><strong>Faithful (fiel):</strong> si $f \neq g: A \to A'$, entonces $H_f \neq H_g$. El functor no "confunde" morphisms distintos. <em>No se pierde información.</em></li>
+    <li><strong>Full (pleno):</strong> toda natural transformation $H_A \Rightarrow H_{A'}$ proviene de algún morphism $f: A \to A'$. <em>No hay natural transformations "fantasma" que no correspondan a morphisms reales.</em></li>
+  </ul>
+
+  <p>
+    Juntas, estas dos propiedades dicen que $H_\bullet$ es una <strong>inclusión perfecta</strong> de $\mathscr{A}$ dentro de la categoría de presheaves. La categoría $\mathscr{A}$ "vive dentro" de $[\mathscr{A}^{\text{op}}, \mathbf{Set}]$ como una subcategoría plena, sin perder ni ganar ningún morphism.
+  </p>
+
+  <h3>Diagram: The Yoneda Embedding</h3>
+
+  <div class="diagram">
+    <svg width="520" height="200" viewBox="0 0 520 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+        <marker id="arr2-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2c5aa0"/>
+        </marker>
+      </defs>
+
+      <!-- Category A -->
+      <rect x="15" y="25" width="150" height="150" rx="10" fill="none" stroke="#ccc" stroke-dasharray="5,4"/>
+      <text x="90" y="20" font-family="sans-serif" font-size="13" fill="#666" text-anchor="middle">Category A</text>
+
+      <circle cx="50" cy="80" r="4" fill="#333"/>
+      <text x="38" y="75" font-family="serif" font-style="italic" font-size="14" fill="#333">A</text>
+      <circle cx="130" cy="80" r="4" fill="#333"/>
+      <text x="137" y="75" font-family="serif" font-style="italic" font-size="14" fill="#333">A'</text>
+      <circle cx="90" cy="150" r="4" fill="#333"/>
+      <text x="95" y="165" font-family="serif" font-style="italic" font-size="14" fill="#333">A''</text>
+
+      <line x1="58" y1="78" x2="122" y2="78" stroke="#333" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <text x="90" y="72" font-family="serif" font-style="italic" font-size="12" text-anchor="middle">f</text>
+
+      <!-- Big arrow -->
+      <line x1="195" y1="100" x2="295" y2="100" stroke="#2c5aa0" stroke-width="2.5" marker-end="url(#arr2-blue)"/>
+      <text x="245" y="90" font-family="sans-serif" font-weight="bold" font-size="14" fill="#2c5aa0" text-anchor="middle">H</text>
+      <text x="255" y="94" font-family="sans-serif" font-size="9" fill="#2c5aa0">&#8226;</text>
+
+      <!-- Presheaf category -->
+      <rect x="310" y="25" width="195" height="150" rx="10" fill="none" stroke="#ccc" stroke-dasharray="5,4"/>
+      <text x="407" y="20" font-family="sans-serif" font-size="12" fill="#666" text-anchor="middle">[A&#7506;&#7510;, Set]</text>
+
+      <circle cx="355" cy="80" r="4" fill="#2c5aa0"/>
+      <text x="341" y="73" font-family="serif" font-style="italic" font-size="12" fill="#2c5aa0">H</text>
+      <text x="352" y="77" font-family="serif" font-size="9" fill="#2c5aa0">A</text>
+
+      <circle cx="460" cy="80" r="4" fill="#2c5aa0"/>
+      <text x="446" y="73" font-family="serif" font-style="italic" font-size="12" fill="#2c5aa0">H</text>
+      <text x="457" y="77" font-family="serif" font-size="9" fill="#2c5aa0">A'</text>
+
+      <circle cx="407" cy="150" r="4" fill="#2c5aa0"/>
+      <text x="393" y="165" font-family="serif" font-style="italic" font-size="12" fill="#2c5aa0">H</text>
+      <text x="404" y="169" font-family="serif" font-size="9" fill="#2c5aa0">A''</text>
+
+      <line x1="365" y1="78" x2="448" y2="78" stroke="#2c5aa0" stroke-width="1.2" marker-end="url(#arr2-blue)"/>
+      <text x="407" y="72" font-family="serif" font-style="italic" font-size="11" text-anchor="middle" fill="#2c5aa0">H</text>
+      <text x="414" y="75" font-family="serif" font-size="8" fill="#2c5aa0">f</text>
+
+      <!-- Full & faithful label -->
+      <text x="245" y="125" font-family="sans-serif" font-size="10" fill="#888" text-anchor="middle">full &amp; faithful</text>
+    </svg>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>What the Yoneda Embedding Really Means</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    El Yoneda embedding tiene consecuencias filosóficas profundas:
+  </p>
+
+  <h3>1. Objects are determined by their relationships</h3>
+
+  <p>
+    Si $H_A \cong H_{A'}$ (como functors), entonces $A \cong A'$ (como objetos de $\mathscr{A}$). Esto es porque $H_\bullet$ es faithful: no confunde objetos no isomorfos. Así que <strong>dos objetos son isomorfos si y solo si son "vistos" de la misma manera por todos los demás objetos</strong>.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy — Interface equivalence</strong>
+    <p>Si dos módulos de software implementan exactamente la misma interfaz — responden idénticamente a cada posible llamada — entonces son intercambiables, incluso si su implementación interna es completamente diferente. El Yoneda embedding formaliza esta idea: lo que define a un objeto no es su "implementación interna" sino su "interfaz pública" — el conjunto de todas las formas en que otros objetos pueden interactuar con él.</p>
+  </div>
+
+  <h3>2. Every category embeds in a "nice" category</h3>
+
+  <p>
+    La categoría $[\mathscr{A}^{\text{op}}, \mathbf{Set}]$ de presheaves tiene muchas propiedades buenas que $\mathscr{A}$ puede no tener (por ejemplo, siempre tiene todos los límites y colímites). El Yoneda embedding nos permite estudiar $\mathscr{A}$ dentro de este ambiente más agradable, sin perder información.
+  </p>
+
+  <p>
+    Es como pasar de trabajar con números enteros (que no tienen divisiones exactas) a trabajar con racionales (que sí las tienen), pero sin olvidar cuáles son los enteros dentro de los racionales.
+  </p>
+
+  <h3>3. Representability is about universal elements</h3>
+
+  <p>
+    Cuando $X \cong H_A$ (es decir, $X$ es representable), el lema de Yoneda dice que el isomorfismo corresponde a un elemento especial $u \in X(A)$ — el <strong>elemento universal</strong>. Este elemento codifica toda la información de la representación. Cada elemento de cada $X(B)$ se obtiene "transportando" $u$ a lo largo de algún morphism $f: B \to A$.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>A Closer Look at the Naturality</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Dijimos que la biyección del lema de Yoneda es "natural en $A$ y en $X$." Veamos qué significa esto concretamente.
+  </p>
+
+  <h3>Naturality in A</h3>
+
+  <p>
+    Dado un morphism $f: B \to A$ en $\mathscr{A}$, el siguiente diagrama conmuta:
+  </p>
+
+  $$\begin{array}{ccc}
+  [\mathscr{A}^{\text{op}}, \mathbf{Set}](H_A, X) & \xrightarrow{\;\cong\;} & X(A) \\
+  \downarrow\scriptstyle{- \circ H_f} & & \downarrow\scriptstyle{Xf} \\
+  [\mathscr{A}^{\text{op}}, \mathbf{Set}](H_B, X) & \xrightarrow{\;\cong\;} & X(B)
+  \end{array}$$
+
+  <p>
+    La flecha izquierda pre-compone con $H_f$ (la natural transformation inducida por $f$). La flecha derecha aplica $Xf$. El lema de Yoneda dice que estas dos operaciones son compatibles.
+  </p>
+
+  <h3>Naturality in X</h3>
+
+  <p>
+    Dada una natural transformation $\theta: X \Rightarrow X'$, el siguiente diagrama conmuta:
+  </p>
+
+  $$\begin{array}{ccc}
+  [\mathscr{A}^{\text{op}}, \mathbf{Set}](H_A, X) & \xrightarrow{\;\cong\;} & X(A) \\
+  \downarrow\scriptstyle{\theta \circ -} & & \downarrow\scriptstyle{\theta_A} \\
+  [\mathscr{A}^{\text{op}}, \mathbf{Set}](H_A, X') & \xrightarrow{\;\cong\;} & X'(A)
+  \end{array}$$
+
+  <p>
+    La flecha izquierda post-compone con $\theta$. La flecha derecha aplica el componente $\theta_A$. De nuevo, todo es compatible.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Special Case: The Yoneda Lemma for Monoids</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Para desarrollar la intuición, veamos qué dice el lema de Yoneda en un caso especial: cuando $\mathscr{A}$ es un monoide $M$, visto como una categoría de un solo objeto.
+  </p>
+
+  <div class="example">
+    <strong>Example — Yoneda for monoids</strong>
+    <p>Sea $M$ un monoide, visto como una categoría con un solo objeto $\bullet$. Un functor $X: M^{\text{op}} \to \mathbf{Set}$ es simplemente un <strong>right $M$-set</strong>: un conjunto $X(\bullet)$ equipado con una acción por la derecha de $M$.</p>
+
+    <p>El representable $H_\bullet = M(-, \bullet)$ corresponde al propio $M$ actuando sobre sí mismo por multiplicación por la derecha (la <strong>representación regular derecha</strong>).</p>
+
+    <p>El lema de Yoneda dice:</p>
+    $$\text{Hom}_{M\text{-Set}}(M, X) \cong X(\bullet)$$
+
+    <p>Es decir: <strong>los mapas de $M$-conjuntos de $M$ a $X$ están en biyección con los elementos de $X$</strong>. La biyección envía un mapa $\alpha: M \to X$ al elemento $\alpha(1) \in X$. Y dado un elemento $x \in X$, el mapa correspondiente es $\tilde{x}(m) = x \cdot m$.</p>
+
+    <p>Esto tiene sentido: un mapa de $M$-conjuntos $\alpha: M \to X$ está completamente determinado por $\alpha(1)$, porque $\alpha(m) = \alpha(1 \cdot m) = \alpha(1) \cdot m$. La imagen de $1$ determina todo.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Summary: The Big Picture</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Reunamos las ideas principales de esta lección:
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Concepto</th><th>Significado</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Lema de Yoneda</td>
+        <td>$[\mathscr{A}^{\text{op}}, \mathbf{Set}](H_A, X) \cong X(A)$, naturally</td>
+      </tr>
+      <tr>
+        <td>Biyección $\alpha \mapsto \hat{\alpha}$</td>
+        <td>Evalúa $\alpha_A$ en $1_A$: una nat. trans. está determinada por un solo elemento</td>
+      </tr>
+      <tr>
+        <td>Biyección $x \mapsto \tilde{x}$</td>
+        <td>Transporta $x$ por cada morphism: $\tilde{x}_B(f) = (Xf)(x)$</td>
+      </tr>
+      <tr>
+        <td>Yoneda embedding</td>
+        <td>$H_\bullet: \mathscr{A} \hookrightarrow [\mathscr{A}^{\text{op}}, \mathbf{Set}]$, full and faithful</td>
+      </tr>
+      <tr>
+        <td>Consecuencia filosófica</td>
+        <td>Un objeto está completamente determinado por sus relaciones</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ============================================================ -->
+  <h2>Check Your Understanding</h2>
+  <!-- ============================================================ -->
+
+  <div class="quiz">
+    <p class="quiz-question">1. The Yoneda lemma establishes a bijection between which two sets?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$\mathscr{A}(A, B)$ and $\mathscr{A}(B, A)$</li>
+      <li data-correct="true">The set of natural transformations $H_A \Rightarrow X$ and the set $X(A)$</li>
+      <li data-correct="false">The set of functors $\mathscr{A} \to \mathbf{Set}$ and the set of objects of $\mathscr{A}$</li>
+      <li data-correct="false">$H_A(B)$ and $H_B(A)$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The Yoneda lemma says that natural transformations from the representable presheaf H_A to any presheaf X are in natural bijection with elements of X(A). The 'complicated' set of natural transformations collapses to a single set."
+      data-incorrect="The Yoneda lemma establishes a bijection between the set of natural transformations H_A => X (which seems like a lot of data) and the set X(A) (a single set). This holds naturally in both A and X.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. Given a natural transformation $\alpha: H_A \Rightarrow X$, the Yoneda bijection sends $\alpha$ to the element...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$\alpha_A(A) \in X(A)$</li>
+      <li data-correct="true">$\alpha_A(1_A) \in X(A)$</li>
+      <li data-correct="false">$\alpha_B(f) \in X(B)$ for an arbitrary $B$ and $f$</li>
+      <li data-correct="false">$X(1_A)(\alpha) \in X(A)$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! You evaluate the component at A on the identity morphism 1_A. This is the key: the entire natural transformation is determined by this single value. The identity morphism is the 'universal test input.'"
+      data-incorrect="The bijection sends alpha to alpha_A(1_A) — you look at the A-component of alpha, and feed it the identity morphism on A. This single value determines the entire natural transformation, because naturality forces all other components.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. The Yoneda embedding $H_\bullet: \mathscr{A} \to [\mathscr{A}^{\text{op}}, \mathbf{Set}]$ is...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">An equivalence of categories</li>
+      <li data-correct="true">Full and faithful (but not essentially surjective in general)</li>
+      <li data-correct="false">Faithful but not full</li>
+      <li data-correct="false">Full but not faithful</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! Full and faithful means that the Yoneda embedding gives a bijection on hom-sets: A(A, A') is isomorphic to [A^op, Set](H_A, H_A'). It is not essentially surjective in general, because not every presheaf is representable."
+      data-incorrect="The Yoneda embedding is both full AND faithful. Full means every natural transformation H_A => H_A' comes from a morphism A -> A'. Faithful means distinct morphisms give distinct natural transformations. But it is not an equivalence: not every presheaf is representable.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">4. If $H_A \cong H_{A'}$ as presheaves, then...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$A$ and $A'$ might not be related at all</li>
+      <li data-correct="false">$A = A'$ (they are literally equal)</li>
+      <li data-correct="true">$A \cong A'$ (they are isomorphic in $\mathscr{A}$)</li>
+      <li data-correct="false">$A$ and $A'$ are both initial objects</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! Since the Yoneda embedding is full and faithful, it reflects isomorphisms. If the presheaves H_A and H_A' are isomorphic, the objects A and A' must be isomorphic. This is the formal statement of 'an object is determined by its relationships.'"
+      data-incorrect="Since the Yoneda embedding is full and faithful, an isomorphism H_A => H_A' corresponds to an isomorphism A -> A' in A. We cannot conclude literal equality (category theory works up to isomorphism), but we do get isomorphism. This is the deep consequence: objects are determined up to isomorphism by their webs of relationships.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">5. In the proof of the Yoneda lemma, why is a natural transformation $\alpha: H_A \Rightarrow X$ determined by the single value $\alpha_A(1_A)$?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Because $1_A$ generates all of $\mathscr{A}$ as a category</li>
+      <li data-correct="true">Because naturality forces $\alpha_B(f) = (Xf)(\alpha_A(1_A))$ for every $B$ and $f: B \to A$</li>
+      <li data-correct="false">Because $H_A(A) = \{1_A\}$ is a one-element set</li>
+      <li data-correct="false">Because $X(A)$ is always a one-element set</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The naturality condition for the morphism f: B -> A gives a commutative square that forces alpha_B(f) = (Xf)(alpha_A(1_A)). Every morphism f: B -> A in A(B,A) can be written as 1_A composed with f, so everything traces back to what happens at 1_A. This is the heart of the proof."
+      data-incorrect="The reason is naturality. For any f: B -> A, the naturality square forces alpha_B(f) = (Xf)(alpha_A(1_A)). So once you know what alpha does to 1_A, naturality tells you what alpha does to every other morphism. Note: H_A(A) is NOT necessarily a one-element set (it contains all endomorphisms of A), and X(A) can be any set.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">6. The philosophical content of the Yoneda lemma is best summarized as...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Every category is equivalent to a category of sets</li>
+      <li data-correct="false">Every functor is representable</li>
+      <li data-correct="true">An object is completely determined (up to isomorphism) by the totality of its relationships with all other objects</li>
+      <li data-correct="false">Natural transformations are more important than functors</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! This is the deep message: you don't need to look 'inside' an object to understand it. Knowing all the maps into it (or out of it) from all other objects gives you complete information. As the slogan goes: 'you are what you do.'"
+      data-incorrect="The Yoneda lemma says that an object is completely determined by how it relates to all other objects. The Yoneda embedding H_bullet sends A to its 'web of relationships' H_A, and this embedding is full and faithful — no information is lost. So the object IS its web of relationships, up to isomorphism.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">7. For a monoid $M$ viewed as a one-object category, the Yoneda lemma specializes to: maps of right $M$-sets from $M$ to $X$ are in bijection with...</p>
+    <ul class="quiz-options">
+      <li data-correct="true">Elements of $X$</li>
+      <li data-correct="false">Subsets of $X$</li>
+      <li data-correct="false">Endomorphisms of $M$</li>
+      <li data-correct="false">Automorphisms of $X$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! A map of right M-sets alpha: M -> X is completely determined by alpha(1), which can be any element of X. Given x in X, the corresponding map sends m to x*m (multiply x by m on the right). This is a concrete and illuminating special case of Yoneda."
+      data-incorrect="The Yoneda lemma for a monoid M says that Hom_{M-Set}(M, X) is isomorphic to X (the underlying set). Each M-set map alpha: M -> X is determined by alpha(1), which ranges over all elements of X. The map sends m to alpha(1)*m.">
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Reading Assignment</h2>
+  <!-- ============================================================ -->
+
+  <div class="remark">
+    <strong>Primary source</strong>
+    <p>Lee del libro de Leinster:</p>
+    <ul>
+      <li><strong>Section 4.2</strong> (pp. 93-99):
+        <ul>
+          <li>La motivación: ¿qué son los mapas $H_A \to X$?</li>
+          <li>Theorem 4.2.1 — el enunciado formal del lema de Yoneda</li>
+          <li>La demostración completa — es la demostración más larga del libro hasta ahora, pero cada paso es forzado</li>
+          <li>Exercise 4.2.3 — el caso de monoides, que conecta con la representación regular</li>
+        </ul>
+      </li>
+    </ul>
+    <p><strong>Pon atención especial a:</strong> la definición de las dos funciones $(\hat{\phantom{x}})$ y $(\tilde{\phantom{x}})$ y la verificación de que son inversas. Entender <em>por qué</em> la naturalidad fuerza todo a partir de $\alpha_A(1_A)$ es el momento clave de comprensión.</p>
+    <p><strong>Consejo de Leinster:</strong> "Si sospechas que eres de los que encontrarán el lema de Yoneda como el primer desafío serio, un excelente ejercicio es elaborar la demostración por tu cuenta antes de leerla. No se necesita ingenio, solo entender todos los términos del enunciado."</p>
+  </div>
+
+  <div class="ask-reminder">
+    ¿Algo no queda claro? Pregúntale a tu tutor — escribe tu pregunta en el chat y lo trabajamos juntos. El lema de Yoneda es famoso por ser difícil de entender la primera vez. Pero una vez que lo "ves," nunca deja de ser útil. Dale tiempo y paciencia.
+  </div>
+
+  <div class="nav-links">
+    <a href="0009-representables.html">&larr; Lección 9: Representables</a>
+    <a href="0011-yoneda-consequences.html">Lección 11: Consequences of Yoneda &rarr;</a>
+  </div>
+
+  <style>
+    table { border-collapse: collapse; margin: 0.5rem 0; font-family: var(--sans); font-size: 0.9rem; }
+    td, th { padding: 0.4rem 0.8rem; vertical-align: top; border: 1px solid var(--border); }
+    th { background: var(--accent-light); text-align: left; }
+    td:first-child { white-space: nowrap; }
+  </style>
+</body>
+</html>

@@ -29,26 +29,26 @@
   <ul>
     <li>Puedes multiplicar dos matrices (si las dimensiones son compatibles) y obtener otra matriz.</li>
     <li>Existe la matriz identidad, que al multiplicar no cambia nada.</li>
-    <li>La multiplicacion de matrices es asociativa: $(AB)C = A(BC)$.</li>
+    <li>La multiplicación de matrices es asociativa: $(AB)C = A(BC)$.</li>
   </ul>
   <p>
     Ahora piensa en funciones de Python. Las mismas cosas son ciertas:
   </p>
   <ul>
     <li>Puedes componer dos funciones: si <code>f</code> devuelve un <code>int</code> y <code>g</code> recibe un <code>int</code>, entonces <code>g(f(x))</code> funciona.</li>
-    <li>Existe la funcion identidad <code>lambda x: x</code>, que no cambia nada.</li>
-    <li>Componer tres funciones no depende de como las agrupes: <code>h(g(f(x)))</code> es lo mismo sin importar el orden de evaluacion.</li>
+    <li>Existe la función identidad <code>lambda x: x</code>, que no cambia nada.</li>
+    <li>Componer tres funciones no depende de cómo las agrupes: <code>h(g(f(x)))</code> es lo mismo sin importar el orden de evaluación.</li>
   </ul>
   <p>
-    Y lo mismo ocurre con transformaciones geometricas, con operaciones de un pipeline de datos, con capas de una red neuronal...
+    Y lo mismo ocurre con transformaciones geométricas, con operaciones de un pipeline de datos, con capas de una red neuronal...
   </p>
   <p>
-    <strong>¿Por que aparece el mismo patron en todas partes?</strong> Porque todos estos ejemplos son instancias de la misma estructura abstracta: una <strong>category</strong>. La teoria de categorias estudia esta estructura, y al hacerlo nos permite:
+    <strong>¿Por qué aparece el mismo patrón en todas partes?</strong> Porque todos estos ejemplos son instancias de la misma estructura abstracta: una <strong>category</strong>. La teoría de categorías estudia esta estructura, y al hacerlo nos permite:
   </p>
   <ol>
-    <li><strong>Ver conexiones ocultas</strong> entre areas que parecen no tener nada que ver.</li>
-    <li><strong>Probar teoremas una sola vez</strong> y aplicarlos a todos estos contextos a la vez — como escribir una funcion generica <code>sort&lt;T&gt;</code> en vez de <code>sort_ints</code>, <code>sort_strings</code>, etc.</li>
-    <li><strong>Entender el "por que"</strong> detras de construcciones que parecen magicas (como por que el producto tensorial existe, o por que los monads funcionan en programacion).</li>
+    <li><strong>Ver conexiones ocultas</strong> entre áreas que parecen no tener nada que ver.</li>
+    <li><strong>Probar teoremas una sola vez</strong> y aplicarlos a todos estos contextos a la vez — como escribir una función genérica <code>sort&lt;T&gt;</code> en vez de <code>sort_ints</code>, <code>sort_strings</code>, etc.</li>
+    <li><strong>Entender el "por qué"</strong> detrás de construcciones que parecen mágicas (como por qué el producto tensorial existe, o por qué los monads funcionan en programación).</li>
   </ol>
 
   <blockquote>
@@ -59,26 +59,26 @@
   <h3>The Central Theme: Universal Properties</h3>
 
   <p>
-    El libro de Leinster tiene un hilo conductor: las <strong>universal properties</strong>. La idea es que puedes definir un objeto matematico no diciendo <em>como esta construido por dentro</em>, sino describiendo <em>como se relaciona con todos los demas objetos</em>.
+    El libro de Leinster tiene un hilo conductor: las <strong>universal properties</strong>. La idea es que puedes definir un objeto matemático no diciendo <em>cómo está construido por dentro</em>, sino describiendo <em>cómo se relaciona con todos los demás objetos</em>.
   </p>
   <p>
-    Un ejemplo concreto. Piensa en $\mathbb{R}^2$ — el plano, cuyos elementos son pares $(x, y)$. Este espacio tiene una <strong>base estandar</strong>: los vectores $e_1 = (1, 0)$ y $e_2 = (0, 1)$. Cualquier vector del plano se puede escribir como combinacion de estos dos: $(3, 5) = 3 \cdot e_1 + 5 \cdot e_2$. (En general, $\mathbb{R}^n$ tiene base estandar $e_1, \ldots, e_n$, donde $e_i$ tiene un 1 en la posicion $i$ y ceros en las demas.)
+    Un ejemplo concreto. Piensa en $\mathbb{R}^2$ — el plano, cuyos elementos son pares $(x, y)$. Este espacio tiene una <strong>base estándar</strong>: los vectores $e_1 = (1, 0)$ y $e_2 = (0, 1)$. Cualquier vector del plano se puede escribir como combinación de estos dos: $(3, 5) = 3 \cdot e_1 + 5 \cdot e_2$. (En general, $\mathbb{R}^n$ tiene base estándar $e_1, \ldots, e_n$, donde $e_i$ tiene un 1 en la posición $i$ y ceros en las demás.)
   </p>
   <p>Ahora, esta base tiene una propiedad muy especial:</p>
   <div class="example">
     <strong>Example — The universal property of a basis</strong>
-    <p>Si quiero definir un mapa lineal $T: \mathbb{R}^2 \to W$ (donde $W$ es cualquier otro espacio vectorial), <strong>solo necesito decidir a donde van $e_1$ y $e_2$</strong>. Elijo dos vectores cualesquiera $w_1, w_2 \in W$, y existe <em>exactamente un</em> mapa lineal $T$ tal que $T(e_1) = w_1$ y $T(e_2) = w_2$.</p>
-    <p>¿Por que? Porque cualquier vector $(x, y) = x \cdot e_1 + y \cdot e_2$, y como $T$ es lineal:</p>
+    <p>Si quiero definir un mapa lineal $T: \mathbb{R}^2 \to W$ (donde $W$ es cualquier otro espacio vectorial), <strong>solo necesito decidir a dónde van $e_1$ y $e_2$</strong>. Elijo dos vectores cualesquiera $w_1, w_2 \in W$, y existe <em>exactamente un</em> mapa lineal $T$ tal que $T(e_1) = w_1$ y $T(e_2) = w_2$.</p>
+    <p>¿Por qué? Porque cualquier vector $(x, y) = x \cdot e_1 + y \cdot e_2$, y como $T$ es lineal:</p>
     $$T(x, y) = T(x \cdot e_1 + y \cdot e_2)$$
     $$= x \cdot T(e_1) + y \cdot T(e_2) = x \cdot w_1 + y \cdot w_2$$
-    <p>La linealidad de $T$ <em>fuerza</em> el valor de $T$ en todos los puntos una vez que sabemos que hace con la base. No hay eleccion.</p>
-    <p>Es decir: <strong>dar un mapa lineal $\mathbb{R}^2 \to W$ es exactamente lo mismo que dar 2 vectores en $W$</strong>. No mas, no menos.</p>
+    <p>La linealidad de $T$ <em>fuerza</em> el valor de $T$ en todos los puntos una vez que sabemos qué hace con la base. No hay elección.</p>
+    <p>Es decir: <strong>dar un mapa lineal $\mathbb{R}^2 \to W$ es exactamente lo mismo que dar 2 vectores en $W$</strong>. No más, no menos.</p>
   </div>
   <p>
-    Esta propiedad es tan fuerte que <em>caracteriza</em> a $\mathbb{R}^n$ con su base. Si algun otro espacio vectorial $V$ con una lista de $n$ vectores tuviera esta misma propiedad, entonces $V$ seria "esencialmente igual" (isomorfo) a $\mathbb{R}^n$.
+    Esta propiedad es tan fuerte que <em>caracteriza</em> a $\mathbb{R}^n$ con su base. Si algún otro espacio vectorial $V$ con una lista de $n$ vectores tuviera esta misma propiedad, entonces $V$ sería "esencialmente igual" (isomorfo) a $\mathbb{R}^n$.
   </p>
   <p>
-    Esto es una <strong>universal property</strong>: defines algo por lo que <em>hace</em>, no por lo que <em>es</em>. Para hablar de esto con precision, necesitamos el lenguaje de categorias. Eso es lo que vamos a construir.
+    Esto es una <strong>universal property</strong>: defines algo por lo que <em>hace</em>, no por lo que <em>es</em>. Para hablar de esto con precisión, necesitamos el lenguaje de categorías. Eso es lo que vamos a construir.
   </p>
 
   <!-- ============================================================ -->
@@ -86,37 +86,37 @@
   <!-- ============================================================ -->
 
   <p>
-    La definicion de categoria tiene cuatro ingredientes y dos reglas. Vamos uno por uno.
+    La definición de categoría tiene cuatro ingredientes y dos reglas. Vamos uno por uno.
   </p>
 
   <h3>Piece 1: Objects — The "things"</h3>
 
   <p>
-    Cada rama de las matematicas tiene sus "cosas de estudio": conjuntos, espacios vectoriales, grupos, grafos, tipos de datos. En una categoria, estos son los <strong>objects</strong> (objetos).
+    Cada rama de las matemáticas tiene sus "cosas de estudio": conjuntos, espacios vectoriales, grupos, grafos, tipos de datos. En una categoría, estos son los <strong>objects</strong> (objetos).
   </p>
   <p>
-    Pero aqui hay una idea profunda que vale la pena tener en mente desde el principio:
+    Pero aquí hay una idea profunda que vale la pena tener en mente desde el principio:
   </p>
 
   <div class="remark">
     <strong>Key Insight — Objects as black boxes</strong>
-    <p>En category theory, <strong>no miramos adentro de los objetos</strong>. Son cajas negras. Lo que importa es como se relacionan entre si, a traves de los morphisms. La "identidad" de un objeto queda determinada por sus relaciones con los demas.</p>
-    <p>Una analogia: imagina una persona en una red social. No necesitas leer su biografia para saber "quien es" en la red — basta con ver con quien esta conectada y como. Los objetos en una categoria son parecidos: se definen por sus conexiones.</p>
+    <p>En category theory, <strong>no miramos adentro de los objetos</strong>. Son cajas negras. Lo que importa es cómo se relacionan entre sí, a través de los morphisms. La "identidad" de un objeto queda determinada por sus relaciones con los demás.</p>
+    <p>Una analogía: imagina una persona en una red social. No necesitas leer su biografía para saber "quién es" en la red — basta con ver con quién está conectada y cómo. Los objetos en una categoría son parecidos: se definen por sus conexiones.</p>
   </div>
 
   <h3>Piece 2: Morphisms — The "connections"</h3>
 
   <p>
-    Entre cada par de objetos $A$ y $B$, tenemos una coleccion de <strong>morphisms</strong> (tambien llamados <em>maps</em>, <em>arrows</em>, o <em>flechas</em>). Un morphism $f: A \to B$ es una "flecha" que va de $A$ a $B$.
+    Entre cada par de objetos $A$ y $B$, tenemos una colección de <strong>morphisms</strong> (también llamados <em>maps</em>, <em>arrows</em>, o <em>flechas</em>). Un morphism $f: A \to B$ es una "flecha" que va de $A$ a $B$.
   </p>
   <p>
-    Escribimos $\mathscr{A}(A, B)$ para denotar la coleccion de todos los morphisms de $A$ a $B$. (Otras notaciones que veras: $\text{Hom}(A, B)$, $\text{Hom}_{\mathscr{A}}(A, B)$.)
+    Escribimos $\mathscr{A}(A, B)$ para denotar la colección de todos los morphisms de $A$ a $B$. (Otras notaciones que verás: $\text{Hom}(A, B)$, $\text{Hom}_{\mathscr{A}}(A, B)$.)
   </p>
   <p>
     Llamamos a $A$ el <strong>domain</strong> (dominio — de donde sale la flecha) y a $B$ el <strong>codomain</strong> (codominio — a donde llega la flecha).
   </p>
   <p>
-    <strong>¿Por que son importantes?</strong> Los morphisms capturan la idea de <em>transformacion</em>. Toda la matematica que hacemos — y toda la computacion — consiste en transformar cosas. Una funcion transforma datos. Un mapa lineal transforma vectores. Un homomorfismo transforma la estructura de un grupo. Los morphisms son lo mas importante de una categoria.
+    <strong>¿Por qué son importantes?</strong> Los morphisms capturan la idea de <em>transformación</em>. Toda la matemática que hacemos — y toda la computación — consiste en transformar cosas. Una función transforma datos. Un mapa lineal transforma vectores. Un homomorfismo transforma la estructura de un grupo. Los morphisms son lo más importante de una categoría.
   </p>
 
   <h3>Piece 3: Composition — Chaining transformations</h3>
@@ -128,34 +128,34 @@
   $$A \xrightarrow{f} B \xrightarrow{g} C \quad \Longrightarrow \quad A \xrightarrow{g \circ f} C$$
 
   <p>
-    <strong>¿Por que es importante?</strong> Porque componer es lo que hacemos todo el tiempo:
+    <strong>¿Por qué es importante?</strong> Porque componer es lo que hacemos todo el tiempo:
   </p>
   <ul>
-    <li><strong>En programacion:</strong> <code>resultado = predict(transform(clean(data)))</code> es una composicion de tres funciones.</li>
-    <li><strong>En algebra lineal:</strong> multiplicar dos matrices $B \cdot A$ es componer los mapas lineales que representan.</li>
-    <li><strong>En una red neuronal:</strong> la salida es $f_n(f_{n-1}(\cdots f_1(\text{input})\cdots))$ — composicion de capas.</li>
+    <li><strong>En programación:</strong> <code>resultado = predict(transform(clean(data)))</code> es una composición de tres funciones.</li>
+    <li><strong>En álgebra lineal:</strong> multiplicar dos matrices $B \cdot A$ es componer los mapas lineales que representan.</li>
+    <li><strong>En una red neuronal:</strong> la salida es $f_n(f_{n-1}(\cdots f_1(\text{input})\cdots))$ — composición de capas.</li>
   </ul>
   <p>
-    Hay un requisito natural: <strong>el codominio de $f$ debe coincidir con el dominio de $g$</strong>. Tiene sentido: para hacer $g(f(x))$, el output de $f$ tiene que ser un input valido para $g$. Esto es exactamente como el <em>type checking</em> en programacion: <code>g(f(x))</code> solo compila si el tipo de retorno de <code>f</code> coincide con el tipo de parametro de <code>g</code>.
+    Hay un requisito natural: <strong>el codominio de $f$ debe coincidir con el dominio de $g$</strong>. Tiene sentido: para hacer $g(f(x))$, el output de $f$ tiene que ser un input válido para $g$. Esto es exactamente como el <em>type checking</em> en programación: <code>g(f(x))</code> solo compila si el tipo de retorno de <code>f</code> coincide con el tipo de parámetro de <code>g</code>.
   </p>
 
   <div class="remark">
     <strong>Notation</strong>
-    <p>La notacion $g \circ f$ se lee "de derecha a izquierda": primero $f$, luego $g$. Esto puede parecer raro, pero sigue la convencion matematica de funciones: $g(f(x))$ aplica $f$ primero. Algunos autores escriben $gf$ como abreviatura.</p>
+    <p>La notación $g \circ f$ se lee "de derecha a izquierda": primero $f$, luego $g$. Esto puede parecer raro, pero sigue la convención matemática de funciones: $g(f(x))$ aplica $f$ primero. Algunos autores escriben $gf$ como abreviatura.</p>
   </div>
 
   <h3>Piece 4: Identity — The "do nothing" morphism</h3>
 
   <p>
-    Para cada objeto $A$, existe un morphism especial $1_A: A \to A$ llamado la <strong>identity</strong> (identidad). Es el morphism que "no hace nada" — deja todo como esta.
+    Para cada objeto $A$, existe un morphism especial $1_A: A \to A$ llamado la <strong>identity</strong> (identidad). Es el morphism que "no hace nada" — deja todo como está.
   </p>
   <p>
-    <strong>¿Por que necesitamos un "no hacer nada"?</strong> Varias razones:
+    <strong>¿Por qué necesitamos un "no hacer nada"?</strong> Varias razones:
   </p>
   <ul>
-    <li><strong>Es el punto de referencia.</strong> Para decir que algo "no cambia", necesitas poder nombrar la transformacion que no cambia nada.</li>
-    <li><strong>Sin ella, no podriamos hablar de inversas.</strong> Decir que $g$ es la inversa de $f$ significa que $g \circ f = 1_A$ — volver al punto de partida. Sin $1_A$, no podriamos escribir esto.</li>
-    <li><strong>Aparece en todas partes:</strong> la funcion <code>lambda x: x</code>, la matriz identidad $I_n$, la transformacion "no mover nada".</li>
+    <li><strong>Es el punto de referencia.</strong> Para decir que algo "no cambia", necesitas poder nombrar la transformación que no cambia nada.</li>
+    <li><strong>Sin ella, no podríamos hablar de inversas.</strong> Decir que $g$ es la inversa de $f$ significa que $g \circ f = 1_A$ — volver al punto de partida. Sin $1_A$, no podríamos escribir esto.</li>
+    <li><strong>Aparece en todas partes:</strong> la función <code>lambda x: x</code>, la matriz identidad $I_n$, la transformación "no mover nada".</li>
   </ul>
 
   <h3>The Two Axioms — The Rules of the Game</h3>
@@ -166,10 +166,10 @@
     <strong>1. Associativity:</strong> $(h \circ g) \circ f = h \circ (g \circ f)$
   </p>
   <p>
-    Si tengo tres transformaciones encadenadas $A \xrightarrow{f} B \xrightarrow{g} C \xrightarrow{h} D$, no importa si primero compongo $f$ con $g$ y luego el resultado con $h$, o si primero compongo $g$ con $h$ y luego $f$ con el resultado. El resultado final es el mismo. Esto nos permite escribir simplemente $h \circ g \circ f$ sin parentesis.
+    Si tengo tres transformaciones encadenadas $A \xrightarrow{f} B \xrightarrow{g} C \xrightarrow{h} D$, no importa si primero compongo $f$ con $g$ y luego el resultado con $h$, o si primero compongo $g$ con $h$ y luego $f$ con el resultado. El resultado final es el mismo. Esto nos permite escribir simplemente $h \circ g \circ f$ sin paréntesis.
   </p>
   <p>
-    Ya conoces esto: $(AB)C = A(BC)$ para matrices. Y <code>h(g(f(x)))</code> no depende de como "agrupes" las funciones.
+    Ya conoces esto: $(AB)C = A(BC)$ para matrices. Y <code>h(g(f(x)))</code> no depende de cómo "agrupes" las funciones.
   </p>
 
   <p>
@@ -180,14 +180,14 @@
   </p>
 
   <p>
-    <strong>¿Por que solo estas dos reglas?</strong> Porque son exactamente las propiedades minimas que hacen que la composicion "funcione bien". Si la composicion no fuera asociativa, necesitariamos parentesis en todas partes y todo seria mucho mas complicado. Y si no hubiera identidad, no podriamos hablar de inversas ni de isomorfismos. Estas dos reglas son el minimo necesario para tener una teoria coherente de composicion.
+    <strong>¿Por qué solo estas dos reglas?</strong> Porque son exactamente las propiedades mínimas que hacen que la composición "funcione bien". Si la composición no fuera asociativa, necesitaríamos paréntesis en todas partes y todo sería mucho más complicado. Y si no hubiera identidad, no podríamos hablar de inversas ni de isomorfismos. Estas dos reglas son el mínimo necesario para tener una teoría coherente de composición.
   </p>
 
   <!-- ============================================================ -->
   <h2>The Full Definition</h2>
   <!-- ============================================================ -->
 
-  <p>Ahora que entiendes cada pieza, aqui esta la definicion completa y formal:</p>
+  <p>Ahora que entiendes cada pieza, aquí está la definición completa y formal:</p>
 
   <div class="definition">
     <strong>Definition 1.1.1 (Category)</strong>
@@ -211,16 +211,16 @@
   <h2>Three Categories You Already Know</h2>
   <!-- ============================================================ -->
 
-  <p>Veamos tres ejemplos concretos. Para cada uno, voy a explicar que son los objetos, que son los morphisms, y por que la estructura de categoria es util.</p>
+  <p>Veamos tres ejemplos concretos. Para cada uno, voy a explicar qué son los objetos, qué son los morphisms, y por qué la estructura de categoría es útil.</p>
 
   <!-- ==================== SET ==================== -->
   <h3>1. <strong>Set</strong> — The category of sets</h3>
 
   <p>
-    Un <strong>conjunto</strong> (set) es simplemente una coleccion de elementos: $\{1, 2, 3\}$, los numeros naturales $\mathbb{N} = \{0, 1, 2, 3, \ldots\}$, los numeros reales $\mathbb{R}$, o incluso el conjunto vacio $\emptyset$ (que no tiene ningun elemento).
+    Un <strong>conjunto</strong> (set) es simplemente una colección de elementos: $\{1, 2, 3\}$, los números naturales $\mathbb{N} = \{0, 1, 2, 3, \ldots\}$, los números reales $\mathbb{R}$, o incluso el conjunto vacío $\emptyset$ (que no tiene ningún elemento).
   </p>
   <p>
-    Una <strong>funcion</strong> $f: A \to B$ entre dos conjuntos asigna a cada elemento de $A$ exactamente un elemento de $B$. Por ejemplo, $f: \{1, 2, 3\} \to \{a, b\}$ definida por $f(1) = a$, $f(2) = b$, $f(3) = a$.
+    Una <strong>función</strong> $f: A \to B$ entre dos conjuntos asigna a cada elemento de $A$ exactamente un elemento de $B$. Por ejemplo, $f: \{1, 2, 3\} \to \{a, b\}$ definida por $f(1) = a$, $f(2) = b$, $f(3) = a$.
   </p>
 
   <div class="example">
@@ -231,11 +231,11 @@
       <tr><td><strong>Composition:</strong></td><td>$(g \circ f)(x) = g(f(x))$ — apply $f$ first, then $g$</td></tr>
       <tr><td><strong>Identity:</strong></td><td>$1_A: A \to A$ defined by $1_A(x) = x$ for all $x \in A$</td></tr>
     </table>
-    <p style="margin-top: 0.5rem;"><strong>Verification:</strong> ¿Es una categoria? La composicion de funciones es asociativa (esto lo puedes verificar: $h(g(f(x)))$ es lo mismo sin importar el agrupamiento). Y la funcion identidad satisface $f(1_A(x)) = f(x)$ y $1_B(f(x)) = f(x)$. ✓</p>
+    <p style="margin-top: 0.5rem;"><strong>Verification:</strong> ¿Es una categoría? La composición de funciones es asociativa (esto lo puedes verificar: $h(g(f(x)))$ es lo mismo sin importar el agrupamiento). Y la función identidad satisface $f(1_A(x)) = f(x)$ y $1_B(f(x)) = f(x)$. ✓</p>
   </div>
 
   <p>
-    <strong>¿Por que importa?</strong> <strong>Set</strong> es la categoria mas basica que existe, y es el punto de partida para casi todo. La usas todo el tiempo en programacion sin darte cuenta: los tipos de datos son como conjuntos, y las funciones entre tipos son los morphisms.
+    <strong>¿Por qué importa?</strong> <strong>Set</strong> es la categoría más básica que existe, y es el punto de partida para casi todo. La usas todo el tiempo en programación sin darte cuenta: los tipos de datos son como conjuntos, y las funciones entre tipos son los morphisms.
   </p>
 
   <div class="remark">
@@ -247,45 +247,45 @@
       <li><strong>Composition</strong> ≈ encadenar funciones: <code>g(f(x))</code></li>
       <li><strong>Identity</strong> ≈ <code>lambda x: x</code></li>
     </ul>
-    <p>(Esto no es exacto al 100% — en Python las funciones pueden tener side effects, lo cual rompe algunas propiedades — pero la analogia es excelente para construir intuicion.)</p>
+    <p>(Esto no es exacto al 100% — en Python las funciones pueden tener side effects, lo cual rompe algunas propiedades — pero la analogía es excelente para construir intuición.)</p>
   </div>
 
   <!-- ==================== VECT ==================== -->
   <h3>2. <strong>Vect</strong>$_\mathbb{R}$ — The category of real vector spaces</h3>
 
-  <p>Antes de describir esta categoria, aseguremonos de tener claros los ingredientes.</p>
+  <p>Antes de describir esta categoría, asegurémonos de tener claros los ingredientes.</p>
 
   <div class="remark">
     <strong>Background — What is a vector space?</strong>
-    <p>Un <strong>vector space</strong> (espacio vectorial) sobre los reales $\mathbb{R}$ es una coleccion de objetos llamados <em>vectores</em> que puedes:</p>
+    <p>Un <strong>vector space</strong> (espacio vectorial) sobre los reales $\mathbb{R}$ es una colección de objetos llamados <em>vectores</em> que puedes:</p>
     <ul>
-      <li><strong>Sumar</strong> entre si: si $u$ y $v$ son vectores, $u + v$ tambien es un vector.</li>
-      <li><strong>Multiplicar por un numero real</strong> (escalar): si $v$ es un vector y $c$ es un numero real, $cv$ tambien es un vector.</li>
+      <li><strong>Sumar</strong> entre sí: si $u$ y $v$ son vectores, $u + v$ también es un vector.</li>
+      <li><strong>Multiplicar por un número real</strong> (escalar): si $v$ es un vector y $c$ es un número real, $cv$ también es un vector.</li>
     </ul>
     <p>Y estas operaciones deben comportarse "de forma razonable" (la suma es conmutativa, asociativa, tiene un vector cero, etc.).</p>
     <p><strong>Ejemplos concretos:</strong></p>
     <ul>
-      <li>$\mathbb{R}^2$ = pares de numeros reales $(x, y)$. Suma: $(1, 3) + (2, -1) = (3, 2)$. Escalamiento: $3 \cdot (1, 2) = (3, 6)$. Puedes visualizar esto como flechas en el plano.</li>
+      <li>$\mathbb{R}^2$ = pares de números reales $(x, y)$. Suma: $(1, 3) + (2, -1) = (3, 2)$. Escalamiento: $3 \cdot (1, 2) = (3, 6)$. Puedes visualizar esto como flechas en el plano.</li>
       <li>$\mathbb{R}^3$ = tripletas $(x, y, z)$. Flechas en el espacio 3D.</li>
-      <li>$\mathbb{R}^n$ = $n$-tuplas de numeros reales. Es el espacio donde viven los datos en ML: un vector de $n$ features es un punto en $\mathbb{R}^n$.</li>
+      <li>$\mathbb{R}^n$ = $n$-tuplas de números reales. Es el espacio donde viven los datos en ML: un vector de $n$ features es un punto en $\mathbb{R}^n$.</li>
     </ul>
-    <p>La <strong>dimension</strong> de un espacio vectorial es, informalmente, cuantos numeros necesitas para especificar un vector. $\mathbb{R}^2$ tiene dimension 2, $\mathbb{R}^n$ tiene dimension $n$.</p>
+    <p>La <strong>dimensión</strong> de un espacio vectorial es, informalmente, cuántos números necesitas para especificar un vector. $\mathbb{R}^2$ tiene dimensión 2, $\mathbb{R}^n$ tiene dimensión $n$.</p>
   </div>
 
   <div class="remark">
     <strong>Background — What is a linear map?</strong>
-    <p>Un <strong>linear map</strong> (mapa lineal, o transformacion lineal) entre dos espacios vectoriales $V$ y $W$ es una funcion $T: V \to W$ que <strong>respeta</strong> las dos operaciones del espacio vectorial:</p>
+    <p>Un <strong>linear map</strong> (mapa lineal, o transformación lineal) entre dos espacios vectoriales $V$ y $W$ es una función $T: V \to W$ que <strong>respeta</strong> las dos operaciones del espacio vectorial:</p>
     <ul>
-      <li>$T(u + v) = T(u) + T(v)$ — la imagen de la suma es la suma de las imagenes</li>
+      <li>$T(u + v) = T(u) + T(v)$ — la imagen de la suma es la suma de las imágenes</li>
       <li>$T(cv) = c \cdot T(v)$ — la imagen del escalado es el escalado de la imagen</li>
     </ul>
-    <p><strong>Ejemplo concreto:</strong> La funcion $T: \mathbb{R}^2 \to \mathbb{R}^2$ definida por $T(x, y) = (2x + y, \; 3y)$ es lineal. Puedes verificar:</p>
+    <p><strong>Ejemplo concreto:</strong> La función $T: \mathbb{R}^2 \to \mathbb{R}^2$ definida por $T(x, y) = (2x + y, \; 3y)$ es lineal. Puedes verificar:</p>
     <ul>
       <li>$T((1,0) + (0,1)) = T(1,1) = (3, 3)$</li>
       <li>$T(1,0) + T(0,1) = (2, 0) + (1, 3) = (3, 3)$ ✓</li>
     </ul>
     <p>Cuando los espacios son $\mathbb{R}^n$ y $\mathbb{R}^m$, un mapa lineal se puede representar como una <strong>matriz</strong> de $m \times n$. En el ejemplo de arriba, $T$ corresponde a la matriz $\begin{pmatrix} 2 & 1 \\ 0 & 3 \end{pmatrix}$. Aplicar el mapa es multiplicar la matriz por el vector.</p>
-    <p><strong>Ejemplo NO lineal:</strong> $f(x, y) = (x^2, y + 1)$ no es lineal. ¿Por que? Porque $f(1,0) + f(1,0) = (1,1) + (1,1) = (2,2)$, pero $f((1,0) + (1,0)) = f(2,0) = (4, 1) \neq (2, 2)$.</p>
+    <p><strong>Ejemplo NO lineal:</strong> $f(x, y) = (x^2, y + 1)$ no es lineal. ¿Por qué? Porque $f(1,0) + f(1,0) = (1,1) + (1,1) = (2,2)$, pero $f((1,0) + (1,0)) = f(2,0) = (4, 1) \neq (2, 2)$.</p>
   </div>
 
   <div class="example">
@@ -296,17 +296,17 @@
       <tr><td><strong>Composition:</strong></td><td>Composition of linear maps (= matrix multiplication)</td></tr>
       <tr><td><strong>Identity:</strong></td><td>$1_V: V \to V$, $v \mapsto v$ (= the identity matrix $I_n$)</td></tr>
     </table>
-    <p style="margin-top: 0.5rem;"><strong>Verification:</strong> La composicion de dos mapas lineales es lineal (puedes verificarlo con las dos propiedades de arriba). La multiplicacion de matrices es asociativa: $(AB)C = A(BC)$. Y $I_n \cdot A = A = A \cdot I_m$. ✓</p>
+    <p style="margin-top: 0.5rem;"><strong>Verification:</strong> La composición de dos mapas lineales es lineal (puedes verificarlo con las dos propiedades de arriba). La multiplicación de matrices es asociativa: $(AB)C = A(BC)$. Y $I_n \cdot A = A = A \cdot I_m$. ✓</p>
   </div>
 
   <p>
-    <strong>¿Por que importa verlo como categoria?</strong> Porque nos permite comparar los espacios vectoriales con otras estructuras matematicas de forma precisa. Por ejemplo, hay una forma sistematica de "olvidar" la estructura vectorial y quedarte solo con el conjunto de elementos — eso sera un <em>functor</em> de <strong>Vect</strong>$_\mathbb{R}$ a <strong>Set</strong>. Y hay una forma de "construir" un espacio vectorial a partir de un conjunto — eso sera otro functor, en la direccion contraria. La relacion entre estos dos procesos (construir y olvidar) es una de las ideas mas importantes del curso: los <em>adjoints</em>.
+    <strong>¿Por qué importa verlo como categoría?</strong> Porque nos permite comparar los espacios vectoriales con otras estructuras matemáticas de forma precisa. Por ejemplo, hay una forma sistemática de "olvidar" la estructura vectorial y quedarte solo con el conjunto de elementos — eso será un <em>functor</em> de <strong>Vect</strong>$_\mathbb{R}$ a <strong>Set</strong>. Y hay una forma de "construir" un espacio vectorial a partir de un conjunto — eso será otro functor, en la dirección contraria. La relación entre estos dos procesos (construir y olvidar) es una de las ideas más importantes del curso: los <em>adjoints</em>.
   </p>
 
   <div class="remark">
     <strong>AI/ML connection</strong>
     <p>En deep learning, cada <strong>capa lineal</strong> (como <code>nn.Linear(128, 64)</code> en PyTorch) es un morphism en <strong>Vect</strong>$_\mathbb{R}$: es un mapa lineal de $\mathbb{R}^{128}$ a $\mathbb{R}^{64}$, representado por una matriz de $64 \times 128$.</p>
-    <p>Una red neuronal con <em>solo</em> capas lineales (sin activaciones como ReLU o sigmoid) es simplemente una composicion de morphisms en esta categoria: $T_n \circ \cdots \circ T_2 \circ T_1$. Pero la composicion de mapas lineales es un mapa lineal — asi que una red sin activaciones es equivalente a una sola capa lineal, sin importar cuantas capas tenga. Por eso necesitamos activaciones no lineales: nos "sacan" de esta categoria y permiten representar funciones mas complejas.</p>
+    <p>Una red neuronal con <em>solo</em> capas lineales (sin activaciones como ReLU o sigmoid) es simplemente una composición de morphisms en esta categoría: $T_n \circ \cdots \circ T_2 \circ T_1$. Pero la composición de mapas lineales es un mapa lineal — así que una red sin activaciones es equivalente a una sola capa lineal, sin importar cuántas capas tenga. Por eso necesitamos activaciones no lineales: nos "sacan" de esta categoría y permiten representar funciones más complejas.</p>
   </div>
 
   <!-- ==================== GRP ==================== -->
@@ -314,85 +314,85 @@
 
   <div class="remark">
     <strong>Background — What is a group?</strong>
-    <p>Un <strong>group</strong> (grupo) es un conjunto $G$ junto con una <strong>operacion</strong> que combina dos elementos para producir un tercero (como la suma o la multiplicacion), y que satisface tres propiedades:</p>
+    <p>Un <strong>group</strong> (grupo) es un conjunto $G$ junto con una <strong>operación</strong> que combina dos elementos para producir un tercero (como la suma o la multiplicación), y que satisface tres propiedades:</p>
     <ol>
       <li><strong>Associativity:</strong> $(a \cdot b) \cdot c = a \cdot (b \cdot c)$ para todos $a, b, c \in G$.</li>
       <li><strong>Identity element:</strong> Existe un elemento especial $e \in G$ (el "neutro") tal que $e \cdot a = a \cdot e = a$ para todo $a$.</li>
       <li><strong>Inverses:</strong> Para cada $a \in G$, existe un $a^{-1} \in G$ tal que $a \cdot a^{-1} = a^{-1} \cdot a = e$.</li>
     </ol>
-    <p>(Nota la similitud con los axiomas de una categoria: asociatividad + identidad. Esto no es coincidencia — lo exploraremos en la Leccion 2.)</p>
+    <p>(Nota la similitud con los axiomas de una categoría: asociatividad + identidad. Esto no es coincidencia — lo exploraremos en la Lección 2.)</p>
   </div>
 
   <p><strong>Ejemplos concretos de grupos:</strong></p>
   <ul>
-    <li><strong>$(\mathbb{Z}, +)$</strong>: los numeros enteros con la suma. El neutro es $0$ (porque $0 + n = n$). El inverso de $n$ es $-n$ (porque $n + (-n) = 0$). Ejemplo: $3 + (-3) = 0$.</li>
-    <li><strong>$(\mathbb{R} \setminus \{0\}, \times)$</strong>: los numeros reales excepto el cero, con la multiplicacion. Excluimos el cero porque no tiene inverso multiplicativo (no existe $1/0$). El neutro es $1$. El inverso de $x$ es $1/x$.</li>
-    <li><strong>$S_3$</strong> (grupo de <strong>permutaciones</strong>): todas las formas de reordenar los elementos de $\{1, 2, 3\}$. Por ejemplo, una permutacion podria mandar $1 \mapsto 2$, $2 \mapsto 3$, $3 \mapsto 1$ (una rotacion). Hay $3! = 6$ permutaciones posibles. La operacion es "aplicar una permutacion despues de otra".</li>
-    <li><strong>$\text{GL}_n(\mathbb{R})$</strong> (grupo de <strong>matrices invertibles</strong>): todas las matrices de $n \times n$ con entradas reales que tienen inversa (equivalentemente: cuyo determinante no es cero). La operacion es la multiplicacion de matrices. El neutro es la matriz identidad $I_n$. El inverso de $A$ es $A^{-1}$.</li>
+    <li><strong>$(\mathbb{Z}, +)$</strong>: los números enteros con la suma. El neutro es $0$ (porque $0 + n = n$). El inverso de $n$ es $-n$ (porque $n + (-n) = 0$). Ejemplo: $3 + (-3) = 0$.</li>
+    <li><strong>$(\mathbb{R} \setminus \{0\}, \times)$</strong>: los números reales excepto el cero, con la multiplicación. Excluimos el cero porque no tiene inverso multiplicativo (no existe $1/0$). El neutro es $1$. El inverso de $x$ es $1/x$.</li>
+    <li><strong>$S_3$</strong> (grupo de <strong>permutaciones</strong>): todas las formas de reordenar los elementos de $\{1, 2, 3\}$. Por ejemplo, una permutación podría mandar $1 \mapsto 2$, $2 \mapsto 3$, $3 \mapsto 1$ (una rotación). Hay $3! = 6$ permutaciones posibles. La operación es "aplicar una permutación después de otra".</li>
+    <li><strong>$\text{GL}_n(\mathbb{R})$</strong> (grupo de <strong>matrices invertibles</strong>): todas las matrices de $n \times n$ con entradas reales que tienen inversa (equivalentemente: cuyo determinante no es cero). La operación es la multiplicación de matrices. El neutro es la matriz identidad $I_n$. El inverso de $A$ es $A^{-1}$.</li>
   </ul>
 
   <div class="remark">
     <strong>Background — What is a group homomorphism?</strong>
-    <p>Un <strong>group homomorphism</strong> $\phi: G \to H$ es una funcion entre dos grupos que <strong>preserva la operacion</strong>. Esto significa:</p>
+    <p>Un <strong>group homomorphism</strong> $\phi: G \to H$ es una función entre dos grupos que <strong>preserva la operación</strong>. Esto significa:</p>
     $$\phi(a \cdot b) = \phi(a) \cdot \phi(b) \quad \text{para todos } a, b \in G$$
-    <p>En palabras: da lo mismo (1) operar primero en $G$ y luego aplicar $\phi$, o (2) aplicar $\phi$ primero a cada elemento y luego operar en $H$. La funcion "respeta" la estructura del grupo.</p>
+    <p>En palabras: da lo mismo (1) operar primero en $G$ y luego aplicar $\phi$, o (2) aplicar $\phi$ primero a cada elemento y luego operar en $H$. La función "respeta" la estructura del grupo.</p>
   </div>
 
   <div class="example">
     <strong>Concrete example 1 — A simple homomorphism</strong>
     <p>Define $\phi: (\mathbb{Z}, +) \to (\mathbb{Z}, +)$ por $\phi(n) = 2n$ (duplicar). ¿Es un homomorfismo?</p>
     <p>Verificamos: $\phi(a + b) = 2(a+b) = 2a + 2b = \phi(a) + \phi(b)$. ✓</p>
-    <p>Duplicar la suma es lo mismo que sumar los dobles. La funcion "respeta" la suma.</p>
+    <p>Duplicar la suma es lo mismo que sumar los dobles. La función "respeta" la suma.</p>
   </div>
 
   <div class="example">
     <strong>Concrete example 2 — The determinant</strong>
-    <p>La funcion <strong>determinante</strong> $\det: \text{GL}_n(\mathbb{R}) \to (\mathbb{R} \setminus \{0\}, \times)$ toma una matriz invertible y devuelve un numero real no cero. (Si recuerdas: el determinante de una matriz $2 \times 2$ es $\det\begin{pmatrix} a & b \\ c & d\end{pmatrix} = ad - bc$.)</p>
-    <p>¿Es un homomorfismo? Si, porque:</p>
+    <p>La función <strong>determinante</strong> $\det: \text{GL}_n(\mathbb{R}) \to (\mathbb{R} \setminus \{0\}, \times)$ toma una matriz invertible y devuelve un número real no cero. (Si recuerdas: el determinante de una matriz $2 \times 2$ es $\det\begin{pmatrix} a & b \\ c & d\end{pmatrix} = ad - bc$.)</p>
+    <p>¿Es un homomorfismo? Sí, porque:</p>
     $$\det(A \cdot B) = \det(A) \cdot \det(B)$$
-    <p>El determinante del producto es el producto de los determinantes. Esto es exactamente la regla $\phi(a \cdot b) = \phi(a) \cdot \phi(b)$. El determinante "traduce" multiplicacion de matrices a multiplicacion de numeros, preservando la estructura.</p>
+    <p>El determinante del producto es el producto de los determinantes. Esto es exactamente la regla $\phi(a \cdot b) = \phi(a) \cdot \phi(b)$. El determinante "traduce" multiplicación de matrices a multiplicación de números, preservando la estructura.</p>
   </div>
 
   <div class="example">
     <strong>Concrete example 3 — NOT a homomorphism</strong>
-    <p>La funcion $f: (\mathbb{Z}, +) \to (\mathbb{Z}, +)$ definida por $f(n) = n + 1$ <strong>no</strong> es un homomorfismo. Veamos por que:</p>
-    <p>$f(2 + 3) = f(5) = 6$, pero $f(2) + f(3) = 3 + 4 = 7$. Como $6 \neq 7$, la regla $f(a+b) = f(a) + f(b)$ falla. Esta funcion no "respeta" la suma.</p>
+    <p>La función $f: (\mathbb{Z}, +) \to (\mathbb{Z}, +)$ definida por $f(n) = n + 1$ <strong>no</strong> es un homomorfismo. Veamos por qué:</p>
+    <p>$f(2 + 3) = f(5) = 6$, pero $f(2) + f(3) = 3 + 4 = 7$. Como $6 \neq 7$, la regla $f(a+b) = f(a) + f(b)$ falla. Esta función no "respeta" la suma.</p>
   </div>
 
   <div class="example">
     <strong>Example — The category Grp</strong>
     <table>
       <tr><td><strong>Objects:</strong></td><td>All groups</td></tr>
-      <tr><td><strong>Morphisms:</strong></td><td>Group homomorphisms (funciones que preservan la operacion)</td></tr>
+      <tr><td><strong>Morphisms:</strong></td><td>Group homomorphisms (funciones que preservan la operación)</td></tr>
       <tr><td><strong>Composition:</strong></td><td>Composition of homomorphisms</td></tr>
       <tr><td><strong>Identity:</strong></td><td>$1_G: G \to G$, $g \mapsto g$ (the identity function, which trivially preserves the operation)</td></tr>
     </table>
-    <p style="margin-top: 0.5rem;"><strong>Verification:</strong> Si $\phi: G \to H$ y $\psi: H \to K$ son homomorfismos, ¿es $\psi \circ \phi$ un homomorfismo? Si:</p>
+    <p style="margin-top: 0.5rem;"><strong>Verification:</strong> Si $\phi: G \to H$ y $\psi: H \to K$ son homomorfismos, ¿es $\psi \circ \phi$ un homomorfismo? Sí:</p>
     $$(\psi \circ \phi)(ab) = \psi(\phi(ab)) = \psi(\phi(a)\phi(b))$$
     $$= \psi(\phi(a)) \cdot \psi(\phi(b)) = (\psi \circ \phi)(a) \cdot (\psi \circ \phi)(b) \; \checkmark$$
   </div>
 
   <p>
-    <strong>¿Por que importa?</strong> Los grupos capturan la idea de <strong>simetria</strong>. Los homomorfismos son formas de "traducir" un tipo de simetria a otro. Verlo como categoria nos permite estudiar estas traducciones de forma sistematica.
+    <strong>¿Por qué importa?</strong> Los grupos capturan la idea de <strong>simetría</strong>. Los homomorfismos son formas de "traducir" un tipo de simetría a otro. Verlo como categoría nos permite estudiar estas traducciones de forma sistemática.
   </p>
 
   <!-- ============================================================ -->
   <h2>The Pattern — And Why It Matters</h2>
   <!-- ============================================================ -->
 
-  <p>En los tres ejemplos vimos el mismo patron:</p>
+  <p>En los tres ejemplos vimos el mismo patrón:</p>
   <ol>
     <li><strong>Objects</strong>: cosas con cierta estructura (conjuntos, espacios vectoriales, grupos)</li>
     <li><strong>Morphisms</strong>: transformaciones que preservan esa estructura (funciones, mapas lineales, homomorfismos)</li>
-    <li>La composicion es <strong>asociativa</strong> y existe una <strong>identidad</strong></li>
+    <li>La composición es <strong>asociativa</strong> y existe una <strong>identidad</strong></li>
   </ol>
 
   <p>
-    La potencia de esto es que <strong>cualquier resultado que se demuestre usando solo los axiomas de categoria se aplica a todas las categorias a la vez</strong>. No necesitas probar cosas por separado para conjuntos, para espacios vectoriales, y para grupos. Lo pruebas una vez, y obtienes tres (o trescientos) teoremas gratis.
+    La potencia de esto es que <strong>cualquier resultado que se demuestre usando solo los axiomas de categoría se aplica a todas las categorías a la vez</strong>. No necesitas probar cosas por separado para conjuntos, para espacios vectoriales, y para grupos. Lo pruebas una vez, y obtienes tres (o trescientos) teoremas gratis.
   </p>
 
   <p>
-    Pero Leinster enfatiza algo sorprendente: hay categorias donde los objetos <strong>no son conjuntos</strong> y los morphisms <strong>no son funciones</strong>. Veremos ejemplos en la Leccion 2 — por ejemplo, que todo grupo se puede ver <em>como una categoria</em> (con un solo objeto), y que todo orden (como $\leq$ en los numeros reales) se puede ver como una categoria. Estas categorias "pequenas" son tan importantes como las grandes.
+    Pero Leinster enfatiza algo sorprendente: hay categorías donde los objetos <strong>no son conjuntos</strong> y los morphisms <strong>no son funciones</strong>. Veremos ejemplos en la Lección 2 — por ejemplo, que todo grupo se puede ver <em>como una categoría</em> (con un solo objeto), y que todo orden (como $\leq$ en los números reales) se puede ver como una categoría. Estas categorías "pequeñas" son tan importantes como las grandes.
   </p>
 
   <blockquote>
@@ -405,22 +405,22 @@
   <!-- ============================================================ -->
 
   <p>
-    Una de las preguntas mas fundamentales en matematicas es: ¿cuando podemos decir que dos objetos son "esencialmente iguales"? Category theory da una respuesta uniforme y elegante.
+    Una de las preguntas más fundamentales en matemáticas es: ¿cuándo podemos decir que dos objetos son "esencialmente iguales"? Category theory da una respuesta uniforme y elegante.
   </p>
 
   <p>Primero, un poco de vocabulario sobre funciones (que necesitaremos):</p>
 
   <div class="remark">
     <strong>Background — Three types of functions</strong>
-    <p>Sea $f: A \to B$ una funcion entre conjuntos:</p>
+    <p>Sea $f: A \to B$ una función entre conjuntos:</p>
     <ul>
-      <li><strong>Injective</strong> (inyectiva): elementos distintos van a parar a sitios distintos. Si $f(x) = f(y)$, entonces $x = y$. No "colapsa" informacion. <em>Ejemplo:</em> $f: \mathbb{N} \to \mathbb{N}$, $f(n) = 2n$ es inyectiva (cada numero par viene de un unico natural).</li>
-      <li><strong>Surjective</strong> (sobreyectiva): todo elemento de $B$ es "alcanzado" por al menos un elemento de $A$. Para todo $b \in B$, existe algun $a \in A$ con $f(a) = b$. <em>Ejemplo:</em> $f: \mathbb{Z} \to \{0, 1\}$, $f(n) = n \mod 2$ es sobreyectiva.</li>
-      <li><strong>Bijective</strong> (biyectiva): es inyectiva <em>y</em> sobreyectiva a la vez. Cada elemento de $B$ viene de exactamente un elemento de $A$. Esto significa que existe una <strong>funcion inversa</strong> $g: B \to A$ tal que $g(f(a)) = a$ para todo $a$ y $f(g(b)) = b$ para todo $b$.</li>
+      <li><strong>Injective</strong> (inyectiva): elementos distintos van a parar a sitios distintos. Si $f(x) = f(y)$, entonces $x = y$. No "colapsa" información. <em>Ejemplo:</em> $f: \mathbb{N} \to \mathbb{N}$, $f(n) = 2n$ es inyectiva (cada número par viene de un único natural).</li>
+      <li><strong>Surjective</strong> (sobreyectiva): todo elemento de $B$ es "alcanzado" por al menos un elemento de $A$. Para todo $b \in B$, existe algún $a \in A$ con $f(a) = b$. <em>Ejemplo:</em> $f: \mathbb{Z} \to \{0, 1\}$, $f(n) = n \mod 2$ es sobreyectiva.</li>
+      <li><strong>Bijective</strong> (biyectiva): es inyectiva <em>y</em> sobreyectiva a la vez. Cada elemento de $B$ viene de exactamente un elemento de $A$. Esto significa que existe una <strong>función inversa</strong> $g: B \to A$ tal que $g(f(a)) = a$ para todo $a$ y $f(g(b)) = b$ para todo $b$.</li>
     </ul>
   </div>
 
-  <p>Ahora podemos dar la definicion general:</p>
+  <p>Ahora podemos dar la definición general:</p>
 
   <div class="definition">
     <strong>Definition 1.1.4 (Isomorphism)</strong>
@@ -430,27 +430,27 @@
   </div>
 
   <p>
-    <strong>¿Que dice esto intuitivamente?</strong> Que puedes ir de $A$ a $B$ y volver a $A$ sin perder nada: el viaje de ida y vuelta te deja exactamente donde empezaste. Y al reves tambien: ir de $B$ a $A$ y volver a $B$ te deja donde empezaste. Es una transformacion perfectamente reversible.
+    <strong>¿Qué dice esto intuitivamente?</strong> Que puedes ir de $A$ a $B$ y volver a $A$ sin perder nada: el viaje de ida y vuelta te deja exactamente donde empezaste. Y al revés también: ir de $B$ a $A$ y volver a $B$ te deja donde empezaste. Es una transformación perfectamente reversible.
   </p>
 
   <p>
-    <strong>Lo bello de esta definicion</strong> es que funciona en <em>cualquier</em> categoria, y en cada una significa algo diferente:
+    <strong>Lo bello de esta definición</strong> es que funciona en <em>cualquier</em> categoría, y en cada una significa algo diferente:
   </p>
 
   <table>
     <thead><tr><th>Category</th><th>"Isomorphism" means...</th><th>In plain language</th></tr></thead>
     <tbody>
       <tr><td><strong>Set</strong></td><td>Bijective function</td><td>Los conjuntos tienen "la misma cantidad" de elementos</td></tr>
-      <tr><td><strong>Vect</strong>$_\mathbb{R}$</td><td>Invertible linear map</td><td>Los espacios tienen la misma dimension</td></tr>
+      <tr><td><strong>Vect</strong>$_\mathbb{R}$</td><td>Invertible linear map</td><td>Los espacios tienen la misma dimensión</td></tr>
       <tr><td><strong>Grp</strong></td><td>Bijective homomorphism</td><td>Los grupos tienen exactamente la misma estructura</td></tr>
     </tbody>
   </table>
 
   <p>
-    <strong>¿Por que importa?</strong> Category theory nos ensena que la pregunta correcta no es "¿son $A$ y $B$ iguales?" (que es demasiado estricta) sino "¿son $A$ y $B$ isomorfos?" (que captura la esencia). Dos espacios vectoriales de dimension 3 — digamos $\mathbb{R}^3$ y el espacio de polinomios de grado $\leq 2$ — no son "el mismo" objeto, pero son isomorfos: tienen exactamente la misma estructura como espacios vectoriales.
+    <strong>¿Por qué importa?</strong> Category theory nos enseña que la pregunta correcta no es "¿son $A$ y $B$ iguales?" (que es demasiado estricta) sino "¿son $A$ y $B$ isomorfos?" (que captura la esencia). Dos espacios vectoriales de dimensión 3 — digamos $\mathbb{R}^3$ y el espacio de polinomios de grado $\leq 2$ — no son "el mismo" objeto, pero son isomorfos: tienen exactamente la misma estructura como espacios vectoriales.
   </p>
   <p>
-    En programacion, esto es como decir que dos implementaciones de la misma interfaz son "iguales" si hacen lo mismo, aunque el codigo por dentro sea completamente diferente.
+    En programación, esto es como decir que dos implementaciones de la misma interfaz son "iguales" si hacen lo mismo, aunque el código por dentro sea completamente diferente.
   </p>
 
   <!-- ============================================================ -->
@@ -458,7 +458,7 @@
   <!-- ============================================================ -->
 
   <p>
-    En teoria de categorias, las ecuaciones que escribimos siempre hablan de <em>caminos</em>: "componer estas flechas da lo mismo que componer estas otras". Hay una forma visual de representar esto que resulta mucho mas clara que las formulas: los <strong>commutative diagrams</strong>.
+    En teoría de categorías, las ecuaciones que escribimos siempre hablan de <em>caminos</em>: "componer estas flechas da lo mismo que componer estas otras". Hay una forma visual de representar esto que resulta mucho más clara que las fórmulas: los <strong>commutative diagrams</strong>.
   </p>
 
   <div class="example">
@@ -494,12 +494,12 @@
   </div>
 
   <p>
-    <strong>¿Por que son utiles los diagramas?</strong> Porque hacen visible la estructura de las ecuaciones. En vez de manipular simbolos abstractos, puedes <em>seguir caminos</em> en el diagrama. Muchas demostraciones en category theory consisten en "perseguir el diagrama" (<em>diagram chasing</em>): verificar que todos los caminos entre dos puntos dan lo mismo.
+    <strong>¿Por qué son útiles los diagramas?</strong> Porque hacen visible la estructura de las ecuaciones. En vez de manipular símbolos abstractos, puedes <em>seguir caminos</em> en el diagrama. Muchas demostraciones en category theory consisten en "perseguir el diagrama" (<em>diagram chasing</em>): verificar que todos los caminos entre dos puntos dan lo mismo.
   </p>
 
   <div class="example">
     <strong>Concrete example in Vect</strong>
-    <p>Supongamos que tienes un mapa lineal $T: \mathbb{R}^2 \to \mathbb{R}^2$ (una transformacion del plano). Si cambias de base usando una matriz invertible $P$ (que "traduce" de una base a otra), la misma transformacion se expresa como una matriz diferente $T' = P^{-1}TP$. El diagrama:</p>
+    <p>Supongamos que tienes un mapa lineal $T: \mathbb{R}^2 \to \mathbb{R}^2$ (una transformación del plano). Si cambias de base usando una matriz invertible $P$ (que "traduce" de una base a otra), la misma transformación se expresa como una matriz diferente $T' = P^{-1}TP$. El diagrama:</p>
     <div class="diagram">
       <svg width="260" height="160" viewBox="0 0 260 160" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -528,15 +528,15 @@
   <h2>Where This Is Going</h2>
   <!-- ============================================================ -->
 
-  <p>Ahora que tenemos el vocabulario basico, este es el camino que seguiremos con el libro:</p>
+  <p>Ahora que tenemos el vocabulario básico, este es el camino que seguiremos con el libro:</p>
   <ol>
-    <li><strong>Leccion 2</strong>: Categorias sorprendentes — un grupo <em>es</em> una categoria, un orden <em>es</em> una categoria. El concepto es mas flexible de lo que parece.</li>
-    <li><strong>Functors</strong> (Sec. 1.2): "mapas entre categorias". Si una categoria es un mundo, un functor es una traduccion sistematica entre mundos que preserva toda la estructura.</li>
-    <li><strong>Natural transformations</strong> (Sec. 1.3): "mapas entre functors" — comparar dos traducciones diferentes. Esto es lo que Eilenberg y Mac Lane querian definir cuando inventaron la teoria en los anos 1940.</li>
-    <li><strong>Adjoints</strong> (Ch. 2): la joya de la corona — pares de functors que son "optimos" el uno para el otro.</li>
-    <li><strong>Universal properties</strong> (throughout): la idea central que lo unifica todo, y la razon por la que la teoria es tan poderosa.</li>
+    <li><strong>Lección 2</strong>: Categorías sorprendentes — un grupo <em>es</em> una categoría, un orden <em>es</em> una categoría. El concepto es más flexible de lo que parece.</li>
+    <li><strong>Functors</strong> (Sec. 1.2): "mapas entre categorías". Si una categoría es un mundo, un functor es una traducción sistemática entre mundos que preserva toda la estructura.</li>
+    <li><strong>Natural transformations</strong> (Sec. 1.3): "mapas entre functors" — comparar dos traducciones diferentes. Esto es lo que Eilenberg y Mac Lane querían definir cuando inventaron la teoría en los años 1940.</li>
+    <li><strong>Adjoints</strong> (Ch. 2): la joya de la corona — pares de functors que son "óptimos" el uno para el otro.</li>
+    <li><strong>Universal properties</strong> (throughout): la idea central que lo unifica todo, y la razón por la que la teoría es tan poderosa.</li>
   </ol>
-  <p>Cada paso construye sobre el anterior. La leccion de hoy es el cimiento.</p>
+  <p>Cada paso construye sobre el anterior. La lección de hoy es el cimiento.</p>
 
   <!-- ============================================================ -->
   <h2>Check Your Understanding</h2>
@@ -620,22 +620,22 @@
     <strong>Primary source</strong>
     <p>Lee del libro de Leinster:</p>
     <ul>
-      <li><strong>Introduction</strong> (pp. 1–8): lee con atencion los Examples 0.1 (el conjunto con un elemento — es el mas simple) y 0.4 (universal property de bases de espacios vectoriales — es el que mas conecta con tu background). Los demas ejemplos puedes leerlos por encima; los que usan anillos o topologia los explicaremos cuando hagan falta.</li>
+      <li><strong>Introduction</strong> (pp. 1–8): lee con atención los Examples 0.1 (el conjunto con un elemento — es el más simple) y 0.4 (universal property de bases de espacios vectoriales — es el que más conecta con tu background). Los demás ejemplos puedes leerlos por encima; los que usan anillos o topología los explicaremos cuando hagan falta.</li>
       <li><strong>Section 1.1</strong> (pp. 10–16):
         <ul>
-          <li>Definition 1.1.1 — leela dos veces, comparando con nuestra explicacion pieza por pieza</li>
-          <li>Remark 1.1.2 — notacion y diagramas conmutativos</li>
-          <li>Examples 1.1.3 (a) <strong>Set</strong>, (b) <strong>Grp</strong>, (d) <strong>Vect</strong> — los tres que vimos aqui</li>
+          <li>Definition 1.1.1 — léela dos veces, comparando con nuestra explicación pieza por pieza</li>
+          <li>Remark 1.1.2 — notación y diagramas conmutativos</li>
+          <li>Examples 1.1.3 (a) <strong>Set</strong>, (b) <strong>Grp</strong>, (d) <strong>Vect</strong> — los tres que vimos aquí</li>
           <li>Definition 1.1.4 — isomorphisms</li>
-          <li>Examples 1.1.8 — categorias "pequenas" (un aperitivo de la Leccion 2)</li>
+          <li>Examples 1.1.8 — categorías "pequeñas" (un aperitivo de la Lección 2)</li>
         </ul>
       </li>
     </ul>
-    <p><strong>Que puedes saltar por ahora:</strong> Example 1.1.3 (c) sobre anillos, 1.1.3 (e) sobre espacios topologicos, y Example 1.1.7 sobre homeomorfismos. Los introduciremos mas adelante cuando sean necesarios.</p>
+    <p><strong>Qué puedes saltar por ahora:</strong> Example 1.1.3 (c) sobre anillos, 1.1.3 (e) sobre espacios topológicos, y Example 1.1.7 sobre homeomorfismos. Los introduciremos más adelante cuando sean necesarios.</p>
   </div>
 
   <div class="ask-reminder">
-    ¿Algo no queda claro? Preguntale a tu tutor — escribe tu pregunta en el chat y lo trabajamos juntos. No hay preguntas tontas en category theory: es un lenguaje completamente nuevo, y como todo lenguaje, se aprende preguntando.
+    ¿Algo no queda claro? Pregúntale a tu tutor — escribe tu pregunta en el chat y lo trabajamos juntos. No hay preguntas tontas en category theory: es un lenguaje completamente nuevo, y como todo lenguaje, se aprende preguntando.
   </div>
 
   <div class="nav-links">

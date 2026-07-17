@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lección 11 — Consequences of the Yoneda Lemma</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});"></script>
+  <script defer src="../assets/quiz.js"></script>
+</head>
+<body>
+
+  <h1>Lección 11: Consequences of the Yoneda Lemma</h1>
+  <p class="lesson-meta">
+    Leinster, <em>Basic Category Theory</em> — Section 4.3<br>
+    Reference: <a href="../reference/glossary.html">Glossary</a>
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Why This Matters</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    En la Lección 10 demostramos el lema de Yoneda: para cualquier categoría localmente pequeña $\mathscr{A}$, objeto $A \in \mathscr{A}$ y presheaf $X \colon \mathscr{A}^{\mathrm{op}} \to \mathbf{Set}$, hay una biyección natural
+  </p>
+  $$[\mathscr{A}^{\mathrm{op}}, \mathbf{Set}](H_A, X) \cong X(A).$$
+  <p>
+    Eso fue un resultado técnico impresionante. Pero podrías preguntarte: <strong>¿para qué sirve exactamente?</strong> ¿Qué podemos <em>hacer</em> con esta biyección que no podíamos hacer antes?
+  </p>
+  <p>
+    La respuesta: el lema de Yoneda es como una navaja suiza para la teoría de categorías. De él se derivan tres consecuencias fundamentales que usaremos una y otra vez en el resto del curso:
+  </p>
+  <ol>
+    <li><strong>Una representación es un elemento universal</strong> — reformula las representaciones en términos concretos y manejables.</li>
+    <li><strong>El Yoneda embedding es full and faithful</strong> — toda categoría se "incrusta" fielmente en su categoría de presheaves.</li>
+    <li><strong>Isomorfismo de representables</strong> — dos objetos son isomorfos si y solo si sus functors representables lo son. Esto permite demostrar que objetos definidos por propiedades universales son únicos salvo isomorfismo.</li>
+  </ol>
+
+  <div class="remark">
+    <strong>Programming/AI analogy — Property-based testing</strong>
+    <p>El lema de Yoneda dice que para entender un objeto $A$, basta con entender <em>todos los morphisms que llegan a $A$</em> (es decir, $H_A$). Las consecuencias que veremos hoy usan este principio de forma concreta: verificar una propiedad de $A$ se reduce a verificarla "desde todos los puntos de vista posibles". Es la versión categórica del <strong>property-based testing</strong>: en vez de probar un objeto directamente, lo pruebas observando cómo se comporta frente a <em>todas las posibles entradas</em>. Si dos módulos producen las mismas salidas para todas las entradas posibles, entonces son "el mismo módulo" (salvo isomorfismo).</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Quick Recap: What We Need</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Antes de entrar en las consecuencias, recordemos brevemente los ingredientes clave de las lecciones 9 y 10:
+  </p>
+  <ul>
+    <li><strong>Representable functor</strong> (Lección 9): Un functor $X \colon \mathscr{A}^{\mathrm{op}} \to \mathbf{Set}$ es <em>representable</em> si existe un objeto $A \in \mathscr{A}$ y un isomorfismo natural $\alpha \colon H_A \xrightarrow{\sim} X$. El par $(A, \alpha)$ es una <em>representación</em> de $X$.</li>
+    <li><strong>El functor $H_A$</strong>: envía cada objeto $B$ al conjunto $\mathscr{A}(B, A)$ y cada morphism $f \colon B' \to B$ a la función $- \circ f \colon \mathscr{A}(B, A) \to \mathscr{A}(B', A)$.</li>
+    <li><strong>El Yoneda embedding</strong> $H_\bullet \colon \mathscr{A} \to [\mathscr{A}^{\mathrm{op}}, \mathbf{Set}]$: envía $A \mapsto H_A$ y $f \mapsto H_f$.</li>
+    <li><strong>El lema de Yoneda</strong>: $[\mathscr{A}^{\mathrm{op}}, \mathbf{Set}](H_A, X) \cong X(A)$, naturalmente en $A$ y $X$. La biyección envía $\alpha \mapsto \hat{\alpha} = \alpha_A(1_A)$ y $x \mapsto \tilde{x}$ donde $\tilde{x}_B(f) = (Xf)(x)$.</li>
+  </ul>
+  <p>
+    También hay una versión <strong>covariante</strong> (dual): para $X \colon \mathscr{A} \to \mathbf{Set}$,
+  </p>
+  $$[\mathscr{A}, \mathbf{Set}](H^A, X) \cong X(A)$$
+  <p>
+    donde $H^A = \mathscr{A}(A, -)$. Usaremos ambas versiones según convenga.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Consequence 1: A Representation Is a Universal Element</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    La primera consecuencia reformula qué significa que un functor sea representable, pasando del lenguaje abstracto de "isomorfismos naturales" a un lenguaje concreto de "elementos universales".
+  </p>
+
+  <div class="definition">
+    <strong>Corollary 4.3.2 (Leinster)</strong>
+    <p>Sea $\mathscr{A}$ una categoría localmente pequeña y $X \colon \mathscr{A}^{\mathrm{op}} \to \mathbf{Set}$. Una representación de $X$ consiste en un objeto $A \in \mathscr{A}$ junto con un elemento $u \in X(A)$ tal que:</p>
+    <p style="margin-left: 2em;"><em>para cada $B \in \mathscr{A}$ y cada $x \in X(B)$, existe un único $\bar{x} \colon B \to A$ tal que $(X\bar{x})(u) = x$.</em></p>
+    <p>El elemento $u$ se llama un <strong>universal element</strong> de $X$.</p>
+  </div>
+
+  <p>
+    <strong>¿Qué dice esto intuitivamente?</strong> Dice que el elemento universal $u \in X(A)$ es un "elemento maestro" del que <em>todos los demás elementos se derivan</em>. Cualquier otro elemento $x \in X(B)$ se obtiene de forma única "jalando" $u$ a lo largo de algún morphism $\bar{x} \colon B \to A$.
+  </p>
+
+  <div class="diagram">
+    <svg width="340" height="180" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+        <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2c5aa0"/>
+        </marker>
+      </defs>
+      <!-- Objects -->
+      <text x="60" y="42" font-family="serif" font-size="18" font-style="italic">B</text>
+      <text x="250" y="42" font-family="serif" font-size="18" font-style="italic">A</text>
+      <!-- Arrow B -> A -->
+      <line x1="78" y1="38" x2="243" y2="38" stroke="#1a1a1a" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+      <text x="155" y="28" font-family="serif" font-size="15" font-style="italic" text-anchor="middle" fill="#1a1a1a">&#x0078;&#x0304;</text>
+      <text x="155" y="56" font-family="sans-serif" font-size="11" fill="#888" text-anchor="middle">unique!</text>
+      <!-- X(B) and X(A) -->
+      <text x="35" y="150" font-family="serif" font-size="16" font-style="italic">X(B)</text>
+      <text x="230" y="150" font-family="serif" font-size="16" font-style="italic">X(A)</text>
+      <!-- x in X(B), u in X(A) -->
+      <text x="58" y="135" font-family="serif" font-size="14" fill="#2c5aa0">x</text>
+      <text x="252" y="135" font-family="serif" font-size="14" fill="#c0392b">u</text>
+      <!-- Arrow X(A) -> X(B) via X(x-bar) -->
+      <line x1="232" y1="142" x2="82" y2="142" stroke="#2c5aa0" stroke-width="1.3" marker-end="url(#arr-blue)"/>
+      <text x="155" y="165" font-family="serif" font-size="13" font-style="italic" fill="#2c5aa0" text-anchor="middle">X(&#x0078;&#x0304;)</text>
+      <!-- Vertical dashed lines -->
+      <line x1="63" y1="52" x2="63" y2="118" stroke="#ccc" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="255" y1="52" x2="255" y2="118" stroke="#ccc" stroke-width="1" stroke-dasharray="3,3"/>
+      <!-- Labels -->
+      <text x="63" y="90" font-family="sans-serif" font-size="10" fill="#999" text-anchor="middle">X acts</text>
+    </svg>
+  </div>
+
+  <p>
+    <strong>¿Por qué es cierto?</strong> La demostración es un ejercicio directo con el lema de Yoneda. Dado $A \in \mathscr{A}$ y $u \in X(A)$, la transformación natural $\tilde{u} \colon H_A \to X$ definida por $\tilde{u}_B(f) = (Xf)(u)$ es un isomorfismo si y solo si cada componente $\tilde{u}_B$ es una biyección. Pero $\tilde{u}_B$ envía $\bar{x} \in \mathscr{A}(B, A)$ a $(X\bar{x})(u) \in X(B)$. Así que $\tilde{u}_B$ es biyectiva precisamente cuando para cada $x \in X(B)$ hay un único $\bar{x} \colon B \to A$ con $(X\bar{x})(u) = x$, que es exactamente la condición (4.6).
+  </p>
+
+  <div class="remark">
+    <strong>La versión covariante (Corollary 4.3.3)</strong>
+    <p>Dualmente, para $X \colon \mathscr{A} \to \mathbf{Set}$, una representación de $X$ consiste en $A \in \mathscr{A}$ y $u \in X(A)$ tal que para cada $B \in \mathscr{A}$ y $x \in X(B)$, hay un único $\bar{x} \colon A \to B$ con $(X\bar{x})(u) = x$.</p>
+  </div>
+
+  <h3>Example: The free vector space revisited</h3>
+
+  <div class="example">
+    <strong>Example 4.3.4 — The free construction as a universal element</strong>
+    <p>Fija un conjunto $S$ y considera el functor covariante</p>
+    $$X = \mathbf{Set}(S, U(-)) \colon \mathbf{Vect}_k \to \mathbf{Set}$$
+    <p>donde $U$ es el functor de olvido. Este functor envía un espacio vectorial $V$ al conjunto de funciones $S \to U(V)$.</p>
+    <p>Sabemos que $X$ es representable: existe un espacio vectorial $F(S)$ (el espacio vectorial libre sobre $S$) con un isomorfismo natural</p>
+    $$\mathbf{Vect}_k(F(S), V) \cong \mathbf{Set}(S, U(V)).$$
+    <p>El Corolario 4.3.3 nos dice que esto equivale a la existencia de una función $u \colon S \to U(F(S))$ (la "inclusión canónica" que envía cada elemento de $S$ a su vector base correspondiente) tal que: para cada función $f \colon S \to U(V)$, hay un <strong>único</strong> mapa lineal $\bar{f} \colon F(S) \to V$ con $U(\bar{f}) \circ u = f$.</p>
+    <p>Esto es exactamente la propiedad universal del espacio vectorial libre que ya conocíamos, pero ahora vemos que es un caso particular del lema de Yoneda.</p>
+  </div>
+
+  <div class="remark">
+    <strong>Programming analogy — Factory pattern</strong>
+    <p>Un elemento universal es como un <strong>factory object</strong> del que se derivan todos los demás objetos del mismo tipo. Si tienes un <code>AbstractFactory</code> que produce widgets, el widget "universal" es aquel del que cualquier widget concreto se obtiene aplicando una transformación específica. La unicidad del morphism $\bar{x}$ dice que la transformación es determinista: no hay ambigüedad en cómo construir cada widget concreto a partir del universal.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Consequence 2: The Yoneda Embedding Is Full and Faithful</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    La segunda consecuencia es quizás la más sorprendente. Nos dice que el Yoneda embedding $H_\bullet \colon \mathscr{A} \to [\mathscr{A}^{\mathrm{op}}, \mathbf{Set}]$ es <strong>full and faithful</strong>, es decir, que preserva <em>y refleja</em> toda la información sobre morphisms.
+  </p>
+
+  <div class="definition">
+    <strong>Corollary 4.3.7 (Leinster)</strong>
+    <p>Para cualquier categoría localmente pequeña $\mathscr{A}$, el Yoneda embedding</p>
+    $$H_\bullet \colon \mathscr{A} \to [\mathscr{A}^{\mathrm{op}}, \mathbf{Set}]$$
+    <p>es <strong>full and faithful</strong>.</p>
+  </div>
+
+  <p>
+    Informalmente, esto dice que para $A, A' \in \mathscr{A}$, un mapa de presheaves $H_A \to H_{A'}$ es lo mismo que un morphism $A \to A'$ en $\mathscr{A}$. No se pierde ni se gana información al pasar de la categoría original a la categoría de presheaves.
+  </p>
+
+  <p>
+    <strong>¿Por qué es cierto?</strong> Necesitamos mostrar que para cada $A, A' \in \mathscr{A}$, la función
+  </p>
+  $$\mathscr{A}(A, A') \to [\mathscr{A}^{\mathrm{op}}, \mathbf{Set}](H_A, H_{A'}), \quad f \mapsto H_f$$
+  <p>
+    es biyectiva. Pero por el lema de Yoneda (tomando $X = H_{A'}$), la función
+  </p>
+  $$(\hat{\ }) \colon H_{A'}(A) \to [\mathscr{A}^{\mathrm{op}}, \mathbf{Set}](H_A, H_{A'})$$
+  <p>
+    es biyectiva. Como $H_{A'}(A) = \mathscr{A}(A, A')$, basta verificar que estas dos funciones son iguales. Y lo son: dado $f \colon A \to A'$,
+  </p>
+  $$\widehat{H_f} = (H_f)_A(1_A) = f \circ 1_A = f.$$
+  <p>
+    Así que la función $f \mapsto H_f$ es exactamente la biyección de Yoneda. $\square$
+  </p>
+
+  <div class="diagram">
+    <svg width="420" height="160" viewBox="0 0 420 160" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+        <marker id="arr2-b" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2c5aa0"/>
+        </marker>
+      </defs>
+      <!-- Category A box -->
+      <rect x="15" y="15" width="130" height="120" rx="10" fill="none" stroke="#ccc" stroke-width="1" stroke-dasharray="5,4"/>
+      <text x="80" y="12" font-family="sans-serif" font-size="12" fill="#999" text-anchor="middle">Category A</text>
+      <text x="42" y="65" font-family="serif" font-size="18" font-style="italic">A</text>
+      <text x="110" y="65" font-family="serif" font-size="18" font-style="italic">A'</text>
+      <line x1="58" y1="60" x2="103" y2="60" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr2)"/>
+      <text x="80" y="52" font-family="serif" font-size="14" font-style="italic" text-anchor="middle">f</text>
+      <!-- Big arrow -->
+      <line x1="165" y1="75" x2="235" y2="75" stroke="#2c5aa0" stroke-width="2.5" marker-end="url(#arr2-b)"/>
+      <text x="200" y="65" font-family="sans-serif" font-weight="bold" font-size="14" fill="#2c5aa0" text-anchor="middle">H</text>
+      <!-- Presheaf category box -->
+      <rect x="250" y="15" width="155" height="120" rx="10" fill="none" stroke="#ccc" stroke-width="1" stroke-dasharray="5,4"/>
+      <text x="327" y="12" font-family="sans-serif" font-size="11" fill="#999" text-anchor="middle">[A&#x1D52;&#x1D56;, Set]</text>
+      <text x="270" y="65" font-family="serif" font-size="15" font-style="italic">H<tspan font-size="11" dy="3">A</tspan></text>
+      <text x="370" y="65" font-family="serif" font-size="15" font-style="italic">H<tspan font-size="11" dy="3">A'</tspan></text>
+      <line x1="300" y1="58" x2="363" y2="58" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr2)"/>
+      <text x="330" y="50" font-family="serif" font-size="13" font-style="italic" text-anchor="middle">H<tspan font-size="10" dy="3">f</tspan></text>
+      <!-- Bijection annotation -->
+      <text x="200" y="105" font-family="sans-serif" font-size="11" fill="#888" text-anchor="middle">bijective on hom-sets</text>
+    </svg>
+  </div>
+
+  <p>
+    <strong>¿Por qué es esto importante?</strong> Porque significa que $\mathscr{A}$ es <em>equivalente</em> a la subcategoría completa de $[\mathscr{A}^{\mathrm{op}}, \mathbf{Set}]$ cuyos objetos son los presheaves representables. En otras palabras:
+  </p>
+
+  <p style="text-align: center; font-size: 1.05rem; margin: 1rem 0;">
+    <strong>Toda categoría se puede "incrustar" fielmente en una categoría de presheaves.</strong>
+  </p>
+
+  <p>
+    Esto es profundo porque las categorías de presheaves tienen muchas buenas propiedades (por ejemplo, siempre tienen todos los límites y colímites). Así que incluso si tu categoría original es "desordenada", al incrustarla en presheaves tienes acceso a toda esa maquinaria.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy — Interface testing</strong>
+    <p>Que el Yoneda embedding sea full and faithful es como decir que puedes <strong>testear completamente un módulo a través de su interfaz pública</strong>. No necesitas acceder a los detalles internos. Si dos módulos $A$ y $A'$ son indistinguibles a través de sus interfaces (es decir, $H_A \cong H_{A'}$), entonces son "el mismo módulo" desde el punto de vista funcional. El Yoneda embedding dice que <em>la interfaz captura completamente la identidad del módulo</em>.</p>
+  </div>
+
+  <h3>Full and faithful functors preserve and reflect isomorphisms</h3>
+
+  <p>
+    Un resultado técnico útil que complementa el Yoneda embedding:
+  </p>
+
+  <div class="definition">
+    <strong>Lemma 4.3.8 (Leinster)</strong>
+    <p>Sea $J \colon \mathscr{A} \to \mathscr{B}$ un functor full and faithful, y sean $A, A' \in \mathscr{A}$. Entonces:</p>
+    <ul>
+      <li>(a) Un morphism $f$ en $\mathscr{A}$ es un isomorfismo si y solo si $J(f)$ es un isomorfismo en $\mathscr{B}$.</li>
+      <li>(b) Para cualquier isomorfismo $g \colon J(A) \xrightarrow{\sim} J(A')$ en $\mathscr{B}$, existe un <em>único</em> isomorfismo $f \colon A \xrightarrow{\sim} A'$ en $\mathscr{A}$ con $J(f) = g$.</li>
+      <li>(c) $A \cong A'$ en $\mathscr{A}$ si y solo si $J(A) \cong J(A')$ en $\mathscr{B}$.</li>
+    </ul>
+  </div>
+
+  <p>
+    La parte (c) es la más práctica: para decidir si dos objetos son isomorfos en $\mathscr{A}$, basta verificarlo en $\mathscr{B}$. Y viceversa.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Consequence 3: Isomorphism of Representables</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    La tercera consecuencia es, en cierto sentido, la más poderosa para las aplicaciones. Combina el Yoneda embedding con el Lemma 4.3.8 para obtener:
+  </p>
+
+  <div class="definition">
+    <strong>Corollary 4.3.10 (Leinster)</strong>
+    <p>Sea $\mathscr{A}$ una categoría localmente pequeña y $A, A' \in \mathscr{A}$. Entonces</p>
+    $$H_A \cong H_{A'} \iff A \cong A' \iff H^A \cong H^{A'}.$$
+  </div>
+
+  <p>
+    <strong>En palabras:</strong> dos objetos son isomorfos si y solo si "se ven iguales desde todos los puntos de vista". Más precisamente, $A \cong A'$ si y solo si $\mathscr{A}(B, A) \cong \mathscr{A}(B, A')$ naturalmente en $B$.
+  </p>
+
+  <p>
+    <strong>¿Por qué es cierto?</strong> La dirección $A \cong A' \Rightarrow H_A \cong H_{A'}$ es fácil: los functors siempre preservan isomorfismos. La dirección interesante $H_A \cong H_{A'} \Rightarrow A \cong A'$ se sigue del Corolario 4.3.7 (Yoneda embedding es full and faithful) combinado con el Lemma 4.3.8(c).
+  </p>
+
+  <div class="diagram">
+    <svg width="400" height="190" viewBox="0 0 400 190" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+      </defs>
+      <!-- Central object A (and A') -->
+      <text x="170" y="30" font-family="serif" font-size="18" font-style="italic">A</text>
+      <text x="220" y="30" font-family="serif" font-size="18" font-style="italic">A'</text>
+      <line x1="186" y1="24" x2="215" y2="24" stroke="#1a1a1a" stroke-width="1.3" stroke-dasharray="4,3"/>
+      <text x="200" y="16" font-family="serif" font-size="12" text-anchor="middle">&#x2245;?</text>
+      <!-- Viewpoints B_1, B_2, B_3 -->
+      <text x="50" y="115" font-family="serif" font-size="15" font-style="italic">B<tspan font-size="10" dy="3">1</tspan></text>
+      <text x="175" y="170" font-family="serif" font-size="15" font-style="italic">B<tspan font-size="10" dy="3">2</tspan></text>
+      <text x="320" y="115" font-family="serif" font-size="15" font-style="italic">B<tspan font-size="10" dy="3">3</tspan></text>
+      <!-- Arrows from B's to A and A' -->
+      <line x1="72" y1="105" x2="170" y2="38" stroke="#999" stroke-width="1" marker-end="url(#arr3)"/>
+      <line x1="72" y1="105" x2="218" y2="38" stroke="#999" stroke-width="1" marker-end="url(#arr3)"/>
+      <line x1="190" y1="158" x2="182" y2="42" stroke="#999" stroke-width="1" marker-end="url(#arr3)"/>
+      <line x1="195" y1="158" x2="225" y2="42" stroke="#999" stroke-width="1" marker-end="url(#arr3)"/>
+      <line x1="325" y1="105" x2="235" y2="38" stroke="#999" stroke-width="1" marker-end="url(#arr3)"/>
+      <line x1="325" y1="105" x2="188" y2="38" stroke="#999" stroke-width="1" marker-end="url(#arr3)"/>
+      <!-- Caption -->
+      <text x="200" y="188" font-family="sans-serif" font-size="11" fill="#888" text-anchor="middle">If A and A' look the same from every B, then A &#x2245; A'</text>
+    </svg>
+  </div>
+
+  <p>
+    Leinster lo resume con una metáfora preciosa: <em>"If it looks like a duck, walks like a duck, and quacks like a duck, then it probably is a duck."</em> Si $A$ y $A'$ se ven iguales desde todos los objetos $B$ (es decir, $\mathscr{A}(B, A) \cong \mathscr{A}(B, A')$ naturalmente en $B$), entonces $A \cong A'$.
+  </p>
+
+  <h3>Application: Uniqueness of universal constructions</h3>
+
+  <p>
+    Este corolario es la herramienta estándar para demostrar que los objetos definidos por propiedades universales son <strong>únicos salvo isomorfismo</strong>. Veamos cómo:
+  </p>
+
+  <div class="example">
+    <strong>Example — Left adjoints are unique up to isomorphism</strong>
+    <p>Sea $G \colon \mathscr{B} \to \mathscr{A}$ un functor, y supongamos que $F$ y $F'$ son ambos adjuntos izquierdos de $G$. Entonces para cada $A \in \mathscr{A}$:</p>
+    $$\mathscr{B}(F(A), B) \cong \mathscr{A}(A, G(B)) \cong \mathscr{B}(F'(A), B)$$
+    <p>naturalmente en $B$. Así que $H^{F(A)} \cong H^{F'(A)}$, y por el Corolario 4.3.10, $F(A) \cong F'(A)$. De hecho, este isomorfismo es natural en $A$, así que $F \cong F'$.</p>
+    <p><strong>Conclusión:</strong> los adjuntos izquierdos (y derechos) son únicos salvo isomorfismo natural.</p>
+  </div>
+
+  <div class="example">
+    <strong>Example — The tensor product is unique up to isomorphism</strong>
+    <p>Sean $U$ y $V$ espacios vectoriales sobre un campo $k$. Si $T$ y $T'$ son dos espacios vectoriales tales que</p>
+    $$\mathbf{Bilin}(U, V; W) \cong \mathbf{Vect}_k(T, W) \cong \mathbf{Vect}_k(T', W)$$
+    <p>naturalmente en $W$, entonces $H^T \cong H^{T'}$, así que $T \cong T'$ por el Corolario 4.3.10. Por eso podemos hablar de <em>el</em> producto tensorial $U \otimes V$ (y no solo de "un" producto tensorial): está determinado de forma única salvo isomorfismo.</p>
+  </div>
+
+  <div class="remark">
+    <strong>The general pattern</strong>
+    <p>Siempre que un objeto $P$ se define por una propiedad universal de la forma "para todo $B$, hay una biyección natural $\mathscr{A}(\text{algo con } P, B) \cong \text{algo}$", el Corolario 4.3.10 garantiza que $P$ es único salvo isomorfismo. Esto cubre: productos, coproductos, ecualizadores, coecualizadores, pullbacks, pushouts, límites, colímites, objetos exponenciales, productos tensoriales, y muchos más. Es un argumento <em>una vez y para siempre</em>.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Exploring the Consequences: Key Examples</h2>
+  <!-- ============================================================ -->
+
+  <h3>Example: Universal elements in groups</h3>
+
+  <div class="example">
+    <strong>Example 4.3.6 — The integers as a universal element</strong>
+    <p>Considera el functor de olvido $U \colon \mathbf{Grp} \to \mathbf{Set}$. Para cualquier grupo $G$ y cualquier elemento $x \in G$, existe un <em>único</em> homomorfismo de grupos $\phi \colon \mathbb{Z} \to G$ con $\phi(1) = x$ (definido por $\phi(n) = x^n$).</p>
+    <p>Esto dice que $1 \in U(\mathbb{Z})$ es un <strong>elemento universal</strong> de $U$. En términos del Corolario 4.3.3: $A = \mathbb{Z}$, $u = 1$, y para cada $G \in \mathbf{Grp}$ y $x \in U(G)$, hay un único $\bar{x} \colon \mathbb{Z} \to G$ con $U(\bar{x})(1) = x$.</p>
+    <p>También $-1 \in U(\mathbb{Z})$ es un elemento universal (con $\phi(n) = x^{-n}$). De hecho, el Corolario 4.3.3 nos dice que las representaciones están en biyección con los elementos universales, y hay exactamente dos: los que corresponden a los dos generadores $\pm 1$ de $\mathbb{Z}$. Estos corresponden a los dos automorfismos de grupo $\mathbb{Z} \xrightarrow{\sim} \mathbb{Z}$ (identidad y negación).</p>
+  </div>
+
+  <h3>Example: The duck test for groups</h3>
+
+  <div class="example">
+    <strong>Example 4.3.11 — When do groups look the same?</strong>
+    <p>Sea $\mathscr{A} = \mathbf{Grp}$ y tomemos dos grupos $A$ y $A'$ que "se ven iguales desde todos los puntos de vista": $H_A(B) \cong H_{A'}(B)$ naturalmente en $B$. Veamos qué información parcial obtenemos al fijar $B$ específico:</p>
+    <ul>
+      <li>$B = 1$ (grupo trivial): $H_A(1) \cong H_{A'}(1)$, pero ambos son conjuntos de un solo elemento. No nos dice nada.</li>
+      <li>$B = \mathbb{Z}$: $H_A(\mathbb{Z}) = \mathbf{Grp}(\mathbb{Z}, A) \cong U(A)$, el conjunto subyacente de $A$. Así que $A$ y $A'$ tienen conjuntos subyacentes isomorfos (la misma cardinalidad). Pero esto no basta: $\mathbb{Z}/4\mathbb{Z}$ y $(\mathbb{Z}/2\mathbb{Z})^2$ tienen 4 elementos cada uno pero no son isomorfos.</li>
+      <li>$B = \mathbb{Z}/p\mathbb{Z}$: $H_A(\mathbb{Z}/p\mathbb{Z}) \cong \{x \in A : x^p = e\}$. Así que $A$ y $A'$ tienen el mismo número de elementos de cada orden primo.</li>
+    </ul>
+    <p>Pero el Corolario 4.3.10 dice algo mucho más fuerte: si $\mathscr{A}(B, A) \cong \mathscr{A}(B, A')$ <em>naturalmente en B para todos los B</em>, entonces $A \cong A'$. Ninguna prueba puntual individual basta; es la colección <em>completa y coherente</em> de todas las pruebas la que determina el grupo.</p>
+  </div>
+
+  <h3>Example: Sets are determined by their elements</h3>
+
+  <div class="example">
+    <strong>Example 4.3.12 — Sets are special</strong>
+    <p>En $\mathbf{Set}$, para cualquier conjunto $A$ tenemos $A \cong \mathbf{Set}(1, A) = H_A(1)$. Así que $H_A(1) \cong H_{A'}(1)$ ya implica $A \cong A'$. No hace falta probar desde <em>todos</em> los puntos de vista; basta con uno solo (el conjunto de un elemento $1$).</p>
+    <p>Esto refleja un hecho familiar: lo único que importa de un conjunto son sus elementos. Pero en categorías más ricas como $\mathbf{Grp}$ o $\mathbf{Top}$, los "elementos" (morphisms desde $1$) no capturan toda la estructura; necesitas probar desde <em>todos</em> los objetos.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>The Big Picture: Why Yoneda Changes Everything</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Reunamos las tres consecuencias para ver el panorama completo:
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Consequence</th><th>What it says</th><th>Why it matters</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Representation = universal element</td>
+        <td>Un functor representable se describe por un elemento "maestro" del que todos los demás se derivan</td>
+        <td>Reformula las representaciones en términos concretos</td>
+      </tr>
+      <tr>
+        <td>Yoneda embedding is full & faithful</td>
+        <td>$\mathscr{A}$ se incrusta fielmente en $[\mathscr{A}^{\mathrm{op}}, \mathbf{Set}]$</td>
+        <td>No se pierde información al pasar a presheaves</td>
+      </tr>
+      <tr>
+        <td>$H_A \cong H_{A'} \iff A \cong A'$</td>
+        <td>Los objetos son determinados por sus "vistas externas"</td>
+        <td>Prueba unicidad de construcciones universales</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    La filosofía subyacente es una idea profunda que permea toda la teoría de categorías moderna:
+  </p>
+
+  <p style="text-align: center; font-size: 1.05rem; margin: 1rem 0;">
+    <strong>Un objeto está completamente determinado por la red de morphisms que lo conectan con todos los demás objetos.</strong>
+  </p>
+
+  <p>
+    Esto es radicalmente diferente de la visión "interna" clásica en matemáticas, donde un objeto se define por su estructura interna (elementos, operaciones, axiomas). La visión Yoneda es "externa" o "relacional": un objeto <em>es</em> la colección de relaciones que tiene con los demás.
+  </p>
+
+  <div class="remark">
+    <strong>AI/ML analogy — Embeddings and representations</strong>
+    <p>En machine learning, un <strong>embedding</strong> es una función que envía objetos (palabras, imágenes, grafos) a vectores en un espacio de alta dimensión, de tal manera que la estructura relevante se preserva. El Yoneda embedding es exactamente esto: envía objetos de $\mathscr{A}$ a "vectores" en el espacio de presheaves, preservando toda la estructura categórica. Y al igual que en ML, dos objetos son "similares" si y solo si sus embeddings son "cercanos" (isomorfos). Word2Vec, BERT, y sus variantes son versiones concretas del principio general de Yoneda: <em>conoces un objeto por la compañía que tiene</em> (los contextos en que aparece).</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Check Your Understanding</h2>
+  <!-- ============================================================ -->
+
+  <div class="quiz">
+    <p class="quiz-question">1. According to Corollary 4.3.2, a representation of a presheaf $X \colon \mathscr{A}^{\mathrm{op}} \to \mathbf{Set}$ can be described as...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Any natural transformation $H_A \to X$</li>
+      <li data-correct="true">An object $A$ and an element $u \in X(A)$ such that every element $x \in X(B)$ arises uniquely by "pulling back" $u$ along some $\bar{x} \colon B \to A$</li>
+      <li data-correct="false">A functor $X$ that is naturally isomorphic to a constant functor</li>
+      <li data-correct="false">An object $A$ such that $X(A) = \emptyset$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The universal element u is a 'master element' from which every other element of X is derived in a unique way. This is equivalent to having a natural isomorphism H_A -> X, but phrased in more concrete terms."
+      data-incorrect="A representation is an object A together with a universal element u in X(A) such that for every B and every x in X(B), there is a unique morphism x-bar: B -> A with (X x-bar)(u) = x. This is the concrete reformulation of 'natural isomorphism H_A -> X' given by the Yoneda lemma.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. The Yoneda embedding $H_\bullet \colon \mathscr{A} \to [\mathscr{A}^{\mathrm{op}}, \mathbf{Set}]$ is full and faithful. What does "full and faithful" mean?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">It is an equivalence of categories</li>
+      <li data-correct="false">It is injective on objects</li>
+      <li data-correct="true">For each $A, A'$, the function $\mathscr{A}(A, A') \to [\mathscr{A}^{\mathrm{op}}, \mathbf{Set}](H_A, H_{A'})$ is bijective</li>
+      <li data-correct="false">It preserves all limits and colimits</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! Full and faithful means that the induced function on hom-sets is bijective: every natural transformation H_A -> H_{A'} comes from a unique morphism A -> A' in the original category. No information about morphisms is lost or artificially created."
+      data-incorrect="Full and faithful means the functor induces bijections on hom-sets: the map A(A, A') -> [A^op, Set](H_A, H_{A'}) sending f to H_f is a bijection. This is not the same as being injective on objects (faithful is injective, full is surjective on hom-sets; together they give bijections), nor is it an equivalence (which additionally requires essential surjectivity).">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. Corollary 4.3.10 says that $H_A \cong H_{A'} \iff A \cong A'$. What is the key ingredient that makes the direction $H_A \cong H_{A'} \Rightarrow A \cong A'$ work?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">The fact that functors preserve isomorphisms</li>
+      <li data-correct="true">The Yoneda embedding is full and faithful, so it reflects isomorphisms</li>
+      <li data-correct="false">The fact that $[\mathscr{A}^{\mathrm{op}}, \mathbf{Set}]$ has all limits</li>
+      <li data-correct="false">The axiom of choice</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The direction A iso A' => H_A iso H_{A'} just uses that functors preserve isomorphisms. But the reverse direction requires that the Yoneda embedding reflects isomorphisms, which follows from it being full and faithful (Lemma 4.3.8)."
+      data-incorrect="The key is that the Yoneda embedding H is full and faithful (Corollary 4.3.7), and full-and-faithful functors reflect isomorphisms (Lemma 4.3.8(c)): if J(A) iso J(A') in B, then A iso A' in A. Applying this to J = H gives the result.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">4. In Example 4.3.6, why is $1 \in U(\mathbb{Z})$ a universal element of the forgetful functor $U \colon \mathbf{Grp} \to \mathbf{Set}$?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Because $1$ is the identity element of $\mathbb{Z}$</li>
+      <li data-correct="false">Because $\mathbb{Z}$ is the only group with a distinguished element</li>
+      <li data-correct="true">Because for any group $G$ and any $x \in G$, there is a unique homomorphism $\phi \colon \mathbb{Z} \to G$ with $\phi(1) = x$</li>
+      <li data-correct="false">Because $\mathbb{Z}$ is a free abelian group</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The universal property says: given any G and x in U(G), there is a unique group homomorphism phi: Z -> G with phi(1) = x (namely phi(n) = x^n). This is exactly condition (4.7) with A = Z and u = 1. The integer 1 'generates' all group elements through unique homomorphisms."
+      data-incorrect="Being the identity element or being free abelian are properties of Z, but they are not why 1 is a universal element. The reason is the concrete universal property: for any group G and any x in G, there is a unique homomorphism phi: Z -> G with phi(1) = x. This is exactly what it means for 1 to be a universal element of U.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">5. Why does Corollary 4.3.10 imply that left adjoints are unique up to isomorphism?</p>
+    <ul class="quiz-options">
+      <li data-correct="true">If $F$ and $F'$ are both left adjoint to $G$, then $H^{F(A)} \cong \mathscr{A}(A, G(-)) \cong H^{F'(A)}$ naturally, so $F(A) \cong F'(A)$ by Corollary 4.3.10</li>
+      <li data-correct="false">Because all functors between the same categories are isomorphic</li>
+      <li data-correct="false">Because left adjoints always exist and are unique by definition</li>
+      <li data-correct="false">Because the Yoneda lemma proves that all categories are equivalent</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! If F -| G and F' -| G, then B(F(A), B) iso A(A, G(B)) iso B(F'(A), B) naturally in B, so the representable functors H^{F(A)} and H^{F'(A)} are isomorphic. By Corollary 4.3.10, F(A) iso F'(A). This argument works for all A, and the isomorphism is natural."
+      data-incorrect="The argument goes: if both F and F' are left adjoint to G, then for each A we get B(F(A), B) iso A(A, G(B)) iso B(F'(A), B) naturally in B. This means H^{F(A)} iso H^{F'(A)}, so Corollary 4.3.10 gives F(A) iso F'(A).">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">6. In $\mathbf{Set}$, to determine a set $A$ up to isomorphism, you only need to know $\mathbf{Set}(1, A)$. Why is this NOT true in $\mathbf{Grp}$?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Because $\mathbf{Grp}$ does not have a terminal object</li>
+      <li data-correct="false">Because homomorphisms between groups are always injective</li>
+      <li data-correct="true">Because $\mathbf{Grp}(1, G)$ is a one-element set for every group $G$, so it carries no information; you need to test from ALL groups $B$, not just from $1$</li>
+      <li data-correct="false">Because groups are always infinite</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! In Grp, the trivial group 1 is both initial and terminal. So Grp(1, G) always has exactly one element (the trivial homomorphism) regardless of G. This tells us nothing about G. In contrast, in Set, elements of a set A correspond to maps 1 -> A, which completely determines A. In Grp, you need to probe from all groups B (including Z, Z/pZ, etc.) to see the full structure."
+      data-incorrect="The reason is that Grp(1, G) = {trivial homomorphism} for every group G, so testing from 1 gives zero information. In Set, Set(1, A) = A, so the one-element set already sees everything. In Grp, you need to test from all groups B to fully determine G.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">7. The Yoneda embedding sends each object $A$ to the presheaf $H_A = \mathscr{A}(-, A)$. This is analogous to which concept in machine learning?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Gradient descent</li>
+      <li data-correct="false">Backpropagation</li>
+      <li data-correct="true">Embedding an object (word, node, etc.) into a high-dimensional space that captures its relational structure</li>
+      <li data-correct="false">Cross-validation</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! Just like Word2Vec represents a word by the distribution of its contexts (other words it appears near), the Yoneda embedding represents an object A by the collection of all morphisms into A from every other object. Both say: 'you know an object by the company it keeps.' The embedding is faithful (no information lost) and the resulting space has nice properties."
+      data-incorrect="The Yoneda embedding is analogous to embeddings in ML (Word2Vec, graph embeddings, etc.) where you represent an object by its relationships to all other objects. Just as Word2Vec captures a word's meaning through its context distribution, H_A captures A's 'meaning' through the morphisms from every B to A.">
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Reading Assignment</h2>
+  <!-- ============================================================ -->
+
+  <div class="remark">
+    <strong>Primary source</strong>
+    <p>Lee del libro de Leinster:</p>
+    <ul>
+      <li><strong>Section 4.3</strong> (pp. 99-106):
+        <ul>
+          <li>Corollary 4.3.2 y 4.3.3 — representaciones como elementos universales</li>
+          <li>Examples 4.3.4-4.3.6 — espacios vectoriales libres, adjunciones y el grupo $\mathbb{Z}$</li>
+          <li>Corollary 4.3.7 — el Yoneda embedding es full and faithful</li>
+          <li>Lemma 4.3.8 — functors full and faithful preservan y reflejan isomorfismos</li>
+          <li>Corollary 4.3.10 — isomorfismo de representables</li>
+          <li>Examples 4.3.11-4.3.14 — grupos, conjuntos, adjuntos, producto tensorial</li>
+        </ul>
+      </li>
+    </ul>
+    <p><strong>Pon atención especial a:</strong> la demostración del Corolario 4.3.7. Es corta, elegante, y muestra el lema de Yoneda en acción. Intenta reproducirla por tu cuenta antes de leerla.</p>
+    <p><strong>Ejercicios recomendados:</strong> 4.3.15 (probar Lemma 4.3.8), 4.3.16 (probar partes del Yoneda embedding sin usar el lema de Yoneda — esto te ayudará a apreciar cuánto trabajo nos ahorra el lema).</p>
+  </div>
+
+  <div class="ask-reminder">
+    ¿Algo no queda claro? Pregúntale a tu tutor — escribe tu pregunta en el chat y lo trabajamos juntos. Las consecuencias del lema de Yoneda son herramientas que usarás constantemente, así que vale la pena dominarlas.
+  </div>
+
+  <div class="nav-links">
+    <a href="0010-yoneda-lemma.html">&larr; Lección 10: The Yoneda Lemma</a>
+    <a href="0012-limits.html">Lección 12: Limits &rarr;</a>
+  </div>
+
+  <style>
+    table { border-collapse: collapse; margin: 0.5rem 0; font-family: var(--sans); font-size: 0.9rem; }
+    td, th { padding: 0.4rem 0.8rem; vertical-align: top; border: 1px solid var(--border); }
+    th { background: var(--accent-light); text-align: left; }
+    td:first-child { white-space: nowrap; }
+  </style>
+</body>
+</html>

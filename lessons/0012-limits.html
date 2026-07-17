@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lección 12 — Limits</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});"></script>
+  <script defer src="../assets/quiz.js"></script>
+</head>
+<body>
+
+  <h1>Lección 12: Limits — The Universal "Best Summary"</h1>
+  <p class="lesson-meta">
+    Leinster, <em>Basic Category Theory</em> — Section 5.1<br>
+    Reference: <a href="../reference/glossary.html">Glossary</a>
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Why Limits?</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    A lo largo de este curso hemos visto varias construcciones universales: <strong>products</strong> (productos), <strong>equalizers</strong> (igualadores), <strong>pullbacks</strong> (productos fibrados), <strong>terminal objects</strong> (objetos terminales). Cada una tiene su propia definición, sus propios diagramas, su propia propiedad universal. Pero si miras con cuidado, todas siguen el <em>mismo patrón</em>:
+  </p>
+  <ol>
+    <li>Empiezas con unos datos iniciales (objetos y flechas en alguna configuración).</li>
+    <li>Construyes un nuevo objeto con flechas hacia los datos iniciales.</li>
+    <li>Ese nuevo objeto es el "mejor" de todos los que podrían servir, en el sentido de que cualquier otro candidato se factoriza a través de él de forma única.</li>
+  </ol>
+
+  <p>
+    La pregunta natural es: <strong>¿podemos unificar todas estas construcciones en una sola definición?</strong> La respuesta es sí, y el concepto se llama <strong>limit</strong> (límite). Un limit es la generalización que cubre products, equalizers, pullbacks, terminal objects, y mucho más, todo de una vez.
+  </p>
+
+  <div class="remark">
+    <strong>Programming/AI analogy — The universal "reduce"</strong>
+    <p>Si conoces la función <code>reduce</code> en programación (o <code>fold</code> en programación funcional), un limit es algo similar pero mucho más general. Tienes un "diagrama" de datos conectados (como un grafo de objetos y relaciones), y el limit es el objeto que <strong>mejor resume</strong> todo ese diagrama. Es la operación más general de "combinar" múltiples fuentes de información en una sola.</p>
+    <ul>
+      <li><strong>Products</strong> = tuplas, la forma más básica de combinar: <code>(a, b)</code></li>
+      <li><strong>Equalizers</strong> = filtros / cláusulas <code>WHERE</code> en SQL: seleccionar los elementos donde dos funciones coinciden</li>
+      <li><strong>Pullbacks</strong> = <code>JOIN</code> en SQL: combinar dos tablas usando una columna común</li>
+      <li><strong>Terminal objects</strong> = el tipo <code>unit</code> / <code>()</code>: un valor trivial, el "resumen vacío"</li>
+    </ul>
+    <p>Un limit es la versión más general de "combinar datos de múltiples fuentes de la mejor manera posible".</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Diagrams — The Shape of Your Data</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Antes de definir limits, necesitamos precisar que significa "unos datos iniciales dispuestos en alguna configuración". La respuesta es el concepto de <strong>diagram</strong> (diagrama).
+  </p>
+
+  <p>
+    La idea es sencilla: un diagrama es una "foto" de algunos objetos y flechas dentro de una categoría. Pero ¿qué forma tiene esa foto? La forma la describe una categoría pequeña $\mathbf{I}$, llamada la <strong>indexing category</strong> (categoría de índices). El diagrama propiamente dicho es un functor que "rellena" esa forma con objetos y flechas concretos.
+  </p>
+
+  <div class="definition">
+    <strong>Definition 5.1.18 (Diagram)</strong>
+    <p>Let $\mathscr{A}$ be a category and $\mathbf{I}$ a small category. A <strong>diagram</strong> in $\mathscr{A}$ of <strong>shape $\mathbf{I}$</strong> is a functor</p>
+    $$D \colon \mathbf{I} \to \mathscr{A}.$$
+  </div>
+
+  <p>
+    <strong>¿Qué significa esto concretamente?</strong> La categoría $\mathbf{I}$ describe la "plantilla" o "esquema" del diagrama: cuántos objetos hay, cuántas flechas, cómo se conectan. El functor $D$ llena esa plantilla con objetos y flechas reales de $\mathscr{A}$.
+  </p>
+
+  <div class="example">
+    <strong>Example — Shapes you already know</strong>
+    <p>Cada tipo de limit que hemos visto corresponde a una forma particular de $\mathbf{I}$:</p>
+    <ul>
+      <li><strong>Products:</strong> $\mathbf{I} = \mathbf{T}$ es la categoría discreta con dos objetos (sin flechas salvo identidades). Un functor $D \colon \mathbf{T} \to \mathscr{A}$ simplemente elige dos objetos $X$ e $Y$ en $\mathscr{A}$. No hay flechas que preservar.</li>
+      <li><strong>Equalizers:</strong> $\mathbf{I} = \mathbf{E}$ es la categoría con dos objetos y dos flechas paralelas entre ellos: $\bullet \rightrightarrows \bullet$. Un functor $D \colon \mathbf{E} \to \mathscr{A}$ elige dos objetos $X$, $Y$ y dos flechas $s, t \colon X \to Y$.</li>
+      <li><strong>Pullbacks:</strong> $\mathbf{I} = \mathbf{P}$ es la categoría con forma de "esquina": tres objetos y dos flechas apuntando a uno común. Un functor $D \colon \mathbf{P} \to \mathscr{A}$ elige objetos $X$, $Y$, $Z$ y flechas $s \colon X \to Z$, $t \colon Y \to Z$.</li>
+      <li><strong>Terminal objects:</strong> $\mathbf{I} = \mathbf{0}$ es la categoría vacía (sin objetos). Un functor $D \colon \mathbf{0} \to \mathscr{A}$ no elige nada — es el "diagrama vacío".</li>
+    </ul>
+  </div>
+
+  <div class="remark">
+    <strong>Programming analogy — Schema vs. data</strong>
+    <p>Piensa en $\mathbf{I}$ como un <strong>schema</strong> (esquema de base de datos) y en $D$ como una <strong>instancia</strong> (datos concretos que siguen ese esquema). El schema dice "hay dos tablas conectadas por una clave foránea"; la instancia dice "la tabla Users tiene estos registros y la tabla Orders tiene estos otros, conectados así". El diagrama $D \colon \mathbf{I} \to \mathscr{A}$ es exactamente eso: $\mathbf{I}$ es el schema y $D$ lo llena con datos reales.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Cones — Candidates for the Best Summary</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Ahora que sabemos qué es un diagrama, podemos preguntar: ¿qué significa "resumir" un diagrama en un solo objeto? La respuesta es el concepto de <strong>cone</strong> (cono).
+  </p>
+
+  <p>
+    Imagina que tienes un diagrama $D \colon \mathbf{I} \to \mathscr{A}$ — varios objetos conectados por flechas. Un cone es un objeto $A$ que "ve" todo el diagrama: tiene una flecha hacia cada objeto del diagrama, y todas esas flechas son compatibles con las flechas del diagrama.
+  </p>
+
+  <div class="definition">
+    <strong>Definition 5.1.19(a) (Cone)</strong>
+    <p>Let $D \colon \mathbf{I} \to \mathscr{A}$ be a diagram. A <strong>cone</strong> on $D$ consists of:</p>
+    <ul>
+      <li>An object $A \in \mathscr{A}$ (called the <strong>vertex</strong> of the cone), together with</li>
+      <li>A family of maps $\bigl(A \xrightarrow{f_I} D(I)\bigr)_{I \in \mathbf{I}}$</li>
+    </ul>
+    <p>such that for every map $u \colon I \to J$ in $\mathbf{I}$, the triangle</p>
+    $$D(u) \circ f_I = f_J$$
+    <p>commutes. (Here we write $D(u)$ for the map $D(I) \to D(J)$ assigned by the functor $D$.)</p>
+  </div>
+
+  <p>
+    <strong>¿Qué dice la condición de conmutatividad?</strong> Que no importa cómo "viajes" desde el vértice $A$ hasta un objeto del diagrama — si vas directamente o si primero vas a otro objeto del diagrama y luego sigues una flecha del diagrama, llegas al mismo lugar. Todas las rutas son consistentes.
+  </p>
+
+  <!-- SVG: A cone over a diagram -->
+  <div class="diagram">
+    <svg width="380" height="280" viewBox="0 0 380 280" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+        <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2c5aa0"/>
+        </marker>
+      </defs>
+
+      <!-- Vertex A -->
+      <text x="190" y="30" font-family="serif" font-style="italic" font-size="20" text-anchor="middle">A</text>
+
+      <!-- Diagram objects -->
+      <text x="60" y="190" font-family="serif" font-style="italic" font-size="17" text-anchor="middle">D(I)</text>
+      <text x="190" y="260" font-family="serif" font-style="italic" font-size="17" text-anchor="middle">D(K)</text>
+      <text x="320" y="190" font-family="serif" font-style="italic" font-size="17" text-anchor="middle">D(J)</text>
+
+      <!-- Cone legs from A (blue) -->
+      <line x1="180" y1="40" x2="75" y2="170" stroke="#2c5aa0" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+      <text x="110" y="95" font-family="serif" font-style="italic" font-size="14" fill="#2c5aa0">f&#x2099;</text>
+
+      <line x1="190" y1="42" x2="190" y2="238" stroke="#2c5aa0" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+      <text x="200" y="145" font-family="serif" font-style="italic" font-size="14" fill="#2c5aa0">f&#x2096;</text>
+
+      <line x1="200" y1="40" x2="305" y2="170" stroke="#2c5aa0" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+      <text x="270" y="95" font-family="serif" font-style="italic" font-size="14" fill="#2c5aa0">f&#x2c7c;</text>
+
+      <!-- Diagram arrows (black) -->
+      <line x1="85" y1="195" x2="170" y2="245" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+      <line x1="300" y1="195" x2="215" y2="245" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+
+      <!-- Diagram "cloud" label -->
+      <text x="190" y="275" font-family="sans-serif" font-size="12" fill="#888" text-anchor="middle">diagram D</text>
+
+      <!-- Dashed ellipse around diagram -->
+      <ellipse cx="190" cy="215" rx="170" ry="65" fill="none" stroke="#ccc" stroke-width="1" stroke-dasharray="5,4"/>
+    </svg>
+  </div>
+
+  <p>
+    La imagen muestra el cone: el vértice $A$ está arriba, con flechas azules bajando hacia cada objeto del diagrama. Las flechas negras son las del propio diagrama. La condición de cone dice que cada triángulo formado por dos flechas azules y una negra conmuta.
+  </p>
+
+  <div class="example">
+    <strong>Concrete example — A cone on a product diagram</strong>
+    <p>Sea $\mathbf{I} = \mathbf{T}$ la categoría discreta con dos objetos, y sea $D \colon \mathbf{T} \to \mathbf{Set}$ el diagrama que elige los conjuntos $X = \{1, 2, 3\}$ e $Y = \{a, b\}$. Un cone sobre este diagrama es un conjunto $A$ con funciones $f_1 \colon A \to X$ y $f_2 \colon A \to Y$. No hay condición de conmutatividad (porque $\mathbf{T}$ no tiene flechas no-triviales).</p>
+    <p>Por ejemplo, $A = \{p, q\}$ con $f_1(p) = 1$, $f_1(q) = 3$, $f_2(p) = a$, $f_2(q) = b$ es un cone. Pero también $A = \{w\}$ con $f_1(w) = 2$, $f_2(w) = a$ es un cone. Hay muchos cones posibles — el limit será el "mejor" de todos.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Limits — The Best Cone</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Entre todos los cones posibles sobre un diagrama, ¿cuál es el "mejor"? El que tiene la propiedad universal: cualquier otro cone se factoriza a través de él de forma única. Este es el <strong>limit</strong>.
+  </p>
+
+  <div class="definition">
+    <strong>Definition 5.1.19(b) (Limit)</strong>
+    <p>Let $D \colon \mathbf{I} \to \mathscr{A}$ be a diagram. A <strong>limit</strong> of $D$ is a cone $\bigl(L \xrightarrow{p_I} D(I)\bigr)_{I \in \mathbf{I}}$ such that for any cone $\bigl(A \xrightarrow{f_I} D(I)\bigr)_{I \in \mathbf{I}}$ on $D$, there exists a <strong>unique</strong> map $\bar{f} \colon A \to L$ satisfying</p>
+    $$p_I \circ \bar{f} = f_I \quad \text{for all } I \in \mathbf{I}.$$
+    <p>The maps $p_I$ are called the <strong>projections</strong> of the limit.</p>
+  </div>
+
+  <p>
+    En otras palabras: el limit $L$ es un cone <em>terminal</em> — todo otro cone "pasa a través" de él. Es el resumen más eficiente del diagrama: contiene toda la información necesaria para reconstruir cualquier otro cone.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy — Interface segregation</strong>
+    <p>Imagina que tienes varios servicios que necesitan acceder a distintas partes de un sistema de datos. Cada servicio es un "cone" — tiene su propia vista parcial de los datos. El limit es como la <strong>API unificada</strong> más compacta posible: cualquier vista parcial (cualquier cone) se puede obtener componiendo con las proyecciones del limit. Es el punto de acceso mínimo que sirve a <em>todos</em> los consumidores.</p>
+  </div>
+
+  <p>
+    Como con todas las propiedades universales, el limit es único salvo isomorfismo. Si existen dos limits $L$ y $L'$ del mismo diagrama, entonces $L \cong L'$ (hay un único isomorfismo compatible entre ellos). Esto justifica hablar de <em>el</em> limit.
+  </p>
+
+  <p>
+    Cuando existe, escribimos $\varprojlim D$ o $\lim D$ para el limit del diagrama $D$.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Products Are Limits</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Veamos cómo el product de dos objetos es un caso especial de limit. Sea $\mathbf{I} = \mathbf{T}$, la categoría discreta con dos objetos (sin flechas salvo identidades). Un diagrama $D \colon \mathbf{T} \to \mathscr{A}$ elige dos objetos $X = D(1)$ e $Y = D(2)$.
+  </p>
+
+  <p>
+    <strong>¿Qué es un cone?</strong> Un objeto $A$ con flechas $f_1 \colon A \to X$ y $f_2 \colon A \to Y$. No hay condiciones de conmutatividad porque $\mathbf{T}$ no tiene flechas no-triviales.
+  </p>
+
+  <p>
+    <strong>¿Qué es el limit?</strong> Un cone $(P, p_1, p_2)$ tal que para cualquier otro cone $(A, f_1, f_2)$ existe una única $\bar{f} \colon A \to P$ con $p_1 \circ \bar{f} = f_1$ y $p_2 \circ \bar{f} = f_2$. Esto es exactamente la Definition 5.1.1 del product $X \times Y$.
+  </p>
+
+  <!-- SVG: Universal property of a product -->
+  <div class="diagram">
+    <svg width="300" height="230" viewBox="0 0 300 230" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+        <marker id="arr2-dash" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#888"/>
+        </marker>
+      </defs>
+
+      <!-- A at top -->
+      <text x="150" y="25" font-family="serif" font-style="italic" font-size="19" text-anchor="middle">A</text>
+
+      <!-- P in middle -->
+      <text x="150" y="120" font-family="serif" font-style="italic" font-size="19" text-anchor="middle">P</text>
+
+      <!-- X bottom left, Y bottom right -->
+      <text x="40" y="210" font-family="serif" font-style="italic" font-size="19" text-anchor="middle">X</text>
+      <text x="260" y="210" font-family="serif" font-style="italic" font-size="19" text-anchor="middle">Y</text>
+
+      <!-- f_1: A -> X -->
+      <line x1="138" y1="32" x2="55" y2="192" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <text x="78" y="100" font-family="serif" font-style="italic" font-size="14">f&#x2081;</text>
+
+      <!-- f_2: A -> Y -->
+      <line x1="162" y1="32" x2="245" y2="192" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <text x="218" y="100" font-family="serif" font-style="italic" font-size="14">f&#x2082;</text>
+
+      <!-- f-bar: A -> P (dashed) -->
+      <line x1="150" y1="35" x2="150" y2="100" stroke="#888" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#arr2-dash)"/>
+      <text x="162" y="70" font-family="serif" font-style="italic" font-size="13" fill="#888">&#x0192;</text>
+
+      <!-- p_1: P -> X -->
+      <line x1="140" y1="128" x2="55" y2="192" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <text x="82" y="168" font-family="serif" font-style="italic" font-size="14">p&#x2081;</text>
+
+      <!-- p_2: P -> Y -->
+      <line x1="160" y1="128" x2="245" y2="192" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <text x="215" y="168" font-family="serif" font-style="italic" font-size="14">p&#x2082;</text>
+    </svg>
+  </div>
+
+  <p>
+    En $\mathbf{Set}$, el product es el producto cartesiano: $P = X \times Y = \{(x, y) \mid x \in X, y \in Y\}$, con $p_1(x,y) = x$ y $p_2(x,y) = y$. La flecha única $\bar{f} \colon A \to X \times Y$ está dada por $\bar{f}(a) = (f_1(a), f_2(a))$.
+  </p>
+
+  <div class="example">
+    <strong>Concrete example — Product of sets with actual numbers</strong>
+    <p>Sean $X = \{1, 2\}$ e $Y = \{a, b, c\}$. El product es $X \times Y = \{(1,a), (1,b), (1,c), (2,a), (2,b), (2,c)\}$.</p>
+    <p>Supongamos que $A = \{p, q, r\}$ con $f_1(p) = 1$, $f_1(q) = 2$, $f_1(r) = 1$ y $f_2(p) = c$, $f_2(q) = a$, $f_2(r) = b$. La única flecha $\bar{f} \colon A \to X \times Y$ es:</p>
+    $$\bar{f}(p) = (1, c), \quad \bar{f}(q) = (2, a), \quad \bar{f}(r) = (1, b)$$
+    <p>Verifica: $p_1(\bar{f}(p)) = p_1(1, c) = 1 = f_1(p)$. Funciona para todos los elementos.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Equalizers Are Limits</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Ahora sea $\mathbf{I} = \mathbf{E}$, la categoría con dos objetos $0, 1$ y dos flechas $s, t \colon 0 \to 1$ (más las identidades). Un diagrama $D \colon \mathbf{E} \to \mathscr{A}$ elige objetos $X = D(0)$ e $Y = D(1)$ y flechas $s, t \colon X \to Y$.
+  </p>
+
+  <p>
+    <strong>¿Qué es un cone?</strong> Un objeto $A$ con flechas $f_0 \colon A \to X$ y $f_1 \colon A \to Y$ tales que los triángulos conmuten:
+  </p>
+  $$s \circ f_0 = f_1 \quad \text{y} \quad t \circ f_0 = f_1$$
+  <p>
+    Esto fuerza $s \circ f_0 = t \circ f_0$, es decir, $f_0$ es un "fork": su composición con $s$ y con $t$ da lo mismo. Nota que $f_1$ queda determinada por $f_0$ (ya que $f_1 = s \circ f_0$), así que un cone realmente consiste solo en $f_0 \colon A \to X$ tal que $s \circ f_0 = t \circ f_0$.
+  </p>
+
+  <p>
+    <strong>¿Qué es el limit?</strong> Un cone $(E, i)$ con $i \colon E \to X$ tal que $s \circ i = t \circ i$, y que es universal: para cualquier otro fork $f \colon A \to X$, existe una única $\bar{f} \colon A \to E$ con $i \circ \bar{f} = f$. Esto es exactamente la Definition 5.1.11 del equalizer.
+  </p>
+
+  <div class="example">
+    <strong>Concrete example — Equalizer as a WHERE clause</strong>
+    <p>Sean $X = \{1, 2, 3, 4, 5\}$, $Y = \{0, 1\}$, y definamos:</p>
+    $$s(n) = \begin{cases} 1 & \text{si } n \text{ es par} \\ 0 & \text{si } n \text{ es impar} \end{cases} \qquad t(n) = \begin{cases} 1 & \text{si } n > 3 \\ 0 & \text{si } n \leq 3 \end{cases}$$
+    <p>El equalizer es $E = \{n \in X \mid s(n) = t(n)\}$. Veamos:</p>
+    <ul>
+      <li>$n=1$: $s(1) = 0$, $t(1) = 0$. Iguales. $1 \in E$.</li>
+      <li>$n=2$: $s(2) = 1$, $t(2) = 0$. Distintos. $2 \notin E$.</li>
+      <li>$n=3$: $s(3) = 0$, $t(3) = 0$. Iguales. $3 \in E$.</li>
+      <li>$n=4$: $s(4) = 1$, $t(4) = 1$. Iguales. $4 \in E$.</li>
+      <li>$n=5$: $s(5) = 0$, $t(5) = 1$. Distintos. $5 \notin E$.</li>
+    </ul>
+    <p>Así que $E = \{1, 3, 4\}$, con la inclusión $i \colon E \hookrightarrow X$.</p>
+    <p>En SQL, esto sería: <code>SELECT n FROM X WHERE s(n) = t(n)</code>. El equalizer <em>es</em> una cláusula WHERE.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Pullbacks Are Limits</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Sea $\mathbf{I} = \mathbf{P}$, la categoría con tres objetos y dos flechas apuntando a un objeto común:
+  </p>
+
+  <div class="diagram">
+    <!-- SVG: Pullback square -->
+    <svg width="300" height="260" viewBox="0 0 300 260" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+        <marker id="arr3-dash" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#888"/>
+        </marker>
+      </defs>
+
+      <!-- A at very top -->
+      <text x="40" y="20" font-family="serif" font-style="italic" font-size="17" text-anchor="middle">A</text>
+
+      <!-- Pullback square -->
+      <text x="60" y="100" font-family="serif" font-style="italic" font-size="17" text-anchor="middle">P</text>
+      <text x="240" y="100" font-family="serif" font-style="italic" font-size="17" text-anchor="middle">Y</text>
+      <text x="60" y="230" font-family="serif" font-style="italic" font-size="17" text-anchor="middle">X</text>
+      <text x="240" y="230" font-family="serif" font-style="italic" font-size="17" text-anchor="middle">Z</text>
+
+      <!-- P -> Y (p2) -->
+      <line x1="80" y1="93" x2="220" y2="93" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <text x="150" y="86" font-family="serif" font-style="italic" font-size="14" text-anchor="middle">p&#x2082;</text>
+
+      <!-- P -> X (p1) -->
+      <line x1="58" y1="110" x2="58" y2="210" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <text x="44" y="160" font-family="serif" font-style="italic" font-size="14">p&#x2081;</text>
+
+      <!-- Y -> Z (t) -->
+      <line x1="240" y1="110" x2="240" y2="210" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <text x="250" y="160" font-family="serif" font-style="italic" font-size="14">t</text>
+
+      <!-- X -> Z (s) -->
+      <line x1="80" y1="225" x2="220" y2="225" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <text x="150" y="244" font-family="serif" font-style="italic" font-size="14" text-anchor="middle">s</text>
+
+      <!-- A -> P (dashed) -->
+      <line x1="48" y1="28" x2="55" y2="82" stroke="#888" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#arr3-dash)"/>
+      <text x="36" y="58" font-family="serif" font-style="italic" font-size="13" fill="#888">&#x0192;</text>
+
+      <!-- A -> Y (f2, curved) -->
+      <path d="M 52 22 Q 150 15 228 85" fill="none" stroke="#2c5aa0" stroke-width="1.2" marker-end="url(#arr-blue)"/>
+      <text x="150" y="35" font-family="serif" font-style="italic" font-size="13" fill="#2c5aa0">f&#x2082;</text>
+
+      <!-- A -> X (f1) -->
+      <line x1="38" y1="28" x2="52" y2="210" stroke="#2c5aa0" stroke-width="1.2" marker-end="url(#arr-blue)"/>
+      <text x="22" y="120" font-family="serif" font-style="italic" font-size="13" fill="#2c5aa0">f&#x2081;</text>
+    </svg>
+  </div>
+
+  <p>
+    Un diagrama $D \colon \mathbf{P} \to \mathscr{A}$ elige objetos $X$, $Y$, $Z$ y flechas $s \colon X \to Z$, $t \colon Y \to Z$. El limit de este diagrama es el pullback: un objeto $P$ con flechas $p_1 \colon P \to X$ y $p_2 \colon P \to Y$ tales que $s \circ p_1 = t \circ p_2$, y que es universal.
+  </p>
+
+  <div class="example">
+    <strong>Concrete example — Pullback as a SQL JOIN</strong>
+    <p>Sean $X = \{\text{Alice}, \text{Bob}, \text{Carol}\}$ (empleados), $Y = \{\text{eng}, \text{sales}\}$ (departamentos), y $Z = \{\text{NY}, \text{SF}\}$ (ciudades). Definimos:</p>
+    $$s(\text{Alice}) = \text{NY}, \quad s(\text{Bob}) = \text{SF}, \quad s(\text{Carol}) = \text{NY}$$
+    $$t(\text{eng}) = \text{SF}, \quad t(\text{sales}) = \text{NY}$$
+    <p>El pullback es:</p>
+    $$P = \{(x, y) \in X \times Y \mid s(x) = t(y)\}$$
+    $$= \{(\text{Alice}, \text{sales}), (\text{Bob}, \text{eng}), (\text{Carol}, \text{sales})\}$$
+    <p>Esto es exactamente un <code>JOIN</code>: combinar empleados con departamentos donde la ciudad coincide.</p>
+    <p>En SQL: <code>SELECT * FROM Employees e JOIN Departments d ON e.city = d.city</code>.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Terminal Objects Are Limits</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    El caso más simple: sea $\mathbf{I} = \mathbf{0}$, la categoría vacía. Un diagrama $D \colon \mathbf{0} \to \mathscr{A}$ no elige nada (no hay objetos ni flechas que elegir).
+  </p>
+
+  <p>
+    <strong>¿Qué es un cone?</strong> Un objeto $A$ con una familia vacía de flechas. Así que un cone es simplemente un objeto $A$ — sin ninguna condición adicional. <em>Todo</em> objeto de $\mathscr{A}$ es un cone sobre el diagrama vacío.
+  </p>
+
+  <p>
+    <strong>¿Qué es el limit?</strong> Un objeto $L$ tal que para cualquier objeto $A$, existe una única flecha $A \to L$. Esto es exactamente un terminal object.
+  </p>
+
+  <p>
+    Así que un terminal object es el limit del diagrama vacío: el "mejor resumen de nada". Es el único objeto que "ve" todo (porque todo tiene una única flecha hacia él), pero no necesita ver nada específico.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>The Unification Table</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Aquí está el resumen de cómo cada construcción es un caso especial de limit:
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Indexing category $\mathbf{I}$</th><th>Shape</th><th>Limit = ...</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>$\mathbf{0}$ (vacía)</td><td>nada</td><td>Terminal object</td></tr>
+      <tr><td>$\mathbf{T}$ (dos objetos discretos)</td><td>$\bullet \quad \bullet$</td><td>Product $X \times Y$</td></tr>
+      <tr><td>$\mathbf{E}$ (dos flechas paralelas)</td><td>$\bullet \rightrightarrows \bullet$</td><td>Equalizer</td></tr>
+      <tr><td>$\mathbf{P}$ (esquina)</td><td>$\bullet \to \bullet \leftarrow \bullet$</td><td>Pullback</td></tr>
+      <tr><td>cualquier $\mathbf{I}$</td><td>cualquier forma</td><td>Limit general</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    <strong>Esta es la gran idea:</strong> no necesitas cuatro definiciones separadas. Un solo concepto — limit — las genera todas. Si alguien te da una nueva forma de diagrama $\mathbf{I}$ que nunca has visto, automáticamente sabes que es su limit: el cone universal sobre diagramas de esa forma.
+  </p>
+
+  <div class="remark">
+    <strong>Why this matters for thinking</strong>
+    <p>La unificación no es solo estética — cambia cómo piensas. En vez de demostrar propiedades por separado para products, equalizers, y pullbacks, puedes demostrarlas <em>una vez</em> para limits en general. Los teoremas sobre limits se aplican automáticamente a todos los casos especiales. Es como demostrar algo para "todos los grupos" en vez de demostrarlo por separado para $\mathbb{Z}$, $S_3$, $\text{GL}_n$, etc.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Existence of Limits</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    No todos los diagramas en todas las categorías tienen limit. Por ejemplo, en la categoría discreta con dos objetos $X \bullet \quad \bullet Y$ (sin flechas entre ellos), el product $X \times Y$ no existe porque no hay un tercer objeto que pueda servir de product.
+  </p>
+
+  <p>
+    Cuando una categoría tiene limits para <em>todos</em> los diagramas de cierta forma, decimos que "tiene limits de esa forma":
+  </p>
+
+  <ul>
+    <li>$\mathscr{A}$ <strong>tiene binary products</strong> si el limit existe para todo diagrama de forma $\mathbf{T}$.</li>
+    <li>$\mathscr{A}$ <strong>tiene equalizers</strong> si el limit existe para todo diagrama de forma $\mathbf{E}$.</li>
+    <li>$\mathscr{A}$ <strong>tiene pullbacks</strong> si el limit existe para todo diagrama de forma $\mathbf{P}$.</li>
+  </ul>
+
+  <p>
+    Y cuando una categoría tiene limits para <em>todos</em> los diagramas (de cualquier forma finita), decimos que <strong>tiene todos los finite limits</strong>. La categoría $\mathbf{Set}$ tiene todos los finite limits. Lo mismo ocurre con $\mathbf{Grp}$, $\mathbf{Top}$, $\mathbf{Vect}_k$, y muchas otras categorías "bien comportadas".
+  </p>
+
+  <div class="remark">
+    <strong>A powerful shortcut</strong>
+    <p>Hay un resultado notable (que veremos más adelante): una categoría tiene todos los finite limits si y solo si tiene un terminal object, binary products, y equalizers. Es decir, con solo esas tres piezas básicas puedes construir cualquier limit finito. Los pullbacks, por ejemplo, se pueden construir usando products y equalizers. Es como un "set de herramientas mínimo" para construir cualquier limit.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>A Worked Example — Limit of a More Complex Diagram</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Para ver que limits no se reducen solo a los cuatro casos familiares, consideremos un diagrama de forma diferente. Sea $\mathbf{I}$ la categoría con tres objetos $0, 1, 2$ y una flecha $0 \to 1$ y una flecha $0 \to 2$ (más identidades). Un diagrama $D \colon \mathbf{I} \to \mathbf{Set}$ elige conjuntos $A = D(0)$, $B = D(1)$, $C = D(2)$ y funciones $f \colon A \to B$, $g \colon A \to C$.
+  </p>
+
+  <p>
+    <strong>¿Qué es un cone?</strong> Un conjunto $V$ con funciones $h_0 \colon V \to A$, $h_1 \colon V \to B$, $h_2 \colon V \to C$ tales que $f \circ h_0 = h_1$ y $g \circ h_0 = h_2$. Nota que $h_1$ y $h_2$ quedan determinadas por $h_0$, así que un cone es realmente solo una función $h_0 \colon V \to A$.
+  </p>
+
+  <p>
+    <strong>¿Cuál es el limit?</strong> El limit es $L = A$, con $p_0 = 1_A$, $p_1 = f$, $p_2 = g$. Para cualquier cone $(V, h_0)$, la única factorización es $\bar{h} = h_0 \colon V \to A$. En este caso, el limit "ve" que $A$ ya contiene toda la información del diagrama — $B$ y $C$ son "consecuencias" de $A$ via $f$ y $g$.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Summary — The Limit Pattern</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Repasemos el patrón completo:
+  </p>
+  <ol>
+    <li><strong>Elige una forma</strong> $\mathbf{I}$ — la categoría de índices que describe la estructura del diagrama.</li>
+    <li><strong>Rellena la forma</strong> con un functor $D \colon \mathbf{I} \to \mathscr{A}$ — esto da los objetos y flechas concretos.</li>
+    <li><strong>Busca cones</strong> — objetos que "ven" todo el diagrama de forma compatible.</li>
+    <li><strong>Encuentra el mejor cone</strong> — el que es terminal entre todos los cones. Este es el limit.</li>
+  </ol>
+
+  <p>
+    Cada vez que veas una construcción que produce un objeto "universal" a partir de un diagrama, es muy probable que sea un limit (o su dual, un colimit).
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Check Your Understanding</h2>
+  <!-- ============================================================ -->
+
+  <div class="quiz">
+    <p class="quiz-question">1. A diagram $D \colon \mathbf{I} \to \mathscr{A}$ is formally...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">A subset of objects of $\mathscr{A}$</li>
+      <li data-correct="true">A functor from a small category $\mathbf{I}$ to $\mathscr{A}$</li>
+      <li data-correct="false">A natural transformation between two functors</li>
+      <li data-correct="false">A commutative square in $\mathscr{A}$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! A diagram is a functor D: I -> A where I is a small 'indexing' category that describes the shape. The functor fills in that shape with actual objects and arrows of A."
+      data-incorrect="A diagram is a functor D: I -> A. The indexing category I describes the 'shape' (how many objects and arrows, how they connect), and the functor D fills that shape with concrete objects and arrows in A. It is not merely a subset or a natural transformation.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. A cone on a diagram $D$ consists of a vertex object $A$ and maps $f_I \colon A \to D(I)$. What condition must these maps satisfy?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Each $f_I$ must be an isomorphism</li>
+      <li data-correct="false">Each $f_I$ must be injective</li>
+      <li data-correct="true">For every arrow $u \colon I \to J$ in $\mathbf{I}$, we need $D(u) \circ f_I = f_J$</li>
+      <li data-correct="false">No condition — any collection of maps works</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The cone condition says that the maps are compatible with the arrows in the diagram: going from A to D(I) and then following D(u) to D(J) is the same as going directly from A to D(J). All paths through the diagram give the same result."
+      data-incorrect="The cone condition is a compatibility requirement: for every arrow u: I -> J in the indexing category, the triangle D(u) . f_I = f_J must commute. The maps don't need to be isomorphisms or injective — they just need to be consistent with the diagram's internal arrows.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. The limit of the empty diagram (where $\mathbf{I} = \mathbf{0}$) is...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">The initial object</li>
+      <li data-correct="true">The terminal object</li>
+      <li data-correct="false">The empty set</li>
+      <li data-correct="false">It does not exist</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! When the diagram is empty, a cone is just an object (no conditions). The universal cone is an object L such that every object has a unique map TO L — that is exactly a terminal object. In Set, this is any one-element set."
+      data-incorrect="When I is empty, a cone on the empty diagram is simply an object A (there are no maps to specify and no conditions to check). The limit is the 'best' such object: one that every other object maps to uniquely. That is the terminal object, not the initial object. (The initial object is the COLIMIT of the empty diagram.)">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">4. In $\mathbf{Set}$, the pullback of $X \xrightarrow{s} Z \xleftarrow{t} Y$ is...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$X \cup Y$</li>
+      <li data-correct="true">$\{(x, y) \in X \times Y \mid s(x) = t(y)\}$</li>
+      <li data-correct="false">$X \times Y \times Z$</li>
+      <li data-correct="false">$X \cap Y$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The pullback selects those pairs (x, y) whose images under s and t agree — like a JOIN in SQL matching on a common key. The projections are p_1(x,y) = x and p_2(x,y) = y."
+      data-incorrect="The pullback of s: X -> Z and t: Y -> Z is the set of pairs (x,y) in X x Y where s(x) = t(y). It is a SUBSET of the full product X x Y, selected by the matching condition. Think of it as a SQL JOIN: combine X and Y where the values in Z match.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">5. A category $\mathscr{A}$ "has all finite limits" if...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Every morphism in $\mathscr{A}$ has a kernel</li>
+      <li data-correct="false">$\mathscr{A}$ has finitely many objects</li>
+      <li data-correct="true">For every finite category $\mathbf{I}$ and every diagram $D \colon \mathbf{I} \to \mathscr{A}$, the limit of $D$ exists</li>
+      <li data-correct="false">$\mathscr{A}$ has a terminal object</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! Having all finite limits means that no matter what finite indexing category I you choose, and no matter what diagram D: I -> A you form, the limit always exists. This is a strong property: Set, Grp, Top, and Vect all have it."
+      data-incorrect="'Has all finite limits' means: for EVERY finite indexing category I and EVERY diagram D: I -> A, the limit exists in A. Having a terminal object is necessary but not sufficient — you also need products, equalizers, and everything else. Having finitely many objects is an unrelated property of the category itself.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">6. Which of these is the best programming analogy for a pullback?</p>
+    <ul class="quiz-options">
+      <li data-correct="false"><code>map</code> — applying a function to each element</li>
+      <li data-correct="false"><code>filter</code> — selecting elements satisfying a predicate</li>
+      <li data-correct="true"><code>JOIN</code> — combining two tables on a common key</li>
+      <li data-correct="false"><code>sort</code> — ordering elements</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! A pullback combines X and Y by matching their images in Z, exactly like a SQL JOIN combines two tables by matching on a shared column. The pullback is P = {(x,y) | s(x) = t(y)}, which is SELECT * FROM X JOIN Y ON s(x) = t(y)."
+      data-incorrect="A pullback P = {(x,y) in X x Y | s(x) = t(y)} combines two sets by matching their images in a common target — this is exactly what a SQL JOIN does. The filter analogy is closer to an equalizer (WHERE clause), and map corresponds to a functor.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">7. True or false: A limit, when it exists, is unique up to isomorphism.</p>
+    <ul class="quiz-options">
+      <li data-correct="true">True — this follows from the universal property</li>
+      <li data-correct="false">False — there can be many non-isomorphic limits</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! This is the standard argument for all universal constructions: if L and L' are both limits of the same diagram, the universal property gives unique maps L -> L' and L' -> L, and by uniqueness these compose to identities. So L and L' are isomorphic via a unique isomorphism."
+      data-incorrect="Limits ARE unique up to isomorphism. If L and L' are both limits of the same diagram D, then L is a cone so there's a unique map L -> L', and L' is a cone so there's a unique map L' -> L. By uniqueness, these compose to identities, giving an isomorphism L = L'. This is the same argument used for products, terminal objects, etc.">
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Reading Assignment</h2>
+  <!-- ============================================================ -->
+
+  <div class="remark">
+    <strong>Primary source</strong>
+    <p>Lee del libro de Leinster:</p>
+    <ul>
+      <li><strong>Section 5.1</strong> (pp. 107-126):
+        <ul>
+          <li>Definitions 5.1.1, 5.1.7 — Products (binary and general)</li>
+          <li>Definition 5.1.11 — Equalizers</li>
+          <li>Definition 5.1.16 — Pullbacks</li>
+          <li>Definitions 5.1.18, 5.1.19 — Diagrams, cones, and limits (the general definition)</li>
+          <li>Examples 5.1.3, 5.1.6, 5.1.12, 5.1.17 — Concrete examples in $\mathbf{Set}$</li>
+        </ul>
+      </li>
+    </ul>
+    <p><strong>Pon atención especial a:</strong> cómo cada construcción individual (product, equalizer, pullback, terminal object) es un caso especial de limit. Leinster construye la definición general paso a paso, empezando por los casos especiales — es un ejemplo magistral de cómo se descubre una definición abstracta a partir de patrones concretos.</p>
+    <p><strong>Que puedes leer por encima:</strong> los ejemplos que involucren topología (5.1.4, 5.1.13), si no te son familiares. Las ideas se aplican igual en $\mathbf{Set}$.</p>
+  </div>
+
+  <div class="ask-reminder">
+    ¿Algo no queda claro? Pregúntale a tu tutor — escribe tu pregunta en el chat y lo trabajamos juntos. Los limits son una de las ideas más potentes de la teoría de categorías; entenderlos bien aquí te dará herramientas para todo lo que viene después.
+  </div>
+
+  <div class="nav-links">
+    <a href="0011-yoneda-consequences.html">&larr; Lección 11: Consequences of Yoneda</a>
+    <a href="0013-colimits.html">Lección 13: Colimits &rarr;</a>
+  </div>
+
+  <style>
+    table { border-collapse: collapse; margin: 0.5rem 0; font-family: var(--sans); font-size: 0.9rem; }
+    td, th { padding: 0.4rem 0.8rem; vertical-align: top; border: 1px solid var(--border); }
+    th { background: var(--accent-light); text-align: left; }
+    td:first-child { white-space: nowrap; }
+  </style>
+</body>
+</html>

@@ -69,16 +69,165 @@
     <dd>The category whose objects are (small) categories and whose morphisms are functors. Composition is composition of functors.</dd>
   </dl>
 
+  <dt><strong>Natural transformation</strong> (Leinster Def. 1.3.1)</dt>
+    <dd>Given functors $F, G: \mathscr{A} \to \mathscr{B}$, a natural transformation $\alpha: F \to G$ is a family of maps $(\alpha_A: F(A) \to G(A))_{A \in \mathscr{A}}$ such that for every $f: A \to A'$, the naturality square commutes: $\alpha_{A'} \circ F(f) = G(f) \circ \alpha_A$.</dd>
+
+    <dt><strong>Component</strong></dt>
+    <dd>The individual maps $\alpha_A$ forming a natural transformation $\alpha$.</dd>
+
+    <dt><strong>Functor category</strong> $[\mathscr{A}, \mathscr{B}]$ (Leinster Constr. 1.3.6)</dt>
+    <dd>The category whose objects are functors $\mathscr{A} \to \mathscr{B}$ and whose morphisms are natural transformations. Also written $\mathscr{B}^{\mathscr{A}}$.</dd>
+
+    <dt><strong>Natural isomorphism</strong> (Leinster Def. 1.3.10)</dt>
+    <dd>A natural transformation $\alpha: F \to G$ that is an isomorphism in $[\mathscr{A}, \mathscr{B}]$. Equivalently, each component $\alpha_A$ is an isomorphism (Lemma 1.3.11).</dd>
+
+    <dt><strong>Equivalence of categories</strong> (Leinster Def. 1.3.15)</dt>
+    <dd>A functor $F: \mathscr{A} \to \mathscr{B}$ such that there exists $G: \mathscr{B} \to \mathscr{A}$ with $G \circ F \cong 1_{\mathscr{A}}$ and $F \circ G \cong 1_{\mathscr{B}}$. Equivalently (Thm 1.3.17), $F$ is full, faithful, and essentially surjective.</dd>
+  </dl>
+
+  <h2>Chapter 2: Adjoints</h2>
+
+  <dl>
+    <dt><strong>Adjunction</strong> (Leinster Def. 2.1.1)</dt>
+    <dd>A pair of functors $F: \mathscr{A} \to \mathscr{B}$ and $G: \mathscr{B} \to \mathscr{A}$ together with a natural bijection $\mathscr{B}(F(A), B) \cong \mathscr{A}(A, G(B))$ for all $A \in \mathscr{A}$, $B \in \mathscr{B}$. Written $F \dashv G$.</dd>
+
+    <dt><strong>Left adjoint / Right adjoint</strong></dt>
+    <dd>In $F \dashv G$, $F$ is the left adjoint and $G$ is the right adjoint.</dd>
+
+    <dt><strong>Transpose</strong></dt>
+    <dd>Given $F \dashv G$, the image of a map $g: F(A) \to B$ under the bijection is $\bar{g}: A \to G(B)$ (and vice versa, $\tilde{f}$).</dd>
+
+    <dt><strong>Unit</strong> $\eta$ (Leinster §2.2)</dt>
+    <dd>A natural transformation $\eta: 1_{\mathscr{A}} \to G \circ F$ defined by $\eta_A = \overline{1_{F(A)}}$. "Inserts" an object into the free structure.</dd>
+
+    <dt><strong>Counit</strong> $\varepsilon$ (Leinster §2.2)</dt>
+    <dd>A natural transformation $\varepsilon: F \circ G \to 1_{\mathscr{B}}$ defined by $\varepsilon_B = \widetilde{1_{G(B)}}$. "Evaluates" or "collapses" the free structure.</dd>
+
+    <dt><strong>Triangle identities</strong> (Leinster Lemma 2.2.2)</dt>
+    <dd>The unit and counit of an adjunction satisfy $\varepsilon F \circ F\eta = 1_F$ and $G\varepsilon \circ \eta G = 1_G$.</dd>
+
+    <dt><strong>Initial object</strong> (Leinster Def. 2.3.1)</dt>
+    <dd>An object $I$ such that for every object $A$, there is exactly one morphism $I \to A$. Unique up to isomorphism.</dd>
+
+    <dt><strong>Terminal object</strong> (Leinster Def. 2.3.1)</dt>
+    <dd>An object $T$ such that for every object $A$, there is exactly one morphism $A \to T$. Dual of initial object.</dd>
+
+    <dt><strong>Comma category</strong> $(A \Rightarrow G)$</dt>
+    <dd>Given $G: \mathscr{B} \to \mathscr{A}$ and $A \in \mathscr{A}$, the category whose objects are pairs $(B, f: A \to G(B))$ and whose morphisms are maps in $\mathscr{B}$ making the obvious triangle commute.</dd>
+  </dl>
+
+  <h2>Chapter 3: Interlude on Sets</h2>
+
+  <dl>
+    <dt><strong>Product</strong> (of sets)</dt>
+    <dd>$A \times B = \{(a,b) : a \in A, b \in B\}$ with projections $\pi_1, \pi_2$. Universal property: any pair of maps into $A$ and $B$ factors uniquely through $A \times B$.</dd>
+
+    <dt><strong>Coproduct / Disjoint union</strong> (of sets)</dt>
+    <dd>$A + B = A \sqcup B$ with injections $\iota_1, \iota_2$. Universal property: any pair of maps out of $A$ and $B$ factors uniquely through $A + B$.</dd>
+
+    <dt><strong>Equalizer</strong></dt>
+    <dd>Given $f, g: A \to B$, the equalizer is $\{a \in A : f(a) = g(a)\}$ with its inclusion into $A$.</dd>
+
+    <dt><strong>Coequalizer</strong></dt>
+    <dd>Given $f, g: A \to B$, the coequalizer is the quotient $B / {\sim}$ where $f(a) \sim g(a)$ for all $a$.</dd>
+
+    <dt><strong>Pullback</strong></dt>
+    <dd>Given $f: A \to C$ and $g: B \to C$, the pullback is $\{(a,b) \in A \times B : f(a) = g(b)\}$.</dd>
+
+    <dt><strong>Pushout</strong></dt>
+    <dd>Dual of pullback. Given $f: C \to A$ and $g: C \to B$, the pushout is $(A + B) / {\sim}$ where $f(c) \sim g(c)$.</dd>
+
+    <dt><strong>Small category</strong> (Leinster §3.2)</dt>
+    <dd>A category whose objects and morphisms each form a set (not a proper class).</dd>
+
+    <dt><strong>Locally small category</strong></dt>
+    <dd>A category where $\mathscr{A}(A, B)$ is a set for all $A, B$. Most categories in practice are locally small.</dd>
+  </dl>
+
+  <h2>Chapter 4: Representables and the Yoneda Lemma</h2>
+
+  <dl>
+    <dt><strong>Hom-functor</strong> $\mathscr{A}(A, -)$ (Leinster Def. 4.1.1)</dt>
+    <dd>For a locally small category $\mathscr{A}$ and object $A$, the functor $H^A = \mathscr{A}(A, -): \mathscr{A} \to \mathbf{Set}$ sending $B \mapsto \mathscr{A}(A, B)$ and $f \mapsto f \circ -$.</dd>
+
+    <dt><strong>Representable functor</strong> (Leinster Def. 4.1.3)</dt>
+    <dd>A functor $X: \mathscr{A} \to \mathbf{Set}$ is representable if $X \cong \mathscr{A}(A, -)$ for some $A$ (the representing object). The functor is "controlled" by a single object.</dd>
+
+    <dt><strong>Presheaf</strong> (Leinster Def. 1.2.15)</dt>
+    <dd>A functor $\mathscr{A}^{\text{op}} \to \mathbf{Set}$. Presheaves on $\mathscr{A}$ form the functor category $[\mathscr{A}^{\text{op}}, \mathbf{Set}]$.</dd>
+
+    <dt><strong>Universal element</strong></dt>
+    <dd>Given a representable functor $X \cong \mathscr{A}(A, -)$, the universal element is $u = \alpha_A(1_A) \in X(A)$. It determines the entire representation.</dd>
+
+    <dt><strong>Yoneda lemma</strong> (Leinster Thm. 4.2.1)</dt>
+    <dd>For a locally small category $\mathscr{A}$, a presheaf $X: \mathscr{A}^{\text{op}} \to \mathbf{Set}$, and $A \in \mathscr{A}$: $[\mathscr{A}^{\text{op}}, \mathbf{Set}](\mathscr{A}(-, A), X) \cong X(A)$, naturally in $A$ and $X$.</dd>
+
+    <dt><strong>Yoneda embedding</strong></dt>
+    <dd>The functor $H_\bullet: \mathscr{A} \to [\mathscr{A}^{\text{op}}, \mathbf{Set}]$ sending $A \mapsto \mathscr{A}(-, A)$. It is full and faithful: an object is determined by its relationships.</dd>
+  </dl>
+
+  <h2>Chapter 5: Limits and Colimits</h2>
+
+  <dl>
+    <dt><strong>Diagram</strong> (Leinster Def. 5.1.18)</dt>
+    <dd>A functor $D: \mathbf{I} \to \mathscr{A}$ from an indexing category $\mathbf{I}$ (the "shape") to a category $\mathscr{A}$.</dd>
+
+    <dt><strong>Cone</strong> (Leinster Def. 5.1.19a)</dt>
+    <dd>Given a diagram $D: \mathbf{I} \to \mathscr{A}$, a cone on $D$ with vertex $A$ is a family of maps $(p_I: A \to D(I))_{I \in \mathbf{I}}$ compatible with the diagram.</dd>
+
+    <dt><strong>Limit</strong> (Leinster Def. 5.1.19b)</dt>
+    <dd>A universal (terminal) cone on a diagram. The "best" object that maps compatibly to the entire diagram. Notation: $\varprojlim D$. Special cases: product, equalizer, pullback, terminal object.</dd>
+
+    <dt><strong>Cocone</strong></dt>
+    <dd>Dual of a cone: a family of maps $(q_I: D(I) \to A)_{I \in \mathbf{I}}$ from the diagram to a vertex $A$.</dd>
+
+    <dt><strong>Colimit</strong> (Leinster Def. 5.2.1)</dt>
+    <dd>A universal (initial) cocone. The "best" object receiving maps from the entire diagram. Notation: $\varinjlim D$. Special cases: coproduct, coequalizer, pushout, initial object.</dd>
+
+    <dt><strong>Preserves limits</strong> (Leinster Def. 5.3.1)</dt>
+    <dd>A functor $F$ preserves limits if whenever $(L, (p_I))$ is a limit cone, then $(F(L), (F(p_I)))$ is also a limit cone.</dd>
+
+    <dt><strong>Continuous functor</strong></dt>
+    <dd>A functor that preserves all (small) limits.</dd>
+  </dl>
+
+  <h2>Chapter 6: Adjoints, Representables, and Limits</h2>
+
+  <dl>
+    <dt><strong>RAPL</strong> (Right Adjoints Preserve Limits)</dt>
+    <dd>If $F \dashv G$, then $G$ preserves all limits. The most practically useful theorem in category theory (Leinster Thm. 6.3.1).</dd>
+
+    <dt><strong>LAPC</strong> (Left Adjoints Preserve Colimits)</dt>
+    <dd>Dual of RAPL: if $F \dashv G$, then $F$ preserves all colimits.</dd>
+
+    <dt><strong>Diagonal functor</strong> $\Delta$</dt>
+    <dd>The functor $\Delta: \mathscr{A} \to [\mathbf{I}, \mathscr{A}]$ sending $A$ to the constant diagram at $A$. When it has a right adjoint, that adjoint is the limit functor: $\Delta \dashv \varprojlim$.</dd>
+
+    <dt><strong>Density theorem</strong> (Leinster Thm. 6.2.17)</dt>
+    <dd>Every presheaf is a colimit of representables. Representable presheaves are the "building blocks" of all presheaves.</dd>
+
+    <dt><strong>General Adjoint Functor Theorem (GAFT)</strong> (Leinster Thm. 6.3.10)</dt>
+    <dd>A functor $G: \mathscr{B} \to \mathscr{A}$ has a left adjoint if: (1) $\mathscr{B}$ is complete and locally small, (2) $G$ preserves all limits, and (3) for each $A$, the comma category $(A \Rightarrow G)$ has a weakly initial set.</dd>
+
+    <dt><strong>Solution set condition</strong></dt>
+    <dd>Condition (3) of the GAFT: a "finite search space" ensuring the initial object in the comma category can be constructed from a set of candidates.</dd>
+  </dl>
+
   <h3>Named Categories</h3>
   <table>
     <thead><tr><th>Name</th><th>Objects</th><th>Morphisms</th></tr></thead>
     <tbody>
       <tr><td><strong>Set</strong></td><td>Sets</td><td>Functions</td></tr>
       <tr><td><strong>Grp</strong></td><td>Groups</td><td>Group homomorphisms</td></tr>
+      <tr><td><strong>Ab</strong></td><td>Abelian groups</td><td>Group homomorphisms</td></tr>
       <tr><td><strong>Vect</strong>$_k$</td><td>Vector spaces over $k$</td><td>Linear maps</td></tr>
+      <tr><td><strong>FDVect</strong>$_k$</td><td>Finite-dimensional vector spaces over $k$</td><td>Linear maps</td></tr>
       <tr><td><strong>Top</strong></td><td>Topological spaces</td><td>Continuous maps</td></tr>
       <tr><td><strong>Ring</strong></td><td>Rings</td><td>Ring homomorphisms</td></tr>
+      <tr><td><strong>CRing</strong></td><td>Commutative rings</td><td>Ring homomorphisms</td></tr>
+      <tr><td><strong>Mon</strong></td><td>Monoids</td><td>Monoid homomorphisms</td></tr>
       <tr><td><strong>CAT</strong></td><td>Categories</td><td>Functors</td></tr>
+      <tr><td>$[\mathscr{A}, \mathscr{B}]$</td><td>Functors $\mathscr{A} \to \mathscr{B}$</td><td>Natural transformations</td></tr>
     </tbody>
   </table>
 

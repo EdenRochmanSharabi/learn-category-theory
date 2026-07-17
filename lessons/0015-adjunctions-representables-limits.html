@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lección 15 — Adjoints, Representables and Limits</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});"></script>
+  <script defer src="../assets/quiz.js"></script>
+</head>
+<body>
+
+  <h1>Lesson 15: Adjoints, Representables and Limits — The Grand Synthesis</h1>
+  <p class="lesson-meta">
+    Leinster, <em>Basic Category Theory</em> — Chapter 6 (Sections 6.1, 6.2, 6.3)<br>
+    Reference: <a href="../reference/glossary.html">Glossary</a>
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Why This Chapter Is the Climax of the Book</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    A lo largo de este curso, hemos construido tres grandes conceptos:
+  </p>
+  <ol>
+    <li><strong>Adjunctions</strong> (Lecciones 5-7): la noción de que dos functors son "óptimos" el uno para el otro, conectando dos categorías de la forma más armoniosa posible.</li>
+    <li><strong>Representables</strong> (Lecciones 8-10): la idea de que un functor $\mathscr{A}(A, -)$ o $\mathscr{A}(-, A)$ captura toda la información sobre un objeto $A$ a través de sus relaciones con los demás.</li>
+    <li><strong>Limits</strong> (Lecciones 11-14): construcciones universales que unifican productos, equalizers, pullbacks, y muchas más en un solo concepto.</li>
+  </ol>
+
+  <p>
+    Estos tres conceptos parecían ideas independientes, cada uno con su propia definición, sus propios ejemplos, su propia personalidad. Pero este capítulo revela la verdad profunda:
+  </p>
+
+  <p style="text-align: center; font-size: 1.15rem;">
+    <strong>Los adjoints, los representables, y los limits son tres caras de la misma idea.</strong>
+  </p>
+
+  <p>
+    Es como si hubiéramos estudiado la electricidad, el magnetismo, y la luz como fenómenos separados, y de repente descubrimos las ecuaciones de Maxwell: los tres son manifestaciones de un solo campo electromagnético. Esta unificación es uno de los grandes logros de la teoría de categorías.
+  </p>
+
+  <div class="remark">
+    <strong>Programming/AI analogy</strong>
+    <p>Imagina que has estado usando tres design patterns diferentes en tu código: el Factory Pattern, el Strategy Pattern, y el Observer Pattern. Cada uno resuelve un tipo de problema distinto. Entonces un día lees un paper que muestra que los tres son casos especiales de un <em>meta-pattern</em> más profundo, y que entender ese meta-pattern te permite derivar automáticamente cuándo y cómo usar cada uno. Eso es exactamente lo que sucede aquí: adjoints, representables, y limits son tres instancias de la idea de <strong>propiedad universal</strong>.</p>
+  </div>
+
+  <p>
+    Recordemos brevemente cada concepto antes de conectarlos.
+  </p>
+
+  <div class="remark">
+    <strong>Quick recap</strong>
+    <ul>
+      <li><strong>Limit</strong> de un diagrama $D\colon \mathbf{I} \to \mathscr{A}$: un objeto $\varprojlim D$ con un cone universal $(p_I\colon \varprojlim D \to D(I))_{I \in \mathbf{I}}$.</li>
+      <li><strong>Representable functor</strong>: un functor $X\colon \mathscr{A}^{\mathrm{op}} \to \mathbf{Set}$ es representable si $X \cong \mathscr{A}(-, A)$ para algún $A$.</li>
+      <li><strong>Adjunction</strong> $F \dashv G$: functors $F\colon \mathscr{A} \to \mathscr{B}$ y $G\colon \mathscr{B} \to \mathscr{A}$ con una biyección natural $\mathscr{B}(F(A), B) \cong \mathscr{A}(A, G(B))$.</li>
+    </ul>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Section 6.1 — Limits as Representables and as Adjoints</h2>
+  <!-- ============================================================ -->
+
+  <h3>Cones are natural transformations</h3>
+
+  <p>
+    El primer paso hacia la unificación es reformular la definición de limit. Recordemos que un <strong>cone</strong> sobre un diagrama $D\colon \mathbf{I} \to \mathscr{A}$ con vértice $A$ es una familia de morphisms $(f_I\colon A \to D(I))_{I \in \mathbf{I}}$ que "conmutan" con todas las flechas del diagrama. Pero hay una forma más elegante de expresar esto.
+  </p>
+
+  <p>
+    Dado un objeto $A \in \mathscr{A}$, definimos el <strong>diagonal functor</strong> (functor diagonal):
+  </p>
+
+  $$\Delta A\colon \mathbf{I} \to \mathscr{A}$$
+
+  <p>
+    que envía <em>cada</em> objeto de $\mathbf{I}$ a $A$ y <em>cada</em> morphism a $1_A$. Es el "diagrama constante" con valor $A$. Esto define un functor:
+  </p>
+
+  $$\Delta\colon \mathscr{A} \to [\mathbf{I}, \mathscr{A}]$$
+
+  <p>
+    donde $[\mathbf{I}, \mathscr{A}]$ es la categoría de functors de $\mathbf{I}$ a $\mathscr{A}$.
+  </p>
+
+  <p>
+    Ahora observa: un cone sobre $D$ con vértice $A$ es exactamente una <strong>natural transformation</strong> $\Delta A \Rightarrow D$. ¿Por qué? Una natural transformation $\alpha\colon \Delta A \Rightarrow D$ asigna a cada $I \in \mathbf{I}$ un morphism $\alpha_I\colon \Delta A(I) \to D(I)$, es decir, $\alpha_I\colon A \to D(I)$. La condición de naturalidad dice que para cada morphism $u\colon I \to J$ en $\mathbf{I}$, el cuadrado conmuta:
+  </p>
+
+  $$D(u) \circ \alpha_I = \alpha_J$$
+
+  <p>
+    que es exactamente la condición de cone. Así que podemos escribir:
+  </p>
+
+  $$\text{Cone}(A, D) = [\mathbf{I}, \mathscr{A}](\Delta A, D)$$
+
+  <p>
+    Los cones sobre $D$ con vértice $A$ son simplemente los morphisms (en la categoría de functors) desde el diagrama constante $\Delta A$ hasta el diagrama $D$.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy</strong>
+    <p>Piénsalo así: $\Delta A$ es como un "broadcast" — envía el mismo valor $A$ a todas las posiciones del diagrama. Un cone $\Delta A \Rightarrow D$ es como un "mapper" que desde un único valor $A$ produce un valor compatible en cada posición del diagrama. La condición de naturalidad garantiza que estas salidas son coherentes con la estructura del diagrama.</p>
+  </div>
+
+  <h3>Limits as representing objects</h3>
+
+  <p>
+    Con esta reformulación, tenemos un functor:
+  </p>
+
+  $$\text{Cone}(-, D)\colon \mathscr{A}^{\mathrm{op}} \to \mathbf{Set}$$
+
+  <p>
+    que a cada objeto $A$ le asigna el conjunto de cones sobre $D$ con vértice $A$. Ahora podemos expresar la definición de limit de una forma completamente nueva:
+  </p>
+
+  <div class="theorem">
+    <strong>Proposition 6.1.1 (Limits as representables)</strong>
+    <p>Sea $\mathbf{I}$ una categoría pequeña, $\mathscr{A}$ una categoría, y $D\colon \mathbf{I} \to \mathscr{A}$ un diagrama. Entonces hay una correspondencia biunívoca entre:</p>
+    <ul>
+      <li>limit cones sobre $D$, y</li>
+      <li>representaciones del functor $\text{Cone}(-, D)\colon \mathscr{A}^{\mathrm{op}} \to \mathbf{Set}$.</li>
+    </ul>
+    <p>Los objetos que representan $\text{Cone}(-, D)$ son exactamente los vértices de los limit cones de $D$.</p>
+  </div>
+
+  <p>
+    Dicho brevemente: <strong>un limit de $D$ es una representación del functor $[\mathbf{I}, \mathscr{A}](\Delta -, D)$</strong>.
+  </p>
+
+  <p>
+    ¿Qué significa esto concretamente? Si $D$ tiene un limit $\varprojlim D$, entonces:
+  </p>
+
+  $$\text{Cone}(A, D) \cong \mathscr{A}\!\left(A, \varprojlim D\right)$$
+
+  <p>
+    naturalmente en $A$. Los cones sobre $D$ con vértice $A$ corresponden biunívocamente con los morphisms de $A$ al objeto limit. Cada cone $(f_I)_{I \in \mathbf{I}}$ corresponde al único morphism $\bar{f}\colon A \to \varprojlim D$ que "factoriza" el cone a través del limit cone.
+  </p>
+
+  <div class="remark">
+    <strong>Why this matters</strong>
+    <p>Hemos reducido el concepto de limit al concepto de representabilidad. Si ya entiendes qué significa que un functor sea representable (Lecciones 8-10), entonces ya entiendes qué es un limit — es simplemente un caso particular. La propiedad universal del limit no es más que la propiedad universal de la representación.</p>
+  </div>
+
+  <h3>Limits as right adjoints</h3>
+
+  <p>
+    Ahora la segunda reformulación, que es aún más poderosa. Si la categoría $\mathscr{A}$ tiene <em>todos</em> los limits de forma $\mathbf{I}$ (es decir, todo diagrama $D\colon \mathbf{I} \to \mathscr{A}$ tiene un limit), entonces podemos definir un functor:
+  </p>
+
+  $$\varprojlim\colon [\mathbf{I}, \mathscr{A}] \to \mathscr{A}$$
+
+  <p>
+    que a cada diagrama $D$ le asigna su limit $\varprojlim D$, y a cada natural transformation $\alpha\colon D \to D'$ le asigna el morphism inducido $\varprojlim \alpha\colon \varprojlim D \to \varprojlim D'$.
+  </p>
+
+  <div class="theorem">
+    <strong>Proposition 6.1.4 (Limits as right adjoints)</strong>
+    <p>Sea $\mathbf{I}$ una categoría pequeña y $\mathscr{A}$ una categoría con todos los limits de forma $\mathbf{I}$. Entonces $\varprojlim$ es right adjoint al functor diagonal:</p>
+    $$\Delta \dashv \varprojlim$$
+    <p>Es decir, hay una biyección natural:</p>
+    $$[\mathbf{I}, \mathscr{A}](\Delta A, D) \cong \mathscr{A}\!\left(A, \varprojlim D\right)$$
+  </div>
+
+  <p>
+    ¿Reconoces la biyección de la derecha? El lado izquierdo son los cones sobre $D$ con vértice $A$ (natural transformations $\Delta A \Rightarrow D$). El lado derecho son los morphisms $A \to \varprojlim D$. Esto es exactamente la propiedad universal del limit — pero ahora la estamos leyendo como una adjunction.
+  </p>
+
+  <div class="diagram">
+    <svg width="420" height="130" viewBox="0 0 420 130" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr15" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+      </defs>
+      <!-- Category A -->
+      <rect x="20" y="30" width="120" height="60" rx="10" fill="none" stroke="#2c5aa0" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <text x="80" y="65" font-family="serif" font-size="18" text-anchor="middle" font-style="italic">A</text>
+      <text x="80" y="22" font-family="sans-serif" font-size="12" fill="#666" text-anchor="middle">category</text>
+
+      <!-- [I, A] -->
+      <rect x="270" y="30" width="130" height="60" rx="10" fill="none" stroke="#2c5aa0" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <text x="335" y="65" font-family="serif" font-size="18" text-anchor="middle">[<tspan font-weight="bold">I</tspan>, <tspan font-style="italic">A</tspan>]</text>
+      <text x="335" y="22" font-family="sans-serif" font-size="12" fill="#666" text-anchor="middle">functor category</text>
+
+      <!-- Delta arrow (top) -->
+      <line x1="145" y1="48" x2="265" y2="48" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr15)"/>
+      <text x="205" y="42" font-family="serif" font-size="15" text-anchor="middle" font-style="italic">&#916;</text>
+
+      <!-- lim arrow (bottom) -->
+      <line x1="265" y1="72" x2="145" y2="72" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr15)"/>
+      <text x="205" y="90" font-family="serif" font-size="15" text-anchor="middle">lim</text>
+
+      <!-- Perpendicular sign -->
+      <text x="205" y="67" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#888">&#8869;</text>
+
+      <!-- Label -->
+      <text x="210" y="120" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#555">&#916; &#8869; lim  (left adjoint &#8869; right adjoint)</text>
+    </svg>
+  </div>
+
+  <p>
+    Dualmente, si $\mathscr{A}$ tiene todos los colimits de forma $\mathbf{I}$, entonces:
+  </p>
+
+  $$\varinjlim \dashv \Delta$$
+
+  <p>
+    El colimit es <em>left adjoint</em> al functor diagonal. Así que limits y colimits son ambos adjuntos del mismo functor $\Delta$ — uno a la derecha, otro a la izquierda.
+  </p>
+
+  <div class="remark">
+    <strong>Programming/AI analogy</strong>
+    <p>En bases de datos, la operación <code>GROUP BY</code> (que "colapsa" filas) y la operación <code>BROADCAST</code> (que "replica" un valor a todas las filas) son inversas en cierto sentido. La adjunction $\Delta \dashv \varprojlim$ dice que "replicar" ($\Delta$) y "agregar" ($\varprojlim$) son operaciones adjuntas. Esto es análogo a cómo en MapReduce, el "map" (distribuir) y el "reduce" (agregar) están en tensión creativa, y la propiedad universal garantiza que la agregación es "la mejor posible".</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Section 6.2 — Limits and Colimits of Presheaves</h2>
+  <!-- ============================================================ -->
+
+  <h3>Representables preserve limits</h3>
+
+  <p>
+    Ahora vamos a una de las propiedades más elegantes de los representable functors. Recordemos de la Lección 14 que algunos functors preservan limits (llevan limit cones a limit cones) y otros no. Los forgetful functors de categorías de álgebras a $\mathbf{Set}$ sí los preservan. ¿Hay algún patrón detrás de esto?
+  </p>
+
+  <p>
+    Resulta que los representable functors <em>siempre</em> preservan limits. Veamos por qué.
+  </p>
+
+  <p>
+    Recordemos la ecuación (6.3) de los products: si $\mathscr{A}$ tiene productos binarios, entonces:
+  </p>
+  $$\mathscr{A}(A, X \times Y) \cong \mathscr{A}(A, X) \times \mathscr{A}(A, Y)$$
+
+  <p>
+    Y la ecuación análoga para equalizers: si $\text{Eq}(s, t)$ es el equalizer de $s, t\colon X \rightrightarrows Y$:
+  </p>
+  $$\mathscr{A}\!\left(A, \text{Eq}(s, t)\right) \cong \text{Eq}\!\left(\mathscr{A}(A, s), \mathscr{A}(A, t)\right)$$
+
+  <p>
+    El patrón general es:
+  </p>
+
+  <div class="theorem">
+    <strong>Proposition 6.2.2 (Representables preserve limits)</strong>
+    <p>Sea $\mathscr{A}$ una categoría localmente pequeña y $A \in \mathscr{A}$. Entonces el functor $\mathscr{A}(A, -)\colon \mathscr{A} \to \mathbf{Set}$ preserva limits.</p>
+  </div>
+
+  <p>
+    <strong>Demostración (idea):</strong> Sea $D\colon \mathbf{I} \to \mathscr{A}$ un diagrama con limit. Entonces:
+  </p>
+  $$\mathscr{A}\!\left(A, \varprojlim D\right) \cong \text{Cone}(A, D) \cong \varprojlim \mathscr{A}(A, D)$$
+
+  <p>
+    La primera biyección es la Proposición 6.1.1 (la propiedad universal del limit). La segunda es el Lemma 6.2.1, que dice que $\text{Cone}(A, D)$ — el conjunto de cones con vértice $A$ — es a su vez el limit del functor $\mathscr{A}(A, D)\colon \mathbf{I} \to \mathbf{Set}$ (que existe porque $\mathbf{Set}$ tiene todos los limits). $\square$
+  </p>
+
+  <p>
+    Dualmente, el functor $\mathscr{A}(-, A)\colon \mathscr{A}^{\mathrm{op}} \to \mathbf{Set}$ transforma colimits en $\mathscr{A}$ en limits en $\mathbf{Set}$:
+  </p>
+
+  $$\mathscr{A}\!\left(\varinjlim D, A\right) \cong \varprojlim \mathscr{A}(D, A)$$
+
+  <p>
+    Observa: el lado izquierdo tiene un <em>colimit</em>, pero el lado derecho tiene un <em>limit</em>. Los colimits se convierten en limits al pasar a hom-sets. Esto explica por qué los limits son más "fáciles" de manejar — incluso los colimits se transforman en limits cuando miramos a través de representables.
+  </p>
+
+  <h3>Limits in functor categories are computed pointwise</h3>
+
+  <p>
+    ¿Cómo se comportan los limits en categorías de functors $[\mathbf{A}, \mathscr{S}]$? La respuesta es sorprendentemente simple:
+  </p>
+
+  <div class="theorem">
+    <strong>Theorem 6.2.5 (Limits computed pointwise)</strong>
+    <p>Sean $\mathbf{A}$ y $\mathbf{I}$ categorías pequeñas, $\mathscr{S}$ localmente pequeña, y $D\colon \mathbf{I} \to [\mathbf{A}, \mathscr{S}]$ un diagrama. Si para cada $A \in \mathbf{A}$, el diagrama "evaluado en $A$", $D(-)(A)\colon \mathbf{I} \to \mathscr{S}$, tiene un limit, entonces $D$ tiene un limit en $[\mathbf{A}, \mathscr{S}]$, y ese limit se calcula <strong>pointwise</strong> (punto a punto).</p>
+  </div>
+
+  <p>
+    Esto se expresa con el slogan:
+  </p>
+  <p style="text-align: center; font-size: 1.1rem;">
+    <em>"Limits in a functor category are computed pointwise."</em>
+  </p>
+
+  <p>
+    ¿Qué significa "pointwise"? Los "puntos" son los objetos de $\mathbf{A}$. Si tenemos functors $X, Y\colon \mathbf{A} \to \mathscr{S}$, su producto en la categoría $[\mathbf{A}, \mathscr{S}]$ es el functor $X \times Y$ definido por:
+  </p>
+  $$(X \times Y)(A) = X(A) \times Y(A)$$
+
+  <p>
+    para cada $A \in \mathbf{A}$. Calculas el producto "punto a punto": en cada punto $A$, tomas el producto de los valores. Lo mismo aplica para equalizers, pullbacks, y cualquier tipo de limit.
+  </p>
+
+  <div class="remark">
+    <strong>Programming/AI analogy</strong>
+    <p>Esto es como operaciones elemento a elemento (<em>element-wise</em>) en arrays de NumPy. Si tienes dos arrays <code>X</code> y <code>Y</code> del mismo shape, su producto <code>X * Y</code> se calcula elemento a elemento. De la misma forma, el "producto" de dos functors se calcula "punto a punto" — evaluando en cada "posición" (objeto de $\mathbf{A}$) y haciendo el producto allí.</p>
+  </div>
+
+  <h3>Presheaf categories have all limits and colimits</h3>
+
+  <p>
+    La consecuencia más importante del Teorema 6.2.5 es para las <strong>presheaf categories</strong> $[\mathbf{A}^{\mathrm{op}}, \mathbf{Set}]$:
+  </p>
+
+  <div class="theorem">
+    <strong>Corollary 6.2.11</strong>
+    <p>Sea $\mathbf{A}$ una categoría pequeña. Entonces $[\mathbf{A}^{\mathrm{op}}, \mathbf{Set}]$ tiene <strong>todos</strong> los limits y colimits, y para cada $A \in \mathbf{A}$, el evaluation functor $\text{ev}_A\colon [\mathbf{A}^{\mathrm{op}}, \mathbf{Set}] \to \mathbf{Set}$ los preserva.</p>
+  </div>
+
+  <p>
+    <strong>¿Por qué?</strong> Porque $\mathbf{Set}$ tiene todos los limits y colimits, así que las condiciones del Teorema 6.2.5 siempre se satisfacen. Las presheaf categories son "tan buenas como $\mathbf{Set}$" en cuanto a limits y colimits.
+  </p>
+
+  <h3>The Yoneda embedding preserves limits</h3>
+
+  <p>
+    Recordemos el Yoneda embedding $H_\bullet\colon \mathbf{A} \to [\mathbf{A}^{\mathrm{op}}, \mathbf{Set}]$ que envía cada objeto $A$ al representable $H_A = \mathscr{A}(-, A)$. Una consecuencia hermosa:
+  </p>
+
+  <div class="theorem">
+    <strong>Corollary 6.2.12</strong>
+    <p>El Yoneda embedding $H_\bullet\colon \mathbf{A} \to [\mathbf{A}^{\mathrm{op}}, \mathbf{Set}]$ preserva limits.</p>
+  </div>
+
+  <p>
+    Esto significa que si calculas un limit en $\mathbf{A}$, y luego "embeds" todo en la categoría de presheaves, obtienes el mismo limit allí. La categoría de presheaves es un "mundo ampliado" donde tu categoría original vive fielmente, y los limits se preservan al hacer esa ampliación.
+  </p>
+
+  <div class="remark">
+    <strong>Warning 6.2.14</strong>
+    <p>El Yoneda embedding <strong>no</strong> preserva colimits. Por ejemplo, si $\mathbf{A}$ tiene un objeto inicial $0$, entonces $H_0$ no es el objeto inicial de $[\mathbf{A}^{\mathrm{op}}, \mathbf{Set}]$ (el functor constante $\emptyset$ lo es). Hay una asimetría aquí: limits sí, colimits no.</p>
+  </div>
+
+  <h3>Every presheaf is a colimit of representables — The Density Theorem</h3>
+
+  <p>
+    Pero los colimits de representables revelan algo extraordinario. Aunque el Yoneda embedding no preserva colimits, resulta que <em>tomando</em> colimits de representables podemos construir <strong>cualquier</strong> presheaf:
+  </p>
+
+  <div class="theorem">
+    <strong>Theorem 6.2.17 (Density theorem)</strong>
+    <p>Sea $\mathbf{A}$ una categoría pequeña y $X$ un presheaf sobre $\mathbf{A}$. Entonces $X$ es el colimit del diagrama:</p>
+    $$\mathbb{E}(X) \xrightarrow{P} \mathbf{A} \xrightarrow{H_\bullet} [\mathbf{A}^{\mathrm{op}}, \mathbf{Set}]$$
+    <p>donde $\mathbb{E}(X)$ es la <strong>category of elements</strong> de $X$ (cuyos objetos son pares $(A, x)$ con $x \in X(A)$).</p>
+  </div>
+
+  <p>
+    En palabras: <strong>los representables son los "bloques fundamentales" de los presheaves</strong>. Cada presheaf se puede descomponer canónicamente como un colimit de representables, de la misma forma que cada entero positivo se descompone como producto de primos.
+  </p>
+
+  <div class="remark">
+    <strong>Programming/AI analogy</strong>
+    <p>Esto es como decir que cualquier función se puede expresar como una combinación (posiblemente infinita) de funciones base. En machine learning, un kernel trick expande tus datos al espacio de representables (feature maps), y la universalidad de esa representación viene de un teorema análogo: cualquier función en cierto espacio se puede aproximar por combinaciones de kernels. Los representables son los "feature maps" de la teoría de categorías.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Section 6.3 — Adjoint Functors and Limits</h2>
+  <!-- ============================================================ -->
+
+  <h3>The key theorem: right adjoints preserve limits</h3>
+
+  <p>
+    Ahora llegamos a uno de los teoremas más importantes de toda la teoría de categorías:
+  </p>
+
+  <div class="theorem">
+    <strong>Theorem 6.3.1 (RAPL — Right Adjoints Preserve Limits)</strong>
+    <p>Sea $F \dashv G$ una adjunction con $F\colon \mathscr{A} \to \mathscr{B}$ y $G\colon \mathscr{B} \to \mathscr{A}$. Entonces:</p>
+    <ul>
+      <li>$G$ (el right adjoint) preserva limits.</li>
+      <li>$F$ (el left adjoint) preserva colimits.</li>
+    </ul>
+  </div>
+
+  <p>
+    <strong>Demostración (idea para $G$ preserva limits):</strong> Sea $D\colon \mathbf{I} \to \mathscr{B}$ un diagrama con limit. Para cada $A \in \mathscr{A}$:
+  </p>
+
+  $$\mathscr{A}\!\left(A, G\!\left(\varprojlim D\right)\right) \cong \mathscr{B}\!\left(F(A), \varprojlim D\right) \cong \varprojlim \mathscr{B}(F(A), D) \cong \varprojlim \mathscr{A}(A, G \circ D)$$
+
+  <p>
+    El primer isomorfismo es la adjunction. El segundo es porque representables preservan limits (Proposición 6.2.2). El tercero es la adjunction de nuevo. Entonces $G(\varprojlim D)$ representa $\text{Cone}(-, G \circ D)$, lo que significa que es un limit de $G \circ D$. $\square$
+  </p>
+
+  <p>
+    Observa la belleza de la demostración: encadena dos hechos que ya conocemos (adjunctions dan biyecciones, representables preservan limits) para obtener un resultado profundo. Las tres ideas (adjoints, representables, limits) se entrelazan.
+  </p>
+
+  <div class="example">
+    <strong>Example 6.3.2 — Forgetful functors preserve limits</strong>
+    <p>Los forgetful functors de categorías de álgebras ($\mathbf{Grp}$, $\mathbf{Ring}$, $\mathbf{Ab}$, $\mathbf{Vect}_k$, ...) a $\mathbf{Set}$ tienen left adjoints (los free functors). Entonces, por el Teorema 6.3.1, preservan todos los limits. Esto explica por qué podemos calcular productos de grupos "punto a punto": el underlying set del producto de grupos es el producto de los underlying sets.</p>
+    <p>Pero estos forgetful functors casi nunca tienen right adjoints, así que no preservan colimits. Por ejemplo, el underlying set de $\mathbb{Z}/2\mathbb{Z} + \mathbb{Z}/3\mathbb{Z}$ (el coproducto en $\mathbf{Ab}$, que es la suma directa $\mathbb{Z}/2\mathbb{Z} \oplus \mathbb{Z}/3\mathbb{Z}$) no es la unión disjunta de los underlying sets.</p>
+  </div>
+
+  <div class="example">
+    <strong>Example 6.3.3 — Arithmetic of sets from adjunctions</strong>
+    <p>Para cada conjunto $B$, la adjunction $(-\times B) \dashv (-)^B$ nos dice que $-\times B$ preserva colimits y $(-)^B$ preserva limits. De aquí se obtienen las "leyes aritméticas" de conjuntos:</p>
+    $$(A_1 + A_2) \times B \cong (A_1 \times B) + (A_2 \times B) \qquad 0 \times B \cong 0$$
+    $$(A_1 \times A_2)^B \cong A_1^B \times A_2^B \qquad\qquad\quad\ 1^B \cong 1$$
+    <p>¡Estas son las leyes distributivas y las reglas de exponentes que conoces de la aritmética ordinaria! Si reemplazas $+$ por suma, $\times$ por producto, y $A^B$ por exponenciación, obtienes: $(a_1 + a_2) \cdot b = a_1 b + a_2 b$, $0 \cdot b = 0$, $(a_1 a_2)^b = a_1^b a_2^b$, $1^b = 1$. Las leyes de la aritmética son casos particulares de RAPL.</p>
+  </div>
+
+  <div class="example">
+    <strong>Example 6.3.5 — Proving a functor has no adjoint</strong>
+    <p>El Teorema 6.3.1 también se usa para demostrar que un functor <strong>no</strong> tiene adjoint. Por ejemplo, el forgetful functor $U\colon \mathbf{Field} \to \mathbf{Set}$ no tiene left adjoint. ¿Por qué? Si tuviera un left adjoint $F$, entonces $F$ preservaría colimits, y en particular $F(\emptyset)$ sería un objeto inicial de $\mathbf{Field}$. Pero $\mathbf{Field}$ no tiene objeto inicial (no hay morphisms entre fields de diferente característica). Contradicción.</p>
+  </div>
+
+  <h3>The converse: when does a right adjoint exist?</h3>
+
+  <p>
+    El Teorema 6.3.1 dice: si $G$ tiene un left adjoint, entonces $G$ preserva limits. La pregunta natural es: <strong>¿vale la conversa?</strong> Si $G$ preserva limits, ¿necesariamente tiene un left adjoint?
+  </p>
+
+  <p>
+    La respuesta es: <strong>casi, pero no siempre</strong>. Se necesitan condiciones adicionales. Esto nos lleva a los <em>adjoint functor theorems</em>.
+  </p>
+
+  <div class="definition">
+    <strong>Definition 6.3.6 (Complete category)</strong>
+    <p>Una categoría es <strong>complete</strong> (o propiamente, <strong>small complete</strong>) si tiene todos los limits (de diagramas indexados por categorías pequeñas).</p>
+  </div>
+
+  <p>
+    Los adjoint functor theorems tienen todos la misma forma:
+  </p>
+
+  <p style="text-align: center; font-style: italic;">
+    Sea $\mathscr{B}$ una categoría complete y $G\colon \mathscr{B} \to \mathscr{A}$ un functor. Bajo ciertas condiciones adicionales:
+    <br>$G$ tiene un left adjoint $\iff$ $G$ preserva limits.
+  </p>
+
+  <h3>The adjoint functor theorem for ordered sets</h3>
+
+  <p>
+    Para entender la idea, Leinster primero presenta el caso de conjuntos ordenados, que es más simple y revela la esencia del argumento:
+  </p>
+
+  <div class="theorem">
+    <strong>Proposition 6.3.7 (Adjoint functor theorem for ordered sets)</strong>
+    <p>Sean $\mathbf{A}$ un conjunto ordenado, $\mathbf{B}$ un conjunto ordenado complete, y $G\colon \mathbf{B} \to \mathbf{A}$ un mapa que preserva el orden. Entonces:</p>
+    $$G \text{ tiene un left adjoint} \iff G \text{ preserva meets (ínfimos)}$$
+    <p>Y en ese caso, el left adjoint $F$ está dado por:</p>
+    $$F(A) = \bigwedge_{B \in \mathbf{B}:\, A \leq G(B)} B$$
+  </div>
+
+  <p>
+    La fórmula para $F(A)$ es muy intuitiva: "encuentra todos los $B$ tales que $A \leq G(B)$, y toma el más pequeño" (el ínfimo). Esto funciona porque $\mathbf{B}$ es complete, así que ese ínfimo existe.
+  </p>
+
+  <div class="remark">
+    <strong>Programming/AI analogy — Type-checking theorem</strong>
+    <p>Piensa en el adjoint functor theorem como un "teorema de existencia garantizada". Es como un type-checker que te dice: "si tu functor $G$ satisface estas condiciones, entonces está <em>garantizado</em> que existe un left adjoint $F$". No necesitas construir $F$ explícitamente — el teorema te dice que existe, igual que un type system te dice que una función del tipo correcto puede ser implementada. Esto es análogo al concepto de "type inhabitation" en lenguajes con tipos dependientes.</p>
+  </div>
+
+  <h3>The General Adjoint Functor Theorem (GAFT)</h3>
+
+  <p>
+    Para categorías generales (no solo conjuntos ordenados), la situación es más sutil. La principal complicación es de tamaño: la "categoría de candidatos" puede ser demasiado grande para tomar un limit.
+  </p>
+
+  <div class="definition">
+    <strong>Definition 6.3.9 (Weakly initial set)</strong>
+    <p>Sea $\mathscr{C}$ una categoría. Un <strong>weakly initial set</strong> (conjunto débilmente inicial) es un conjunto $\mathbf{S}$ de objetos de $\mathscr{C}$ con la propiedad de que para cada $C \in \mathscr{C}$, existen algún $S \in \mathbf{S}$ y un morphism $S \to C$.</p>
+  </div>
+
+  <p>
+    La condición de tener un weakly initial set es una restricción de tamaño: dice que la categoría, aunque pueda ser grande, tiene un "generador" que es un conjunto (no una clase propia).
+  </p>
+
+  <div class="theorem">
+    <strong>Theorem 6.3.10 (General Adjoint Functor Theorem — GAFT)</strong>
+    <p>Sean $\mathscr{A}$ una categoría, $\mathscr{B}$ una categoría complete y localmente pequeña, y $G\colon \mathscr{B} \to \mathscr{A}$ un functor. Supongamos que para cada $A \in \mathscr{A}$, la categoría $(A \Rightarrow G)$ tiene un weakly initial set. Entonces:</p>
+    $$G \text{ tiene un left adjoint} \iff G \text{ preserva limits}$$
+  </div>
+
+  <p>
+    La condición del weakly initial set es la "condición adicional" que distingue el caso general del caso de conjuntos ordenados. En la práctica, suele ser fácil de verificar en categorías "concretas" como $\mathbf{Grp}$, $\mathbf{Ring}$, $\mathbf{Top}$, etc.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>The Grand Synthesis — How Everything Connects</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Ahora podemos ver el panorama completo. Los tres conceptos centrales del libro — adjoints, representables, y limits — están conectados por una red de implicaciones y equivalencias:
+  </p>
+
+  <div class="diagram">
+    <svg width="560" height="380" viewBox="0 0 560 380" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr-gd" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2c5aa0"/>
+        </marker>
+        <marker id="arr-gn" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a7a3a"/>
+        </marker>
+        <marker id="arr-rd" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#a0442c"/>
+        </marker>
+      </defs>
+
+      <!-- Three main boxes -->
+      <rect x="200" y="15" width="160" height="55" rx="12" fill="#eef3fb" stroke="#2c5aa0" stroke-width="2"/>
+      <text x="280" y="48" font-family="sans-serif" font-weight="bold" font-size="16" text-anchor="middle" fill="#2c5aa0">ADJOINTS</text>
+
+      <rect x="15" y="280" width="175" height="55" rx="12" fill="#eefbee" stroke="#1a7a3a" stroke-width="2"/>
+      <text x="103" y="313" font-family="sans-serif" font-weight="bold" font-size="16" text-anchor="middle" fill="#1a7a3a">REPRESENTABLES</text>
+
+      <rect x="370" y="280" width="175" height="55" rx="12" fill="#fbeeed" stroke="#a0442c" stroke-width="2"/>
+      <text x="458" y="313" font-family="sans-serif" font-weight="bold" font-size="16" text-anchor="middle" fill="#a0442c">LIMITS</text>
+
+      <!-- Adjoints -> Representables -->
+      <line x1="225" y1="72" x2="120" y2="275" stroke="#2c5aa0" stroke-width="1.8" marker-end="url(#arr-gn)"/>
+      <text x="130" y="170" font-family="sans-serif" font-size="11" fill="#333" transform="rotate(-62, 130, 170)">left adjoint to Set-valued</text>
+      <text x="147" y="185" font-family="sans-serif" font-size="11" fill="#333" transform="rotate(-62, 147, 185)">= representable (4.1.11)</text>
+
+      <!-- Adjoints -> Limits -->
+      <line x1="335" y1="72" x2="440" y2="275" stroke="#2c5aa0" stroke-width="1.8" marker-end="url(#arr-rd)"/>
+      <text x="425" y="165" font-family="sans-serif" font-size="11" fill="#333" transform="rotate(62, 425, 165)">right adjoint preserves</text>
+      <text x="410" y="180" font-family="sans-serif" font-size="11" fill="#333" transform="rotate(62, 410, 180)">limits (Thm 6.3.1)</text>
+
+      <!-- Representables -> Limits -->
+      <line x1="193" y1="305" x2="366" y2="305" stroke="#1a7a3a" stroke-width="1.8" marker-end="url(#arr-rd)"/>
+      <text x="280" y="298" font-family="sans-serif" font-size="11" fill="#333" text-anchor="middle">representables preserve limits (6.2.2)</text>
+
+      <!-- Limits -> Adjoints (GAFT) -->
+      <line x1="430" y1="278" x2="340" y2="75" stroke="#a0442c" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr-gd)"/>
+      <text x="420" y="190" font-family="sans-serif" font-size="10" fill="#888" transform="rotate(-62, 420, 190)">preserves limits + conditions</text>
+      <text x="437" y="205" font-family="sans-serif" font-size="10" fill="#888" transform="rotate(-62, 437, 205)">= has left adjoint (GAFT)</text>
+
+      <!-- Limits -> Representables -->
+      <line x1="366" y1="318" x2="193" y2="318" stroke="#a0442c" stroke-width="1.8" marker-end="url(#arr-gn)"/>
+      <text x="280" y="338" font-family="sans-serif" font-size="11" fill="#333" text-anchor="middle">limit = representing object of Cone(-,D)</text>
+
+      <!-- Representables -> Adjoints -->
+      <line x1="85" y1="278" x2="230" y2="75" stroke="#1a7a3a" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr-gd)"/>
+      <text x="120" y="205" font-family="sans-serif" font-size="10" fill="#888" transform="rotate(62, 120, 205)">limit as right adjoint to &#916;</text>
+
+      <!-- Central label -->
+      <text x="280" y="220" font-family="sans-serif" font-style="italic" font-size="13" text-anchor="middle" fill="#555">Universal Property</text>
+      <text x="280" y="238" font-family="sans-serif" font-style="italic" font-size="13" text-anchor="middle" fill="#555">is the common core</text>
+    </svg>
+  </div>
+
+  <p>
+    Recapitulemos las conexiones:
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Conexión</th><th>Resultado</th><th>En palabras</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Adjoints $\to$ Representables</td>
+        <td>Prop. 4.1.11</td>
+        <td>Un functor $\mathbf{Set}$-valued con left adjoint es representable</td>
+      </tr>
+      <tr>
+        <td>Adjoints $\to$ Limits</td>
+        <td>Thm 6.3.1</td>
+        <td>Right adjoints preservan limits; left adjoints preservan colimits</td>
+      </tr>
+      <tr>
+        <td>Representables $\to$ Limits</td>
+        <td>Prop. 6.2.2</td>
+        <td>Todo representable functor preserva limits</td>
+      </tr>
+      <tr>
+        <td>Limits $\to$ Representables</td>
+        <td>Prop. 6.1.1</td>
+        <td>Un limit es un objeto que representa el functor $\text{Cone}(-, D)$</td>
+      </tr>
+      <tr>
+        <td>Limits $\to$ Adjoints</td>
+        <td>Prop. 6.1.4</td>
+        <td>$\varprojlim$ es right adjoint al functor diagonal $\Delta$</td>
+      </tr>
+      <tr>
+        <td>Limits $\Leftrightarrow$ Adjoints</td>
+        <td>Thm 6.3.10</td>
+        <td>GAFT: preservar limits (+ condiciones) $\iff$ tener left adjoint</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    El concepto que está en el centro de todo es la <strong>propiedad universal</strong>. Cada una de las tres nociones (adjoint, representable, limit) es una forma diferente de expresar una propiedad universal:
+  </p>
+  <ul>
+    <li>Un <strong>limit</strong> es un objeto con una propiedad universal respecto a los cones.</li>
+    <li>Un <strong>representing object</strong> es un objeto con una propiedad universal que convierte el functor en un hom-functor.</li>
+    <li>Una <strong>adjunction</strong> expresa una propiedad universal paramétrica: para <em>cada</em> objeto, hay un objeto universal.</li>
+  </ul>
+
+  <div class="remark">
+    <strong>The big picture</strong>
+    <p>Esto es la culminación del libro de Leinster. Al principio, la teoría de categorías parecía tener muchos conceptos separados. Pero ahora vemos que todo se reduce a una sola idea: <strong>la propiedad universal</strong>. Los tres formalismos (adjoints, representables, limits) son tres "lenguajes" para expresar la misma idea, cada uno más conveniente en diferentes situaciones.</p>
+    <p>Es como tener tres sistemas de coordenadas (cartesianas, polares, esféricas) para describir el mismo espacio. Ninguno es "mejor" en absoluto — pero cada uno es más natural para ciertos problemas. Lo mismo ocurre con nuestros tres formalismos: a veces es más fácil pensar en términos de adjoints, a veces en términos de representables, a veces en términos de limits.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Summary of Key Results</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Aquí está la lista completa de los resultados principales de este capítulo:
+  </p>
+
+  <ol>
+    <li><strong>Limits as representables (6.1.1):</strong> Un limit de $D$ es una representación del functor $\text{Cone}(-, D)$.</li>
+    <li><strong>Limits as right adjoints (6.1.4):</strong> $\Delta \dashv \varprojlim$ cuando todos los limits existen.</li>
+    <li><strong>Representables preserve limits (6.2.2):</strong> $\mathscr{A}(A, -)$ preserva limits; $\mathscr{A}(-, A)$ transforma colimits en limits.</li>
+    <li><strong>Limits in functor categories are pointwise (6.2.5):</strong> $(\varprojlim D)(A) = \varprojlim D(-)(A)$.</li>
+    <li><strong>Presheaf categories are complete and cocomplete (6.2.11).</strong></li>
+    <li><strong>Yoneda preserves limits (6.2.12).</strong></li>
+    <li><strong>Density theorem (6.2.17):</strong> Every presheaf is a colimit of representables.</li>
+    <li><strong>RAPL (6.3.1):</strong> Right adjoints preserve limits; left adjoints preserve colimits.</li>
+    <li><strong>GAFT (6.3.10):</strong> Under suitable conditions, preserving limits $\iff$ having a left adjoint.</li>
+  </ol>
+
+  <!-- ============================================================ -->
+  <h2>Check Your Understanding</h2>
+  <!-- ============================================================ -->
+
+  <div class="quiz">
+    <p class="quiz-question">1. A cone on a diagram $D\colon \mathbf{I} \to \mathscr{A}$ with vertex $A$ is the same as...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">A functor $\mathbf{I} \to \mathscr{A}$</li>
+      <li data-correct="true">A natural transformation $\Delta A \Rightarrow D$</li>
+      <li data-correct="false">A natural transformation $D \Rightarrow \Delta A$</li>
+      <li data-correct="false">An object in $[\mathbf{I}, \mathscr{A}]$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! A cone with vertex A assigns to each I in I a morphism A -> D(I), which is exactly a component of a natural transformation from the constant functor Delta(A) to D. The naturality condition is precisely the cone compatibility condition."
+      data-incorrect="A cone assigns to each object I a morphism A -> D(I), compatibly with the morphisms in I. This is exactly a natural transformation from the constant functor Delta(A) (which sends everything to A) to the diagram D. A cocone would be a natural transformation D => Delta(A) in the other direction.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. The adjunction $\Delta \dashv \varprojlim$ expresses the fact that...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">The diagonal functor creates limits</li>
+      <li data-correct="true">Maps from the constant diagram $\Delta A$ to $D$ (= cones) correspond naturally to maps from $A$ to $\varprojlim D$</li>
+      <li data-correct="false">Every category has all limits</li>
+      <li data-correct="false">The diagonal functor preserves colimits</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The adjunction Delta -| lim says: [I, A](Delta A, D) is isomorphic to A(A, lim D), naturally in A and D. The left side is Cone(A, D), and the right side is maps A -> lim D. This is exactly the universal property of the limit, reformulated as an adjunction."
+      data-incorrect="The adjunction Delta -| lim gives a natural bijection [I, A](Delta A, D) = A(A, lim D). The left side consists of natural transformations Delta A => D, which are exactly cones on D with vertex A. The right side consists of morphisms A -> lim D. This bijection is the universal property of limits, packaged as an adjunction.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. What does "limits in a functor category are computed pointwise" mean?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Limits are computed one morphism at a time</li>
+      <li data-correct="false">Limits exist only for discrete diagrams</li>
+      <li data-correct="true">To compute $(\varprojlim D)(A)$, you evaluate each functor in the diagram at $A$ and take the limit of the resulting diagram in the target category</li>
+      <li data-correct="false">The limit functor is always representable</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! 'Pointwise' means you compute the limit at each 'point' A separately. For each object A of the base category, you evaluate the diagram D at A to get a diagram in the target category, take the limit there, and then assemble these into a functor. For example, the product of two functors X and Y is the functor (X x Y)(A) = X(A) x Y(A)."
+      data-incorrect="'Pointwise' refers to evaluating at each object A of the base category. Given a diagram D: I -> [A, S] of functors, you evaluate at each A to get a diagram D(-)(A): I -> S, take its limit in S, and the result assembles into the limit functor L with L(A) = lim D(-)(A). It's like element-wise operations on arrays.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">4. Theorem 6.3.1 (RAPL) says that if $F \dashv G$, then $G$ preserves limits. Why does this explain that forgetful functors from $\mathbf{Grp}$, $\mathbf{Ring}$, etc. to $\mathbf{Set}$ preserve limits?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Because forgetful functors are left adjoints</li>
+      <li data-correct="true">Because these forgetful functors are right adjoints (they have free functor left adjoints)</li>
+      <li data-correct="false">Because $\mathbf{Set}$ is complete</li>
+      <li data-correct="false">Because all functors to $\mathbf{Set}$ preserve limits</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The forgetful functor U: Grp -> Set has a left adjoint F: Set -> Grp (the free group functor). Since U is the RIGHT adjoint in F -| U, Theorem 6.3.1 tells us that U preserves all limits. This explains why the underlying set of a product of groups is the product of the underlying sets, for instance."
+      data-incorrect="The key is that the forgetful functor U: Grp -> Set is the RIGHT adjoint in the adjunction F -| U, where F is the free group functor. RAPL says right adjoints preserve limits, so U preserves limits. Not all functors to Set preserve limits — only the representable ones or right adjoints.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">5. The Density Theorem (6.2.17) says that every presheaf is...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">A limit of representables</li>
+      <li data-correct="true">A colimit of representables</li>
+      <li data-correct="false">A representable functor</li>
+      <li data-correct="false">An adjoint functor</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The Density Theorem says every presheaf X on a small category A is the colimit of the diagram E(X) -> A -> [A^op, Set] (via the Yoneda embedding). The representables are the 'building blocks' of presheaves, just as primes are the building blocks of integers. Every presheaf can be canonically decomposed as a colimit of representables."
+      data-incorrect="The Density Theorem says every presheaf is a COLIMIT (not a limit) of representables. This is analogous to the fact that every positive integer is a product of primes: representables are the 'prime' or 'atomic' presheaves, and every presheaf is built from them by taking colimits. Note: the Yoneda embedding preserves limits but NOT colimits, so the colimit decomposition gives genuinely new presheaves beyond the representable ones.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">6. The General Adjoint Functor Theorem says that $G\colon \mathscr{B} \to \mathscr{A}$ has a left adjoint if and only if $G$ preserves limits, provided that...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$\mathscr{A}$ and $\mathscr{B}$ are both small categories</li>
+      <li data-correct="false">$G$ is a forgetful functor</li>
+      <li data-correct="true">$\mathscr{B}$ is complete and locally small, and $(A \Rightarrow G)$ has a weakly initial set for each $A$</li>
+      <li data-correct="false">No additional conditions are needed</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The GAFT (Theorem 6.3.10) requires three conditions beyond G preserving limits: (1) the target B must be complete, (2) B must be locally small, and (3) for each A in A, the comma category (A => G) must have a weakly initial set. The weakly initial set condition is a size restriction that ensures certain large limits can be replaced by small ones."
+      data-incorrect="The GAFT needs specific conditions: B must be complete (have all limits), B must be locally small, and for each A, the comma category (A => G) must have a weakly initial set. Without these, the theorem fails — for instance, the unique functor B -> 1 always preserves limits, but it only has a left adjoint if B has an initial object. The weakly initial set condition is the key additional requirement.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">7. Which of the following best describes the "grand synthesis" of Chapter 6?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Adjoints are more important than limits and representables</li>
+      <li data-correct="false">Limits can always be computed using adjoints</li>
+      <li data-correct="true">Adjoints, representables, and limits are three different formalisms for expressing the same underlying idea — the universal property</li>
+      <li data-correct="false">Every functor is either a limit, a representable, or an adjoint</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The three concepts are 'three faces of the same idea'. A limit is a representing object for the cone functor. The limit functor is a right adjoint to the diagonal. A right adjoint is a limit-preserving functor (under suitable conditions). They are three different languages for expressing universal properties, each more natural in different contexts — like cartesian, polar, and spherical coordinates for the same space."
+      data-incorrect="The key insight of Chapter 6 is that adjoints, representables, and limits are three different FORMALISMS for expressing the same underlying concept: the universal property. A limit IS a representing object (for the cone functor). The limit functor IS a right adjoint (to the diagonal). And right adjoints preserve limits. None is 'more important' — they are three perspectives on the same mathematical reality.">
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Reading Assignment</h2>
+  <!-- ============================================================ -->
+
+  <div class="remark">
+    <strong>Primary source</strong>
+    <p>Lee del libro de Leinster:</p>
+    <ul>
+      <li><strong>Section 6.1</strong> (pp. 141-145):
+        <ul>
+          <li>El diagonal functor y cones como natural transformations</li>
+          <li>Proposition 6.1.1 — limits como representables</li>
+          <li>Lemma 6.1.3 — functorialidad del limit</li>
+          <li>Proposition 6.1.4 — limits como right adjoints al diagonal functor</li>
+        </ul>
+      </li>
+      <li><strong>Section 6.2</strong> (pp. 145-157):
+        <ul>
+          <li>Proposition 6.2.2 — representables preservan limits</li>
+          <li>Theorem 6.2.5 — limits en functor categories son pointwise</li>
+          <li>Corollary 6.2.11 — presheaf categories son complete y cocomplete</li>
+          <li>Corollary 6.2.12 — Yoneda preserva limits</li>
+          <li>Theorem 6.2.17 — el density theorem</li>
+        </ul>
+      </li>
+      <li><strong>Section 6.3</strong> (pp. 157-163):
+        <ul>
+          <li>Theorem 6.3.1 — RAPL (right adjoints preserve limits)</li>
+          <li>Examples 6.3.2-6.3.5 — aplicaciones de RAPL</li>
+          <li>Proposition 6.3.7 — adjoint functor theorem para conjuntos ordenados</li>
+          <li>Theorem 6.3.10 — el General Adjoint Functor Theorem</li>
+        </ul>
+      </li>
+    </ul>
+    <p><strong>Pon atención especial a:</strong> la demostración del Theorem 6.3.1 (RAPL). Es una cadena de cuatro isomorfismos que encadena adjunctions y representabilidad — la síntesis perfecta de las tres ideas.</p>
+    <p><strong>Que puedes leer por encima:</strong> las discusiones sobre categorías grandes vs. pequeñas en 6.3 (pp. 161-162). Son técnicamente importantes pero no esenciales para la primera lectura.</p>
+  </div>
+
+  <div class="ask-reminder">
+    ¿Algo no queda claro? Pregúntale a tu tutor — este es el capítulo más profundo del libro. Si entiendes cómo adjoints, representables y limits se conectan, has captado la esencia de la teoría de categorías básica. Vale la pena tomarse el tiempo necesario.
+  </div>
+
+  <div class="nav-links">
+    <a href="0014-functors-and-limits.html">&larr; Lección 14: Functors and Limits</a>
+    <a href="0016-general-adjoint-functor-theorem.html">Lección 16: General Adjoint Functor Theorem &rarr;</a>
+  </div>
+
+  <style>
+    table { border-collapse: collapse; margin: 0.5rem 0; font-family: var(--sans); font-size: 0.9rem; }
+    td, th { padding: 0.4rem 0.8rem; vertical-align: top; border: 1px solid var(--border); }
+    th { background: var(--accent-light); text-align: left; }
+    td:first-child { white-space: nowrap; }
+  </style>
+</body>
+</html>

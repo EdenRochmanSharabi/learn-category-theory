@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 8 — Interlude on Sets</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});"></script>
+  <script defer src="../assets/quiz.js"></script>
+</head>
+<body>
+
+  <h1>Lesson 8: Interlude on Sets</h1>
+  <p class="lesson-meta">
+    Leinster, <em>Basic Category Theory</em> — Chapter 3 (Sections 3.1, 3.2, 3.3)<br>
+    Reference: <a href="../reference/glossary.html">Glossary</a>
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Why an Interlude on Sets?</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Antes de avanzar al Capítulo 4 (representables) y al Capítulo 5 (limits y colimits), necesitamos construir un vocabulario concreto. Las nociones abstractas de limit y colimit que veremos más adelante son <em>generalizaciones</em> de construcciones con conjuntos que ya conoces (o que aprenderás aquí): products, coproducts, equalizers, pullbacks, etc.
+  </p>
+
+  <p>
+    <strong>La idea clave:</strong> este capítulo no es un desvío. Es la <em>fundación</em>. Cada construcción con conjuntos que veamos aquí reaparecerá en el Capítulo 5, elevada al nivel de una categoría general. Si entiendes bien cómo funcionan los products y equalizers en $\mathbf{Set}$, entenderás los limits en cualquier categoría casi sin esfuerzo.
+  </p>
+
+  <div class="remark">
+    <strong>Programming perspective</strong>
+    <p>Si vienes de programación, estas construcciones te resultarán familiares con otros nombres: products son tuplas o structs, coproducts (sumas) son tagged unions o el tipo <code>Either</code>, equalizers son filtros o <code>WHERE</code> clauses, y pullbacks son esencialmente <code>JOIN</code>s de SQL. Este capítulo traduce conceptos que ya usas todos los días al lenguaje de la teoría de categorías.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Section 3.1 — Constructions with Sets</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Leinster adopta un enfoque inusual: en lugar de <em>definir</em> qué es un conjunto, simplemente lista las propiedades que esperamos que los conjuntos y las funciones tengan. Es como definir las reglas del ajedrez sin decir de qué material están hechas las piezas. Lo que importa es qué puedes <em>hacer</em> con los conjuntos, no qué <em>son</em>.
+  </p>
+
+  <h3>The empty set and the one-element set</h3>
+
+  <p>
+    Empecemos con los conjuntos más simples:
+  </p>
+
+  <div class="definition">
+    <strong>The empty set and the terminal set</strong>
+    <ul>
+      <li>El <strong>conjunto vacío</strong> $\emptyset$ no tiene elementos. Para cualquier conjunto $B$, existe exactamente una función $\emptyset \to B$ (no hay nada que asignar). Por lo tanto, $\emptyset$ es un <strong>initial object</strong> en $\mathbf{Set}$.</li>
+      <li>El <strong>conjunto de un elemento</strong> $1 = \{*\}$ tiene exactamente un elemento. Para cualquier conjunto $A$, existe exactamente una función $A \to 1$ (todo se envía a $*$). Por lo tanto, $1$ es un <strong>terminal object</strong> en $\mathbf{Set}$.</li>
+    </ul>
+  </div>
+
+  <p>
+    Una observación hermosa: una función $1 \to B$ es lo mismo que elegir un elemento de $B$. Así que <em>el concepto de elemento es un caso especial del concepto de función</em>. Esta idea de "probar" un objeto con mapas desde otros objetos será central en la Lección 9 (representables).
+  </p>
+
+  <!-- ============================================================ -->
+  <h3>Products of sets</h3>
+  <!-- ============================================================ -->
+
+  <div class="definition">
+    <strong>Definition — Product of sets</strong>
+    <p>Dados dos conjuntos $A$ y $B$, su <strong>product</strong> es el conjunto de pares ordenados:</p>
+    $$A \times B = \{(a, b) \mid a \in A, \; b \in B\}$$
+    <p>con las <strong>projection functions</strong> (funciones de proyección):</p>
+    $$\pi_1: A \times B \to A, \quad \pi_1(a,b) = a$$
+    $$\pi_2: A \times B \to B, \quad \pi_2(a,b) = b$$
+  </div>
+
+  <div class="example">
+    <strong>Concrete example — Product of finite sets</strong>
+    <p>Sean $A = \{1, 2\}$ y $B = \{a, b\}$. Entonces:</p>
+    $$A \times B = \{(1,a),\; (1,b),\; (2,a),\; (2,b)\}$$
+    <p>El conjunto $A \times B$ tiene $2 \times 2 = 4$ elementos. Las proyecciones extraen cada componente: $\pi_1(2, a) = 2$ y $\pi_2(2, a) = a$.</p>
+    <p>Más generalmente, si $|A| = m$ y $|B| = n$, entonces $|A \times B| = m \cdot n$. La notación $\times$ no es coincidencia: los products de conjuntos se comportan como la multiplicación de números.</p>
+  </div>
+
+  <p>
+    Lo crucial del product es su <strong>propiedad universal</strong>: dado cualquier conjunto $C$ con funciones $f: C \to A$ y $g: C \to B$, existe una <strong>única</strong> función $h: C \to A \times B$ tal que $\pi_1 \circ h = f$ y $\pi_2 \circ h = g$. Esta función es $h(c) = (f(c), g(c))$.
+  </p>
+
+  <div class="diagram">
+    <svg width="280" height="180" viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+        <marker id="arr-dash" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2c5aa0"/>
+        </marker>
+      </defs>
+      <!-- Objects -->
+      <text x="130" y="22" font-family="serif" font-style="italic" font-size="17" text-anchor="middle">C</text>
+      <text x="20" y="160" font-family="serif" font-style="italic" font-size="17">A</text>
+      <text x="130" y="110" font-family="serif" font-size="15" text-anchor="middle">A &times; B</text>
+      <text x="240" y="160" font-family="serif" font-style="italic" font-size="17">B</text>
+      <!-- f: C -> A -->
+      <line x1="118" y1="28" x2="35" y2="140" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+      <text x="60" y="75" font-family="serif" font-style="italic" font-size="14">f</text>
+      <!-- g: C -> B -->
+      <line x1="142" y1="28" x2="240" y2="140" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+      <text x="205" y="75" font-family="serif" font-style="italic" font-size="14">g</text>
+      <!-- h: C -> AxB (dashed) -->
+      <line x1="130" y1="30" x2="130" y2="90" stroke="#2c5aa0" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-dash)"/>
+      <text x="143" y="65" font-family="serif" font-style="italic" font-size="14" fill="#2c5aa0">h</text>
+      <!-- pi1: AxB -> A -->
+      <line x1="110" y1="110" x2="38" y2="145" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+      <text x="58" y="122" font-family="serif" font-size="13">&pi;&#x2081;</text>
+      <!-- pi2: AxB -> B -->
+      <line x1="155" y1="110" x2="232" y2="145" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+      <text x="205" y="122" font-family="serif" font-size="13">&pi;&#x2082;</text>
+    </svg>
+  </div>
+
+  <div class="remark">
+    <strong>Programming analogy — Tuples and structs</strong>
+    <p>El product $A \times B$ es exactamente una <strong>tupla</strong> o un <strong>struct</strong> con dos campos. En Python: <code>(a, b)</code>. En TypeScript: <code>[A, B]</code> o <code>{ first: A, second: B }</code>. Las proyecciones $\pi_1$ y $\pi_2$ son acceder al primer y segundo campo. La propiedad universal dice: si puedes calcular un valor de tipo $A$ y un valor de tipo $B$ a partir de un valor de tipo $C$, entonces puedes calcular un par $(A, B)$ a partir de $C$.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h3>Sums (coproducts / disjoint unions)</h3>
+  <!-- ============================================================ -->
+
+  <div class="definition">
+    <strong>Definition — Sum (coproduct) of sets</strong>
+    <p>Dados dos conjuntos $A$ y $B$, su <strong>sum</strong> (también llamado <strong>coproduct</strong> o <strong>disjoint union</strong>) es un conjunto $A + B$ con funciones de inclusión:</p>
+    $$i: A \to A + B, \qquad j: B \to A + B$$
+    <p>tal que la unión de las imágenes cubre todo $A + B$, y las imágenes son disjuntas. Si $|A| = m$ y $|B| = n$, entonces $|A + B| = m + n$.</p>
+  </div>
+
+  <div class="example">
+    <strong>Concrete example — Disjoint union</strong>
+    <p>Sean $A = \{1, 2, 3\}$ y $B = \{3, 4\}$. La unión ordinaria $A \cup B = \{1, 2, 3, 4\}$ tiene 4 elementos. Pero la suma $A + B$ tiene $3 + 2 = 5$ elementos, porque cada copia del 3 se cuenta por separado. Podemos pensar en $A + B$ como:</p>
+    $$A + B = \{(1, \text{left}),\; (2, \text{left}),\; (3, \text{left}),\; (3, \text{right}),\; (4, \text{right})\}$$
+    <p>Cada elemento lleva una "etiqueta" que dice de cuál conjunto provino. Esto es exactamente lo que significa <em>disjoint</em> union: forzamos que los conjuntos no se superpongan, etiquetando cada elemento con su origen.</p>
+  </div>
+
+  <p>
+    La <strong>propiedad universal</strong> del coproduct es dual a la del product: dado cualquier conjunto $C$ con funciones $f: A \to C$ y $g: B \to C$, existe una <strong>única</strong> función $h: A + B \to C$ tal que $h \circ i = f$ y $h \circ j = g$. La función $h$ actúa como $f$ en los elementos que vienen de $A$, y como $g$ en los que vienen de $B$.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy — Tagged unions / Either</strong>
+    <p>El coproduct $A + B$ es un <strong>tagged union</strong>: un valor que es <em>o bien</em> de tipo $A$ <em>o bien</em> de tipo $B$, con una etiqueta que dice cuál es. En Haskell: <code>Either a b = Left a | Right b</code>. En TypeScript: <code>{ tag: 'left', value: A } | { tag: 'right', value: B }</code>. En Python con dataclasses, sería un union discriminado. La propiedad universal dice: para manejar un <code>Either A B</code>, basta dar una función para el caso <code>Left</code> y otra para el caso <code>Right</code> — esto es exactamente pattern matching.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h3>Equalizers</h3>
+  <!-- ============================================================ -->
+
+  <div class="definition">
+    <strong>Definition — Equalizer</strong>
+    <p>Dados conjuntos y funciones $A \xrightarrow{f} B$ y $A \xrightarrow{g} B$ (dos funciones paralelas del mismo dominio al mismo codominio), el <strong>equalizer</strong> es el conjunto:</p>
+    $$\text{eq}(f, g) = \{a \in A \mid f(a) = g(a)\}$$
+    <p>Es el subconjunto de $A$ donde las dos funciones coinciden.</p>
+  </div>
+
+  <div class="diagram">
+    <svg width="340" height="70" viewBox="0 0 340 70" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+      </defs>
+      <!-- eq(f,g) -->
+      <text x="20" y="40" font-family="serif" font-size="14">eq(f,g)</text>
+      <!-- arrow eq -> A -->
+      <line x1="85" y1="36" x2="142" y2="36" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <!-- A -->
+      <text x="152" y="40" font-family="serif" font-style="italic" font-size="17">A</text>
+      <!-- f: A -> B (top) -->
+      <line x1="172" y1="28" x2="278" y2="28" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <text x="222" y="22" font-family="serif" font-style="italic" font-size="14">f</text>
+      <!-- g: A -> B (bottom) -->
+      <line x1="172" y1="46" x2="278" y2="46" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <text x="222" y="62" font-family="serif" font-style="italic" font-size="14">g</text>
+      <!-- B -->
+      <text x="290" y="40" font-family="serif" font-style="italic" font-size="17">B</text>
+    </svg>
+  </div>
+
+  <div class="example">
+    <strong>Concrete example — Equalizer as a filter</strong>
+    <p>Sea $A = \{1, 2, 3, 4, 5\}$, $B = \mathbb{Z}$, y definamos:</p>
+    $$f(n) = n^2, \qquad g(n) = 3n - 2$$
+    <p>El equalizer es $\{a \in A \mid a^2 = 3a - 2\}$. Resolviendo $a^2 - 3a + 2 = 0$, obtenemos $(a-1)(a-2) = 0$, así que $a = 1$ o $a = 2$. Por tanto:</p>
+    $$\text{eq}(f, g) = \{1, 2\}$$
+    <p>El equalizer "filtra" los elementos donde las dos funciones dan el mismo resultado.</p>
+  </div>
+
+  <div class="remark">
+    <strong>Programming analogy — Filter / WHERE clause</strong>
+    <p>Un equalizer es un <strong>filtro</strong>. Si tienes dos columnas en una tabla y quieres las filas donde ambas columnas tienen el mismo valor, eso es <code>WHERE col1 = col2</code>. Más generalmente, <code>filter(lambda x: f(x) == g(x), A)</code> en Python es exactamente el equalizer de $f$ y $g$.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h3>Quotients (coequalizers)</h3>
+  <!-- ============================================================ -->
+
+  <p>
+    El <strong>dual</strong> del equalizer es el <strong>coequalizer</strong>, que corresponde al concepto de <strong>quotient</strong> (cociente). Si el equalizer encuentra dónde dos funciones coinciden, el coequalizer <em>fuerza</em> que coincidan.
+  </p>
+
+  <div class="definition">
+    <strong>Definition — Quotient (coequalizer)</strong>
+    <p>Dados un conjunto $A$ y una relación de equivalencia $\sim$ en $A$, el <strong>cociente</strong> $A/{\sim}$ es el conjunto de clases de equivalencia. La función canónica $p: A \to A/{\sim}$ envía cada elemento a su clase.</p>
+    <p>Su propiedad universal: toda función $f: A \to B$ que respete la relación (es decir, $a \sim a' \Rightarrow f(a) = f(a')$) factoriza <strong>de forma única</strong> a través de $p$.</p>
+  </div>
+
+  <div class="example">
+    <strong>Concrete example — Integers mod 3</strong>
+    <p>Sea $A = \mathbb{Z}$ con la relación $a \sim b \iff 3 \mid (a - b)$. El cociente $\mathbb{Z}/{\sim}$ tiene tres clases: $[0] = \{\ldots, -3, 0, 3, 6, \ldots\}$, $[1] = \{\ldots, -2, 1, 4, 7, \ldots\}$, $[2] = \{\ldots, -1, 2, 5, 8, \ldots\}$. Esto da $\mathbb{Z}/3\mathbb{Z}$, los enteros módulo 3.</p>
+  </div>
+
+  <div class="remark">
+    <strong>Programming analogy — Equivalence classes and hashing</strong>
+    <p>Un cociente es como una <strong>hash function</strong> que agrupa objetos equivalentes. Cuando defines <code>__eq__</code> y <code>__hash__</code> en Python para que objetos "distintos internamente" se consideren "iguales", estás creando un cociente. También aparece en <code>GROUP BY</code> de SQL: agrupas filas que comparten un valor, colapsándolas en una sola fila representativa.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h3>Pullbacks</h3>
+  <!-- ============================================================ -->
+
+  <p>
+    El pullback es quizás la construcción más rica de esta sección. Combina la idea del product con la del equalizer.
+  </p>
+
+  <div class="definition">
+    <strong>Definition — Pullback</strong>
+    <p>Dados conjuntos y funciones $A \xrightarrow{f} C \xleftarrow{g} B$, el <strong>pullback</strong> $A \times_C B$ es:</p>
+    $$A \times_C B = \{(a, b) \in A \times B \mid f(a) = g(b)\}$$
+    <p>Es el subconjunto del product $A \times B$ donde las funciones $f$ y $g$ "coinciden".</p>
+  </div>
+
+  <div class="diagram">
+    <svg width="220" height="180" viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+      </defs>
+      <!-- Pullback square -->
+      <text x="15" y="30" font-family="serif" font-size="13">A &times;&#x1D436; B</text>
+      <text x="170" y="30" font-family="serif" font-style="italic" font-size="17">B</text>
+      <text x="15" y="160" font-family="serif" font-style="italic" font-size="17">A</text>
+      <text x="170" y="160" font-family="serif" font-style="italic" font-size="17">C</text>
+      <!-- Top: pullback -> B -->
+      <line x1="80" y1="22" x2="162" y2="22" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <!-- Left: pullback -> A -->
+      <line x1="30" y1="40" x2="30" y2="138" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <!-- Bottom: A -> C -->
+      <line x1="38" y1="155" x2="162" y2="155" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <text x="100" y="172" font-family="serif" font-style="italic" font-size="14" text-anchor="middle">f</text>
+      <!-- Right: B -> C -->
+      <line x1="180" y1="38" x2="180" y2="138" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <text x="192" y="95" font-family="serif" font-style="italic" font-size="14">g</text>
+      <!-- Corner symbol -->
+      <polyline points="15,50 15,38 28,38" fill="none" stroke="#1a1a1a" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <div class="example">
+    <strong>Concrete example — Pullback as a fiber product</strong>
+    <p>Sea $A = \{$Alice, Bob, Carol$\}$ un conjunto de personas, $B = \{$Madrid, Paris, London$\}$ un conjunto de ciudades, y $C = \{$ES, FR, UK$\}$ un conjunto de países. Definamos:</p>
+    <ul>
+      <li>$f: A \to C$ asigna la nacionalidad: $f($Alice$) =$ ES, $f($Bob$) =$ FR, $f($Carol$) =$ ES</li>
+      <li>$g: B \to C$ asigna el país: $g($Madrid$) =$ ES, $g($Paris$) =$ FR, $g($London$) =$ UK</li>
+    </ul>
+    <p>El pullback $A \times_C B$ es el conjunto de pares (persona, ciudad) donde la persona tiene la misma nacionalidad que el país de la ciudad:</p>
+    $$A \times_C B = \{(\text{Alice}, \text{Madrid}),\; (\text{Bob}, \text{Paris}),\; (\text{Carol}, \text{Madrid})\}$$
+    <p>El par (Alice, Paris) no está porque $f($Alice$) =$ ES $\neq$ FR $= g($Paris$)$.</p>
+  </div>
+
+  <div class="remark">
+    <strong>Programming analogy — SQL JOIN</strong>
+    <p>El pullback es esencialmente un <code>INNER JOIN ... ON</code> de SQL. Si tienes una tabla <code>People</code> con columna <code>country_code</code> y una tabla <code>Cities</code> con columna <code>country_code</code>, entonces:</p>
+    <pre>SELECT * FROM People p
+JOIN Cities c ON p.country_code = c.country_code</pre>
+    <p>produce exactamente el pullback $\text{People} \times_{\text{Countries}} \text{Cities}$: todos los pares (persona, ciudad) donde los códigos de país coinciden.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h3>Function sets and the power set</h3>
+  <!-- ============================================================ -->
+
+  <p>
+    Dados conjuntos $A$ y $B$, el <strong>conjunto de funciones</strong> $B^A$ consiste en todas las funciones de $A$ a $B$. Si $|A| = m$ y $|B| = n$, entonces $|B^A| = n^m$ (para cada uno de los $m$ elementos de $A$, hay $n$ opciones en $B$). La notación exponencial es deliberada: la aritmética de conjuntos imita la aritmética de números.
+  </p>
+
+  <p>
+    El <strong>conjunto de dos elementos</strong> $2 = \{\text{true}, \text{false}\}$ tiene un papel especial. Los subconjuntos de $A$ corresponden biyectivamente con las funciones $A \to 2$: dada $S \subseteq A$, la <strong>función característica</strong> $\chi_S: A \to 2$ envía $a$ a $\text{true}$ si $a \in S$ y a $\text{false}$ si no. Por tanto, el <strong>power set</strong> (conjunto potencia) satisface $\mathscr{P}(A) \cong 2^A$.
+  </p>
+
+  <div class="example">
+    <strong>Concrete example — Arithmetic of sets</strong>
+    <p>Las leyes de la aritmética se reflejan en isomorfismos de conjuntos:</p>
+    $$A \times (B + C) \cong (A \times B) + (A \times C) \quad \text{(distributividad)}$$
+    $$A^{B+C} \cong A^B \times A^C$$
+    $$(A^B)^C \cong A^{B \times C}$$
+    <p>La última, por ejemplo, dice que una función de dos variables $(b, c) \mapsto a$ es lo mismo que una función que toma $c$ y devuelve una función de $b$ a $a$. En programación, esto se llama <strong>currying</strong>.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h3>Summary of set constructions</h3>
+  <!-- ============================================================ -->
+
+  <table>
+    <thead>
+      <tr><th>Construction</th><th>In sets</th><th>Programming analogy</th><th>Categorical role</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Product $A \times B$</td><td>Ordered pairs</td><td>Tuple, struct</td><td>Limit</td></tr>
+      <tr><td>Coproduct $A + B$</td><td>Disjoint union</td><td>Tagged union, Either</td><td>Colimit</td></tr>
+      <tr><td>Equalizer</td><td>$\{a \mid f(a) = g(a)\}$</td><td>Filter, WHERE</td><td>Limit</td></tr>
+      <tr><td>Coequalizer</td><td>Quotient $A/{\sim}$</td><td>GROUP BY, hash</td><td>Colimit</td></tr>
+      <tr><td>Pullback $A \times_C B$</td><td>$\{(a,b) \mid f(a) = g(b)\}$</td><td>SQL JOIN</td><td>Limit</td></tr>
+      <tr><td>$\emptyset$</td><td>Empty set</td><td><code>Never</code>, <code>Void</code></td><td>Initial object</td></tr>
+      <tr><td>$1$</td><td>Singleton</td><td><code>Unit</code>, <code>()</code></td><td>Terminal object</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    <strong>Observa el patrón:</strong> products, equalizers, y pullbacks son todos <strong>limits</strong>. Coproducts y coequalizers son <strong>colimits</strong>. En el Capítulo 5 veremos la definición unificada que los engloba a todos.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Section 3.2 — Small and Large Categories</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Ahora viene una cuestión que parece técnica pero es profundamente importante: <strong>no todas las colecciones de objetos matemáticos forman un conjunto</strong>. La colección de "todos los conjuntos" es demasiado grande para ser un conjunto en sí misma. Esto no es filosofía abstracta; tiene consecuencias prácticas para la teoría de categorías.
+  </p>
+
+  <h3>Why size matters</h3>
+
+  <p>
+    Recordemos el Teorema de Cantor: para todo conjunto $A$, se tiene $|A| &lt; |\mathscr{P}(A)|$. El power set siempre es estrictamente más grande. Esto significa que no existe un "conjunto de todos los conjuntos": si existiera un conjunto $S$ de todos los conjuntos, entonces $\mathscr{P}(S)$ sería un conjunto (y por tanto un elemento de $S$), pero $|\mathscr{P}(S)| > |S|$, contradicción.
+  </p>
+
+  <div class="definition">
+    <strong>Definition — Small, large, and locally small categories</strong>
+    <p>Usamos la palabra <strong>class</strong> (clase) informalmente para cualquier colección de objetos matemáticos. Una clase es <strong>small</strong> (pequeña) si es un conjunto, y <strong>large</strong> (grande) si no lo es.</p>
+    <ul>
+      <li>Una categoría $\mathscr{A}$ es <strong>small</strong> si la clase de todos sus morphisms es small (es un conjunto).</li>
+      <li>Una categoría $\mathscr{A}$ es <strong>locally small</strong> si para cada par de objetos $A, B$, la clase $\mathscr{A}(A, B)$ de morphisms de $A$ a $B$ es small. A $\mathscr{A}(A, B)$ se le llama el <strong>hom-set</strong>.</li>
+      <li>Una categoría es <strong>large</strong> si no es small.</li>
+    </ul>
+  </div>
+
+  <div class="example">
+    <strong>Examples of size classification</strong>
+    <ul>
+      <li>$\mathbf{Set}$ es <strong>large</strong> (la clase de todos los conjuntos no es un conjunto) pero <strong>locally small</strong> (las funciones de $A$ a $B$ forman un conjunto para cualesquiera $A$ y $B$ fijos).</li>
+      <li>$\mathbf{Grp}$, $\mathbf{Vect}_k$, $\mathbf{Ring}$, $\mathbf{Top}$ son todos large y locally small.</li>
+      <li>Cualquier grupo visto como categoría de un objeto es small (sus morphisms son los elementos del grupo, que forman un conjunto).</li>
+      <li>$\mathbf{Cat}$ (la categoría de categorías <em>small</em> y functors) es large pero locally small.</li>
+    </ul>
+  </div>
+
+  <p>
+    ¿Por qué importa esto? Porque más adelante (Capítulo 4) querremos hablar de functors como $\mathscr{A}(A, -)$, que envían un objeto $B$ al <em>conjunto</em> $\mathscr{A}(A, B)$. Para que esto sea un functor a $\mathbf{Set}$, necesitamos que $\mathscr{A}(A, B)$ sea realmente un conjunto, es decir, que $\mathscr{A}$ sea locally small. Sin local smallness, la maquinaria de representables no funciona.
+  </p>
+
+  <div class="remark">
+    <strong>Essentially small categories</strong>
+    <p>Una categoría es <strong>essentially small</strong> si es equivalente a una categoría small. Por ejemplo, la categoría de conjuntos <em>finitos</em> no es small (hay infinitos conjuntos finitos), pero se podría pensar que es "casi small". De hecho, $\mathbf{Set}$ no es ni siquiera essentially small (Proposición 3.2.8 de Leinster), porque la clase de clases de isomorfismo de conjuntos es large.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Section 3.3 — Historical Remarks</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Leinster dedica la sección final a explicar <em>por qué</em> su enfoque a la teoría de conjuntos es diferente del enfoque estándar (ZFC) y por qué esto importa para la teoría de categorías.
+  </p>
+
+  <h3>Cantor, Russell, and the crisis</h3>
+
+  <p>
+    Georg Cantor creó la teoría de conjuntos en el siglo XIX, demostrando que existen diferentes tamaños de infinito ($|\mathbb{N}| &lt; |\mathbb{R}|$). Pero su enfoque "ingenuo" llevó a la <strong>paradoja de Russell</strong>: si consideramos $R = \{x \mid x \notin x\}$ (el conjunto de todos los conjuntos que no se contienen a sí mismos), ¿está $R$ en $R$? Si sí, entonces no; si no, entonces sí. Contradicción.
+  </p>
+
+  <p>
+    Para resolver esto, Zermelo, Fraenkel y otros desarrollaron <strong>ZFC</strong> (Zermelo-Fraenkel with Choice), una axiomatización basada en <em>conjuntos y pertenencia</em> ($\in$). En ZFC, <em>todo</em> es un conjunto: los números, las funciones, las relaciones. El número 4 se codifica como el conjunto $\{\emptyset, \{\emptyset\}, \{\emptyset, \{\emptyset\}\}, \{\emptyset, \{\emptyset\}, \{\emptyset, \{\emptyset\}\}\}\}$.
+  </p>
+
+  <h3>The categorical alternative</h3>
+
+  <p>
+    Leinster señala varios problemas con el enfoque basado en pertenencia:
+  </p>
+  <ul>
+    <li>Pierde la noción de <strong>tipo</strong>: en ZFC tiene sentido preguntar "¿es $\pi \in \mathbb{Q}$?" o "¿es el grupo cíclico $\mathbb{Z}/5\mathbb{Z}$ un elemento de $\sqrt{2}$?" Preguntas absurdas que no deberían ser formulables.</li>
+    <li>Todo se reduce a conjuntos, perdiendo la estructura natural de los objetos matemáticos.</li>
+  </ul>
+
+  <p>
+    El enfoque categórico, en cambio, toma <strong>conjuntos y funciones</strong> (no conjuntos y pertenencia) como conceptos básicos. Se listan propiedades que $\mathbf{Set}$ debe satisfacer (tiene initial y terminal objects, products, equalizers, etc.) y se trabaja a partir de ahí. Este enfoque respeta los tipos y refleja mejor cómo los matemáticos realmente usan los conjuntos en la práctica.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy — Types vs. untyped</strong>
+    <p>La diferencia entre ZFC y el enfoque categórico es como la diferencia entre un lenguaje <strong>sin tipos</strong> (donde todo es un string o un número y puedes comparar cualquier cosa con cualquier cosa) y un lenguaje con <strong>tipos estrictos</strong> (donde <code>comparar(usuario, 42)</code> es un error de compilación, no una pregunta con respuesta "false"). El enfoque categórico es el sistema de tipos de las matemáticas.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Check Your Understanding</h2>
+  <!-- ============================================================ -->
+
+  <div class="quiz">
+    <p class="quiz-question">1. What is the product $\{a, b\} \times \{1, 2, 3\}$?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$\{a, b, 1, 2, 3\}$ (a set with 5 elements)</li>
+      <li data-correct="true">$\{(a,1), (a,2), (a,3), (b,1), (b,2), (b,3)\}$ (a set with 6 elements)</li>
+      <li data-correct="false">$\{(a,1), (b,2)\}$ (a set with 2 elements)</li>
+      <li data-correct="false">$\{a1, a2, a3, b1, b2, b3\}$ (concatenations)</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The product consists of all ordered pairs, one element from each set. With 2 elements in the first set and 3 in the second, we get 2 x 3 = 6 pairs."
+      data-incorrect="The product A x B consists of all ordered pairs (a, b) where a is from A and b is from B. It is NOT the union (that would give 5 elements), nor a pairing of corresponding elements. Every element of A is paired with every element of B, giving |A| x |B| pairs.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. If $A = \{1, 2\}$ and $B = \{2, 3\}$, how many elements does the coproduct $A + B$ have?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">3 (the union $\{1, 2, 3\}$)</li>
+      <li data-correct="true">4 (two copies of 2 are kept separate)</li>
+      <li data-correct="false">2 (the intersection $\{2\}$ plus one)</li>
+      <li data-correct="false">6 (the product)</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The coproduct (disjoint union) always has |A| + |B| elements. Even though both sets contain 2, the coproduct tags each copy with its source, so (2, left) and (2, right) are distinct. That gives 2 + 2 = 4 elements."
+      data-incorrect="The coproduct is the DISJOINT union, not the ordinary union. Each element keeps a tag indicating which set it came from. So even though 2 appears in both A and B, we get (2, left) and (2, right) as separate elements. The total is |A| + |B| = 2 + 2 = 4.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. Let $f, g: \{1,2,3,4\} \to \mathbb{Z}$ with $f(n) = n$ and $g(n) = 5 - n$. What is the equalizer of $f$ and $g$?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$\{1, 4\}$</li>
+      <li data-correct="false">$\{1, 2, 3, 4\}$</li>
+      <li data-correct="false">$\{3\}$</li>
+      <li data-correct="true">$\emptyset$ (no elements satisfy $f(n) = g(n)$)</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! We need n = 5 - n, which gives n = 5/2 = 2.5. Since 2.5 is not in {1,2,3,4}, no element satisfies f(n) = g(n), so the equalizer is empty."
+      data-incorrect="The equalizer is {a in A | f(a) = g(a)}. We need n = 5 - n, so 2n = 5, giving n = 2.5. Since 2.5 is not an integer (and not in {1,2,3,4}), no element satisfies the condition, so the equalizer is the empty set.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">4. The pullback of $A \xrightarrow{f} C \xleftarrow{g} B$ in $\mathbf{Set}$ can be described as...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">The set $A \cup B$</li>
+      <li data-correct="false">The image of $f$ intersected with the image of $g$</li>
+      <li data-correct="true">The subset $\{(a,b) \in A \times B \mid f(a) = g(b)\}$</li>
+      <li data-correct="false">The set of functions from $A$ to $B$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The pullback is exactly the set of pairs (a, b) from the product A x B where the two functions 'agree': f(a) = g(b). It combines the idea of product (take pairs) with the idea of equalizer (filter by a condition). This is why pullbacks are like SQL JOINs."
+      data-incorrect="The pullback A x_C B is the subset of A x B consisting of pairs (a, b) such that f(a) = g(b). Think of it as a product (all pairs) filtered by the condition that the two functions agree. This is exactly what a SQL JOIN ON does: match rows where a shared key is equal.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">5. The category $\mathbf{Set}$ is...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Small: the class of all sets is a set</li>
+      <li data-correct="false">Large and not locally small</li>
+      <li data-correct="true">Large but locally small: the collection of all sets is too big to be a set, but the functions from any fixed $A$ to any fixed $B$ do form a set</li>
+      <li data-correct="false">Essentially small: equivalent to a small category</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! By Cantor's theorem and Proposition 3.2.4, the class of isomorphism classes of sets is too large to be a set, so Set is large. But for any two fixed sets A and B, the functions from A to B form a set (this was one of our axioms in Section 3.1), so Set is locally small. Set is not essentially small either (Proposition 3.2.8)."
+      data-incorrect="Set is LARGE because the collection of all sets (up to isomorphism) is too big to be a set itself — Cantor's theorem guarantees there is no 'biggest' set. But it IS locally small: for any two specific sets A and B, the collection of functions from A to B forms a set. This distinction matters because locally small categories are where hom-sets and representable functors work.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">6. In the categorical approach to set theory, we take as basic concepts...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Sets and membership ($\in$), as in ZFC</li>
+      <li data-correct="true">Sets and functions (with composition), listing properties they satisfy</li>
+      <li data-correct="false">Classes and proper classes</li>
+      <li data-correct="false">Elements and subsets only</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! Leinster's approach takes sets and functions as the primitive concepts (rather than sets and membership). We list properties: composition is associative, there is a terminal set, products exist, etc. This approach respects types (you can't ask nonsensical questions like 'is pi an element of the number 7') and better reflects how mathematicians actually use sets."
+      data-incorrect="The categorical approach differs from ZFC by taking SETS AND FUNCTIONS as basic (not sets and membership). Instead of defining what a set 'is', we list the properties that sets and functions should have: composition is associative, there is an empty set, products exist, etc. This is more natural and avoids the type-confusion problems of ZFC (where everything is a set and you can ask absurd questions like 'is the cyclic group Z/5Z an element of sqrt(2)?').">
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>The Big Picture</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Este capítulo ha cubierto tres cosas que necesitarás para el resto del curso:
+  </p>
+  <ol>
+    <li><strong>Construcciones concretas en $\mathbf{Set}$</strong> (products, coproducts, equalizers, pullbacks) — estas reaparecerán como ejemplos de limits y colimits en el Capítulo 5.</li>
+    <li><strong>Cuestiones de tamaño</strong> (small vs. large, locally small) — necesarias para que los hom-sets y los representables funcionen correctamente en el Capítulo 4.</li>
+    <li><strong>Fundamentos</strong> — el enfoque categórico a la teoría de conjuntos, basado en funciones en lugar de pertenencia, que justifica por qué todo lo que hacemos en este curso tiene sentido.</li>
+  </ol>
+
+  <p>
+    En la próxima lección entraremos al Capítulo 4: los <strong>representable functors</strong>, que conectan la estructura interna de una categoría (sus hom-sets) con functors a $\mathbf{Set}$. La idea de que un elemento es una función $1 \to B$, y un subconjunto es una función $A \to 2$, son los primeros ejemplos de esta conexión.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Reading Assignment</h2>
+  <!-- ============================================================ -->
+
+  <div class="remark">
+    <strong>Primary source</strong>
+    <p>Lee del libro de Leinster:</p>
+    <ul>
+      <li><strong>Chapter 3</strong> (pp. 65-82):
+        <ul>
+          <li>Section 3.1 — Construcciones con conjuntos. Pon especial atención a products, sums, equalizers, y la discusión sobre el empty set y el one-element set como initial/terminal objects.</li>
+          <li>Section 3.2 — Small and large categories. Entiende las definiciones de small, locally small, y el Teorema de Cantor (3.2.2) que muestra que no existe un "conjunto más grande".</li>
+          <li>Section 3.3 — Historical remarks. Lectura opcional pero fascinante. Compara el enfoque ZFC con el categórico.</li>
+        </ul>
+      </li>
+    </ul>
+    <p><strong>Pon atención especial a:</strong> la propiedad universal del quotient (p. 70) y cómo los elementos son funciones $1 \to B$ (p. 67). Estas ideas anticipan el tema de representables.</p>
+    <p><strong>Que puedes leer por encima:</strong> las demostraciones de Cantor-Bernstein y la Proposición 3.2.4 si no te interesan los detalles técnicos. Lo importante es el resultado, no la prueba.</p>
+  </div>
+
+  <div class="ask-reminder">
+    ¿Algo no queda claro? Pregúntale a tu tutor — escribe tu pregunta en el chat y lo trabajamos juntos. Las construcciones de este capítulo son los bloques fundamentales para limits y colimits; vale la pena dominarlas antes de seguir adelante.
+  </div>
+
+  <div class="nav-links">
+    <a href="0007-adjunctions-initial-objects.html">&larr; Lecci&oacute;n 7: Adjunctions via Initial Objects</a>
+    <a href="0009-representables.html">Lecci&oacute;n 9: Representables &rarr;</a>
+  </div>
+
+  <style>
+    table { border-collapse: collapse; margin: 0.5rem 0; font-family: var(--sans); font-size: 0.9rem; }
+    td, th { padding: 0.4rem 0.8rem; vertical-align: top; border: 1px solid var(--border); }
+    th { background: var(--accent-light); text-align: left; }
+    td:first-child { white-space: nowrap; }
+  </style>
+</body>
+</html>

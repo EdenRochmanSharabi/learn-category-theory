@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lección 16 — The General Adjoint Functor Theorem</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});"></script>
+  <script defer src="../assets/quiz.js"></script>
+</head>
+<body>
+
+  <h1>Lección 16: The General Adjoint Functor Theorem</h1>
+  <p class="lesson-meta">
+    Leinster, <em>Basic Category Theory</em> — Appendix (pp. 171-173) + Further Reading (pp. 174-176)<br>
+    Reference: <a href="../reference/glossary.html">Glossary</a>
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>El gran final: cuándo existe un adjunto</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Hemos llegado a la última lección del curso. A lo largo de 15 lecciones, construimos todo un edificio conceptual: categorías, functores, transformaciones naturales, propiedades universales, representabilidad, límites, colímites, y adjunciones. Ahora coronamos el edificio con el <strong>General Adjoint Functor Theorem</strong> (GAFT) — el teorema que nos dice <em>exactamente cuándo un funtor tiene un adjunto izquierdo</em>.
+  </p>
+
+  <p>
+    <strong>¿Por qué importa?</strong> Recordemos que las adjunciones están en todas partes: el funtor libre y el de olvido entre grupos y conjuntos, los productos y exponenciales, los límites y las diagonales. Cada vez que encontramos una adjunción, obtenemos gratis toda una cascada de consecuencias: preservación de límites o colímites, propiedades universales, isomorfismos naturales de hom-sets. El GAFT es el teorema que convierte la pregunta "¿existe un adjunto izquierdo?" de una búsqueda potencialmente infinita en una verificación de condiciones concretas.
+  </p>
+
+  <div class="remark">
+    <strong>Analogía con programación/AI</strong>
+    <p>Piensa en el GAFT como un <strong>teorema de factibilidad</strong> para un problema de optimización. En machine learning, antes de entrenar un modelo, quieres saber: ¿existe una solución óptima? ¿El mínimo de la función de pérdida se alcanza, o se escapa al infinito? El GAFT hace exactamente esto para las adjunciones: te dice "sí, el adjunto óptimo existe" cuando se cumplen ciertas condiciones verificables.</p>
+    <p>La <strong>solution set condition</strong> (que veremos enseguida) es como tener un <strong>espacio de búsqueda finito</strong>: no necesitas buscar entre infinitos candidatos, basta con verificar un conjunto manejable. Es la diferencia entre buscar una aguja en un pajar infinito y saber que la aguja está en uno de un número finito de fardos.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Recapitulación: lo que sabemos hasta ahora</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Antes de enunciar el GAFT, necesitamos recordar los ingredientes clave que lo hacen funcionar. Todos vienen de lecciones anteriores:
+  </p>
+
+  <h3>Adjunciones y preservación de límites</h3>
+  <p>
+    En la Lección 15 vimos el Theorem 6.3.1: si $F \dashv G$ es una adjunción (con $F: \mathscr{A} \to \mathscr{B}$ y $G: \mathscr{B} \to \mathscr{A}$), entonces $G$ preserva límites y $F$ preserva colímites. Esto nos da la implicación "fácil" del GAFT:
+  </p>
+  $$G \text{ tiene adjunto izquierdo} \implies G \text{ preserva límites.}$$
+  <p>
+    La pregunta difícil — y la razón de ser del GAFT — es la implicación inversa: ¿cuándo la preservación de límites <em>garantiza</em> la existencia de un adjunto izquierdo?
+  </p>
+
+  <h3>Categorías completas y localmente pequeñas</h3>
+  <p>
+    Una categoría $\mathscr{B}$ es <strong>complete</strong> si tiene todos los límites (pequeños). Es <strong>locally small</strong> si para cada par de objetos $B, B'$, la colección de morfismos $\mathscr{B}(B, B')$ es un conjunto (no una clase propia). Estas condiciones son naturales: todas las categorías de álgebras habituales ($\mathbf{Set}$, $\mathbf{Grp}$, $\mathbf{Ring}$, $\mathbf{Vect}_k$, ...) las satisfacen.
+  </p>
+
+  <h3>Comma categories y objetos iniciales</h3>
+  <p>
+    Dado un funtor $G: \mathscr{B} \to \mathscr{A}$ y un objeto $A \in \mathscr{A}$, la <strong>comma category</strong> $(A \Rightarrow G)$ tiene:
+  </p>
+  <ul>
+    <li><strong>Objetos:</strong> pares $(B, f)$ donde $B \in \mathscr{B}$ y $f: A \to G(B)$ es un morfismo en $\mathscr{A}$.</li>
+    <li><strong>Morfismos:</strong> de $(B, f)$ a $(B', f')$, un morfismo $h: B \to B'$ en $\mathscr{B}$ tal que $G(h) \circ f = f'$.</li>
+  </ul>
+  <p>
+    Por Corollary 2.3.7 del libro, $G$ tiene adjunto izquierdo si y solo si cada comma category $(A \Rightarrow G)$ tiene un <strong>objeto inicial</strong>. Este objeto inicial es precisamente el par $(F(A), \eta_A)$ donde $F$ es el adjunto izquierdo y $\eta_A: A \to GF(A)$ es la unidad de la adjunción.
+  </p>
+
+  <div class="remark">
+    <strong>Recordatorio: ¿por qué objetos iniciales?</strong>
+    <p>Un objeto inicial en $(A \Rightarrow G)$ es un par $(B_0, f_0: A \to G(B_0))$ tal que para cualquier otro par $(B, f: A \to G(B))$, existe un <em>único</em> morfismo $h: B_0 \to B$ en $\mathscr{B}$ con $G(h) \circ f_0 = f$. Esto es exactamente la propiedad universal que define al adjunto izquierdo: $f_0 = \eta_A$ es la unidad, y $h$ es el morfismo "adjunto transpuesto" de $f$. Así, encontrar el adjunto izquierdo se reduce a encontrar objetos iniciales en cada comma category.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>La condición del conjunto solución</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    El ingrediente clave que hace funcionar al GAFT es una condición de "tamaño" que permite reducir un límite potencialmente grande a uno pequeño:
+  </p>
+
+  <div class="definition">
+    <strong>Definition 6.3.9 (Weakly initial set)</strong>
+    <p>Sea $\mathscr{C}$ una categoría. Un <strong>weakly initial set</strong> (conjunto débilmente inicial) en $\mathscr{C}$ es un conjunto $\mathbf{S}$ de objetos de $\mathscr{C}$ con la propiedad de que para todo objeto $C \in \mathscr{C}$, existe algún $S \in \mathbf{S}$ y un morfismo $S \to C$.</p>
+  </div>
+
+  <p>
+    Nota las dos diferencias cruciales con un objeto inicial:
+  </p>
+  <ul>
+    <li>Un objeto inicial es un <em>único</em> objeto con <em>exactamente un</em> morfismo hacia cualquier otro. Un weakly initial set es un <em>conjunto</em> de objetos, y solo pide que <em>exista al menos un</em> morfismo.</li>
+    <li>La palabra "set" (conjunto) es esencial: $\mathbf{S}$ debe ser un conjunto, no una clase propia. Este es el requisito de tamaño que hace que todo funcione.</li>
+  </ul>
+
+  <div class="remark">
+    <strong>Analogía: weakly initial set como "muestreo representativo"</strong>
+    <p>Imagina que quieres cubrir todo un espacio de estados posibles. Un weakly initial set es como tener un <strong>conjunto finito de semillas</strong> (seeds) desde las cuales puedes alcanzar cualquier estado. En un algoritmo de búsqueda, no necesitas empezar desde todos los puntos posibles — basta con un conjunto representativo de puntos de partida desde los cuales puedes llegar a cualquier lugar. Eso es exactamente lo que hace un weakly initial set: es un "muestreo" manejable que cubre toda la categoría.</p>
+  </div>
+
+  <p>
+    En el contexto del GAFT, la <strong>solution set condition</strong> dice que para cada $A \in \mathscr{A}$, la comma category $(A \Rightarrow G)$ tiene un weakly initial set. Esto es lo que Leinster llama la condición clave del teorema.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Enunciado del GAFT</h2>
+  <!-- ============================================================ -->
+
+  <div class="definition">
+    <strong>Theorem 6.3.10 (General Adjoint Functor Theorem)</strong>
+    <p>Sea $\mathscr{A}$ una categoría, $\mathscr{B}$ una categoría completa, y $G: \mathscr{B} \to \mathscr{A}$ un funtor. Supongamos que $\mathscr{B}$ es localmente pequeña y que para cada $A \in \mathscr{A}$, la categoría $(A \Rightarrow G)$ tiene un weakly initial set. Entonces:</p>
+    $$G \text{ tiene adjunto izquierdo} \iff G \text{ preserva límites.}$$
+  </div>
+
+  <p>
+    Desglosemos las hipótesis:
+  </p>
+  <ol>
+    <li><strong>$\mathscr{B}$ es completa:</strong> tiene todos los límites pequeños. Esto nos da la "materia prima" para construir el adjunto.</li>
+    <li><strong>$\mathscr{B}$ es localmente pequeña:</strong> los hom-sets son conjuntos. Esto es una condición técnica de tamaño.</li>
+    <li><strong>La solution set condition:</strong> para cada $A \in \mathscr{A}$, la comma category $(A \Rightarrow G)$ tiene un weakly initial set. Esto es la condición verificable que "domestica" la posible enormidad de $(A \Rightarrow G)$.</li>
+  </ol>
+
+  <p>
+    La implicación $(\Rightarrow)$ es el Theorem 6.3.1 que ya conocemos. La implicación $(\Leftarrow)$ es la que se demuestra en el Apéndice. Veamos las ideas clave.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Ideas clave de la demostración</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    La demostración del GAFT en el Apéndice es elegante y se reduce a dos lemas y un argumento final corto. La estructura es:
+  </p>
+
+  <h3>Paso 1: El caso especial — categorías con weakly initial sets tienen objetos iniciales</h3>
+
+  <div class="definition">
+    <strong>Lemma A.1</strong>
+    <p>Sea $\mathscr{C}$ una categoría completa y localmente pequeña con un weakly initial set. Entonces $\mathscr{C}$ tiene un objeto inicial.</p>
+  </div>
+
+  <p>
+    <strong>¿Por qué es esto el corazón del GAFT?</strong> Porque si la comma category $(A \Rightarrow G)$ tiene un objeto inicial, entonces $G$ tiene adjunto izquierdo (por Corollary 2.3.7). Así que todo se reduce a demostrar que $(A \Rightarrow G)$ tiene un objeto inicial — y el Lemma A.1 nos dice exactamente cuándo eso ocurre.
+  </p>
+
+  <p>
+    La idea de la demostración del Lemma A.1 es hermosa. Viene de pensar primero en el caso de <strong>posets</strong>:
+  </p>
+
+  <div class="remark">
+    <strong>Intuición desde los posets</strong>
+    <p>En un poset completo $\mathbf{B}$ (un conjunto ordenado con todos los ínfimos), el elemento mínimo se puede obtener como el ínfimo de <em>todos</em> los elementos: $\bigwedge_{b \in \mathbf{B}} b$. Pero si el poset es grande, este ínfimo podría no existir como límite "pequeño".</p>
+    <p>El truco del GAFT es: si tienes un <strong>subconjunto</strong> $\mathbf{S}$ weakly initial, no necesitas tomar el ínfimo de todo $\mathbf{B}$ — basta con tomar el ínfimo de $\mathbf{S}$, que es un límite pequeño (porque $\mathbf{S}$ es un conjunto). El resultado es el mismo elemento mínimo.</p>
+  </div>
+
+  <p>
+    En la demostración general (no solo para posets), el argumento funciona así:
+  </p>
+  <ol>
+    <li>Sea $\mathbf{S}$ un weakly initial set de $\mathscr{C}$. Como $\mathbf{S}$ es un conjunto y $\mathscr{C}$ es localmente pequeña, podemos tomar un <strong>límite</strong> (un cono límite) sobre la inclusión $\mathbf{S} \hookrightarrow \mathscr{C}$. Llamemos $0$ al vértice de este cono, con proyecciones $p_S: 0 \to S$ para cada $S \in \mathbf{S}$.</li>
+    <li>Para demostrar que $0$ es inicial, tomamos cualquier $C \in \mathscr{C}$. Como $\mathbf{S}$ es weakly initial, existe algún $S \in \mathbf{S}$ con un morfismo $j: S \to C$, y el cono nos da $p_S: 0 \to S$. Componiendo, obtenemos $j \circ p_S: 0 \to C$. Esto da la <strong>existencia</strong>.</li>
+    <li>Para la <strong>unicidad</strong>, dados dos morfismos $f, g: 0 \to C$, formamos su <strong>equalizer</strong> $E \xrightarrow{i} 0$ (que existe porque $\mathscr{C}$ es completa). Como $\mathbf{S}$ es weakly initial, existe algún $S' \in \mathbf{S}$ con un morfismo $h: S' \to E$. Entonces $i \circ h \circ p_{S'}: 0 \to 0$ es una composición que, por las propiedades del cono límite, debe ser la identidad $1_0$. Esto implica que $i$ es una retracción, lo cual fuerza $f = g$.</li>
+  </ol>
+
+  <h3>Paso 2: Las comma categories heredan completitud</h3>
+
+  <div class="definition">
+    <strong>Lemma A.2</strong>
+    <p>Si $G: \mathscr{B} \to \mathscr{A}$ preserva límites, entonces el funtor de proyección $P_A: (A \Rightarrow G) \to \mathscr{B}$ crea límites. En particular, si $\mathscr{B}$ es completa, entonces $(A \Rightarrow G)$ también lo es.</p>
+  </div>
+
+  <p>
+    Esto dice que la completitud de $\mathscr{B}$ se "transmite" a cada comma category $(A \Rightarrow G)$, siempre que $G$ preserve límites. Es una consecuencia directa de que los límites en la comma category se calculan "proyectando" a $\mathscr{B}$.
+  </p>
+
+  <h3>Paso 3: La demostración final del GAFT</h3>
+
+  <p>
+    Con estos dos lemas, la demostración del GAFT ocupa tres líneas:
+  </p>
+  <ol>
+    <li>Por Corollary 2.3.7, basta demostrar que $(A \Rightarrow G)$ tiene un objeto inicial para cada $A \in \mathscr{A}$.</li>
+    <li>Por Lemma A.2, como $G$ preserva límites y $\mathscr{B}$ es completa, $(A \Rightarrow G)$ es completa. También es localmente pequeña (porque $\mathscr{B}$ lo es).</li>
+    <li>Por hipótesis, $(A \Rightarrow G)$ tiene un weakly initial set. Por Lemma A.1, tiene un objeto inicial.</li>
+  </ol>
+
+  <div class="remark">
+    <strong>La belleza de la estructura</strong>
+    <p>Observa cómo el teorema combina elegantemente tres ideas independientes: (1) las adjunciones se caracterizan por objetos iniciales en comma categories, (2) un weakly initial set + completitud + local smallness implica la existencia de un objeto inicial, y (3) la completitud se hereda de $\mathscr{B}$ a las comma categories cuando $G$ preserva límites. Cada pieza encaja perfectamente, como piezas de un rompecabezas.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Aplicaciones del GAFT</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    El GAFT no es un teorema abstracto sin consecuencias prácticas. Al contrario: es la herramienta principal para demostrar que ciertos funtores tienen adjuntos izquierdos. Aquí van las aplicaciones más importantes:
+  </p>
+
+  <h3>1. Existencia de álgebras libres</h3>
+
+  <p>
+    El Example 6.3.11 del libro es probablemente la aplicación más importante. Para cualquier categoría de álgebras $\mathscr{B}$ (como $\mathbf{Grp}$, $\mathbf{Ring}$, $\mathbf{Vect}_k$, ...), el funtor de olvido $U: \mathscr{B} \to \mathbf{Set}$ satisface:
+  </p>
+  <ul>
+    <li>$\mathscr{B}$ es completa (tiene todos los límites).</li>
+    <li>$U$ preserva límites (los límites en categorías de álgebras se calculan "en el conjunto subyacente").</li>
+    <li>$\mathscr{B}$ es localmente pequeña.</li>
+    <li>Para cada conjunto $A$, la comma category $(A \Rightarrow U)$ tiene un weakly initial set (verificable con un argumento de aritmética cardinal).</li>
+  </ul>
+  <p>
+    Por el GAFT, $U$ tiene adjunto izquierdo $F$. Este $F$ es el <strong>funtor libre</strong>: $F(A)$ es el grupo libre, el anillo libre, o el espacio vectorial libre sobre el conjunto $A$.
+  </p>
+
+  <div class="remark">
+    <strong>¿Por qué es esto tan útil?</strong>
+    <p>Sin el GAFT, para construir el grupo libre $F(A)$ sobre un conjunto $A$, tendrías que:</p>
+    <ol>
+      <li>Definir explícitamente el conjunto de "expresiones formales" como $x^{-1}yx^2zy^{-3}$ con $x, y, z \in A$.</li>
+      <li>Definir una relación de equivalencia (para que $x^{-2}x^3y$ sea equivalente a $xy$).</li>
+      <li>Tomar el cociente por esa relación.</li>
+      <li>Definir la operación de grupo.</li>
+      <li>Verificar los axiomas de grupo.</li>
+      <li>Verificar la propiedad universal.</li>
+    </ol>
+    <p>Con el GAFT, basta verificar las cuatro condiciones de arriba, y la existencia del grupo libre sale automáticamente. El precio es que no obtienes una descripción <em>explícita</em> de $F(A)$, solo sabes que existe. Pero en muchos contextos, saber que existe es suficiente.</p>
+  </div>
+
+  <div class="remark">
+    <strong>Analogía con programación</strong>
+    <p>En programación, esto es como la diferencia entre una <strong>demostración constructiva</strong> y una <strong>demostración existencial</strong>. El GAFT es existencial: te dice que existe una función $F$ que satisface cierta especificación (la propiedad universal), sin darte el código. Es como saber que un algoritmo óptimo <em>existe</em> sin conocer su implementación. A veces eso basta — por ejemplo, cuando lo que necesitas es saber que cierta operación es posible, no necesariamente ejecutarla.</p>
+  </div>
+
+  <h3>2. Adjuntos entre categorías de álgebras</h3>
+
+  <p>
+    El Example 6.3.12 generaliza lo anterior. El GAFT garantiza que los funtores de olvido entre categorías de álgebras tienen adjuntos izquierdos:
+  </p>
+  $$\mathbf{Ab} \to \mathbf{Grp}, \quad \mathbf{Grp} \to \mathbf{Mon}, \quad \mathbf{Ring} \to \mathbf{Mon}, \quad \mathbf{Vect}_\mathbb{C} \to \mathbf{Vect}_\mathbb{R}.$$
+  <p>
+    El adjunto izquierdo de $\mathbf{Ab} \to \mathbf{Grp}$ es la <strong>abelianización</strong>: toma un grupo y lo convierte en su "mejor aproximación abeliana". El adjunto izquierdo de $\mathbf{Grp} \to \mathbf{Mon}$ construye el <strong>grupo libre sobre un monoide</strong> (invertir formalmente los elementos). Todos estos existen gracias al GAFT.
+  </p>
+  <p>
+    Esto es notable porque $\mathbf{Set}$ puede verse como un caso degenerado de "categoría de álgebras": un conjunto es un álgebra sin operaciones y sin ecuaciones. Así que el caso de $U: \mathscr{B} \to \mathbf{Set}$ y el caso de funtores entre categorías de álgebras son realmente el mismo fenómeno.
+  </p>
+
+  <h3>3. El SAFT: una variante más fuerte</h3>
+
+  <p>
+    El <strong>Special Adjoint Functor Theorem</strong> (SAFT, Theorem 6.3.13) es una variante que elimina la solution set condition por completo, a cambio de pedir condiciones más fuertes sobre las categorías (como local smallness para ambas y "ciertas condiciones adicionales" sobre $\mathscr{B}$). Su aplicación clásica es la <strong>compactificación de Stone-Cech</strong>: el funtor de olvido $U: \mathbf{CptHff} \to \mathbf{Top}$ (de espacios compactos Hausdorff a espacios topológicos) tiene un adjunto izquierdo $F$ que convierte cualquier espacio en su compactificación.
+  </p>
+  <p>
+    Una ventaja del SAFT es que su demostración da una fórmula bastante explícita para el adjunto izquierdo, a diferencia del GAFT que es puramente existencial.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>El GAFT en contexto: el mapa completo del libro</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Hemos terminado todo el contenido del libro de Leinster. Miremos hacia atrás y veamos cómo encaja todo:
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Capítulo</th><th>Conceptos clave</th><th>Idea central</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>Categories, functors, natural transformations</td>
+        <td>El lenguaje básico: objetos, flechas, y mapas entre mundos matemáticos</td>
+      </tr>
+      <tr>
+        <td><strong>2</strong></td>
+        <td>Adjunctions</td>
+        <td>Pares de funtores "óptimos" el uno para el otro — la relación más importante en category theory</td>
+      </tr>
+      <tr>
+        <td><strong>3</strong></td>
+        <td>Interlude on sets</td>
+        <td>Los fundamentos conjuntistas que necesitamos para hablar de tamaño (small vs. large)</td>
+      </tr>
+      <tr>
+        <td><strong>4</strong></td>
+        <td>Representables, Yoneda lemma</td>
+        <td>Un objeto queda determinado por sus relaciones con todos los demás — el lema más profundo del curso</td>
+      </tr>
+      <tr>
+        <td><strong>5</strong></td>
+        <td>Limits</td>
+        <td>Construcciones universales (productos, equalizadores, pullbacks) unificadas bajo un solo concepto</td>
+      </tr>
+      <tr>
+        <td><strong>6</strong></td>
+        <td>Adjoints, representables and limits</td>
+        <td>Todo se conecta: las adjunciones preservan límites, los representables preservan límites, y el GAFT dice cuándo existe una adjunción</td>
+      </tr>
+      <tr>
+        <td><strong>App.</strong></td>
+        <td>Proof of GAFT</td>
+        <td>El clímax: condiciones concretas y verificables para la existencia de adjuntos</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    El hilo conductor de todo el libro es la <strong>propiedad universal</strong>: definir objetos no por su estructura interna, sino por cómo se relacionan con los demás. El GAFT es la culminación de esta idea: nos dice que si un funtor "respeta" las construcciones universales (preserva límites) y cumple una condición de tamaño, entonces el propio funtor es parte de una adjunción — la relación universal por excelencia.
+  </p>
+
+  <blockquote>
+    "The price to be paid is that GAFT does not give us an explicit description of free groups (or left adjoints more generally)."
+    <br>— Leinster, p. 163
+  </blockquote>
+
+  <!-- ============================================================ -->
+  <h2>Check Your Understanding</h2>
+  <!-- ============================================================ -->
+
+  <div class="quiz">
+    <p class="quiz-question">1. ¿Cuál es la implicación "fácil" del GAFT (que no necesita la solution set condition)?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$G$ preserva límites $\implies$ $G$ tiene adjunto izquierdo</li>
+      <li data-correct="true">$G$ tiene adjunto izquierdo $\implies$ $G$ preserva límites</li>
+      <li data-correct="false">$G$ preserva colímites $\implies$ $G$ tiene adjunto derecho</li>
+      <li data-correct="false">$G$ tiene adjunto derecho $\implies$ $G$ preserva colímites</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correcto. Esto es el Theorem 6.3.1: todo funtor con adjunto izquierdo preserva límites, sin ninguna condición adicional."
+      data-incorrect="La implicación fácil es: si G tiene adjunto izquierdo, entonces G preserva límites. Esto es el Theorem 6.3.1, y se demuestra usando la cadena de isomorfismos naturales con los hom-sets. No necesita ninguna hipótesis extra.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. Un weakly initial set en una categoría $\mathscr{C}$ es...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Un único objeto con exactamente un morfismo a cada otro objeto</li>
+      <li data-correct="false">Un conjunto de objetos tales que todo morfismo de $\mathscr{C}$ pasa a través de alguno de ellos</li>
+      <li data-correct="true">Un conjunto $\mathbf{S}$ de objetos tal que para todo $C \in \mathscr{C}$, existe algún $S \in \mathbf{S}$ y un morfismo $S \to C$</li>
+      <li data-correct="false">Una clase de objetos sin ninguna restricción de tamaño</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correcto. Un weakly initial set es un conjunto (no una clase) de objetos que 'cubren' toda la categoría: desde alguno de ellos puedes llegar a cualquier objeto. No se pide unicidad del morfismo."
+      data-incorrect="Un weakly initial set es un conjunto S de objetos tal que para todo C en la categoría, existe algún S en S con un morfismo S a C. Es 'débil' porque no pide unicidad del morfismo, y es un 'conjunto' porque la restricción de tamaño es crucial.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. ¿Cuáles son las tres hipótesis del GAFT (además de que $G$ preserve límites)?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$\mathscr{A}$ completa, $\mathscr{B}$ localmente pequeña, $G$ fiel</li>
+      <li data-correct="true">$\mathscr{B}$ completa, $\mathscr{B}$ localmente pequeña, $(A \Rightarrow G)$ tiene weakly initial set para cada $A$</li>
+      <li data-correct="false">$\mathscr{A}$ y $\mathscr{B}$ ambas completas, $G$ pleno y fiel</li>
+      <li data-correct="false">$\mathscr{B}$ localmente pequeña, $G$ preserva colímites, $\mathscr{A}$ tiene objeto inicial</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correcto. Las tres hipótesis son: (1) B completa, (2) B localmente pequeña, y (3) la solution set condition (cada comma category (A => G) tiene un weakly initial set). Con estas tres más la preservación de límites, el GAFT garantiza la existencia del adjunto izquierdo."
+      data-incorrect="Las hipótesis del GAFT son: B completa (tiene todos los límites), B localmente pequeña (hom-sets son conjuntos), y la solution set condition (cada comma category (A => G) tiene un weakly initial set). No se pide nada sobre completitud de A, ni que G sea fiel o pleno.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">4. ¿Cuál es el papel del Lemma A.1 en la demostración del GAFT?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Demuestra que todo funtor entre categorías completas preserva límites</li>
+      <li data-correct="true">Demuestra que una categoría completa, localmente pequeña, con weakly initial set, tiene un objeto inicial</li>
+      <li data-correct="false">Construye explícitamente el adjunto izquierdo como un colímite</li>
+      <li data-correct="false">Demuestra que las comma categories siempre son completas</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correcto. El Lemma A.1 es el corazón técnico del GAFT. Dice que las tres condiciones juntas (completa + localmente pequeña + weakly initial set) son suficientes para garantizar un objeto inicial. Luego se aplica a las comma categories (A => G)."
+      data-incorrect="El Lemma A.1 dice: si una categoría es completa, localmente pequeña, y tiene un weakly initial set, entonces tiene un objeto inicial. Este es el resultado técnico clave, porque tener objeto inicial en (A => G) es equivalente a tener adjunto izquierdo.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">5. El GAFT garantiza que el funtor de olvido $U: \mathbf{Grp} \to \mathbf{Set}$ tiene adjunto izquierdo. ¿Qué es este adjunto izquierdo?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">El funtor que asigna a cada conjunto su grupo de permutaciones</li>
+      <li data-correct="true">El funtor de grupo libre: asigna a cada conjunto $A$ el grupo libre $F(A)$ generado por $A$</li>
+      <li data-correct="false">El funtor que asigna a cada conjunto el grupo trivial</li>
+      <li data-correct="false">El funtor que olvida la estructura de grupo</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correcto. El adjunto izquierdo del funtor de olvido U: Grp -> Set es el funtor de grupo libre F. Para un conjunto A, F(A) es el grupo libre sobre A: sus elementos son 'palabras' formadas por elementos de A y sus inversas, módulo las relaciones de grupo. El GAFT demuestra que F existe sin necesidad de construirlo explícitamente."
+      data-incorrect="El adjunto izquierdo del funtor de olvido U: Grp -> Set es el funtor de grupo libre F. Para un conjunto A, F(A) es el grupo libre generado por A. La adjunción F |- U dice que dar un homomorfismo F(A) -> G es lo mismo que dar una función A -> U(G): los mapas desde el grupo libre se determinan por lo que hacen a los generadores.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">6. ¿Cuál es la diferencia principal entre el GAFT y el SAFT (Special Adjoint Functor Theorem)?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">El SAFT se aplica a categorías más generales que el GAFT</li>
+      <li data-correct="true">El SAFT elimina la solution set condition pero requiere condiciones más fuertes sobre las categorías</li>
+      <li data-correct="false">El SAFT demuestra la existencia de adjuntos derechos, no izquierdos</li>
+      <li data-correct="false">El GAFT solo funciona para categorías de conjuntos</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correcto. El SAFT tiene hipótesis más restrictivas sobre las categorías (por ejemplo, condiciones de 'well-poweredness' y generadores), pero a cambio no necesita verificar la solution set condition para cada objeto. Es menos general pero más fácil de aplicar cuando sus hipótesis se cumplen."
+      data-incorrect="El SAFT elimina la necesidad de verificar la solution set condition, que a veces requiere argumentos de aritmética cardinal delicados. A cambio, pide condiciones más fuertes sobre las categorías involucradas. Es menos ampliamente aplicable que el GAFT, pero cuando se aplica, es más conveniente.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">7. En la demostración del Lemma A.1, ¿cómo se demuestra la unicidad del morfismo desde el objeto inicial?</p>
+    <ul class="quiz-options">
+      <li data-correct="true">Usando equalizers: si hay dos morfismos $f, g: 0 \to C$, su equalizer hereda un morfismo desde el weakly initial set, forzando $f = g$</li>
+      <li data-correct="false">Usando el lema de Yoneda directamente</li>
+      <li data-correct="false">Por inducción sobre la estructura de la categoría</li>
+      <li data-correct="false">No se demuestra unicidad; por eso se llama "weakly" initial</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correcto. Dados f, g: 0 -> C, formamos el equalizer E de f y g. Como S es weakly initial, existe un S' en S con un morfismo a E. Usando que el cono límite envía 0 -> S' -> E -> 0 con las propiedades correctas, se concluye que la inclusión i: E -> 0 satisface ihp_S = 1_0, lo cual fuerza f = g."
+      data-incorrect="La unicidad se demuestra usando equalizers. Dados dos morfismos f, g: 0 -> C, se forma el equalizer E y se usa que S es weakly initial para obtener un morfismo desde algún S' a E. Las propiedades del cono límite fuerzan entonces que f = g. Nota: el weakly initial set es una hipótesis, pero el objeto 0 que se construye resulta ser genuinamente inicial (no débilmente).">
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Felicitaciones: has completado el libro</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Si has llegado hasta aquí, has recorrido todo <em>Basic Category Theory</em> de Tom Leinster. Esto no es poca cosa. Recapitulemos lo que has aprendido:
+  </p>
+
+  <ul>
+    <li><strong>Un nuevo lenguaje</strong>: categorías, funtores, transformaciones naturales — el vocabulario para hablar de estructura matemática en su forma más pura.</li>
+    <li><strong>Adjunciones</strong>: la relación más importante y ubicua en las matemáticas, que conecta "construcción libre" con "olvido de estructura".</li>
+    <li><strong>El lema de Yoneda</strong>: posiblemente el resultado más profundo — un objeto queda completamente determinado por cómo se relaciona con todos los demás.</li>
+    <li><strong>Límites y colímites</strong>: la unificación de productos, equalizadores, pullbacks, coproductos, coequalizers y pushouts bajo un solo concepto.</li>
+    <li><strong>Representabilidad</strong>: la conexión entre funtores y objetos, que hace que las propiedades universales sean computables.</li>
+    <li><strong>El GAFT</strong>: condiciones concretas para saber cuándo un adjunto existe, cerrando el círculo.</li>
+  </ul>
+
+  <p>
+    Estas ideas no son solo teoría pura. Aparecen en:
+  </p>
+  <ul>
+    <li><strong>Programación funcional</strong>: monads (que son monoides en una categoría de endofuntores), tipos algebraicos, recursion esquemas.</li>
+    <li><strong>Bases de datos</strong>: las migraciones de esquemas son funtores, y las adjunciones modelan las operaciones de query.</li>
+    <li><strong>Lógica</strong>: los cuantificadores $\exists$ y $\forall$ son adjuntos izquierdo y derecho de la sustitución.</li>
+    <li><strong>Topología algebraica</strong>: el funtor de grupo fundamental $\pi_1$ es un caso especial del marco categórico general.</li>
+    <li><strong>Física</strong>: las TQFT (topological quantum field theories) son funtores de categorías de cobordismos a categorías de espacios vectoriales.</li>
+  </ul>
+
+  <!-- ============================================================ -->
+  <h2>¿Qué sigue? — Lecturas recomendadas</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    El libro de Leinster es intencionalmente breve. Hay muchos temas importantes que quedan fuera. Aquí van las recomendaciones del propio Leinster para continuar tu camino, junto con algunas notas sobre por qué cada recurso es valioso:
+  </p>
+
+  <h3>El clásico</h3>
+  <div class="remark">
+    <p><strong>Saunders Mac Lane, <em>Categories for the Working Mathematician</em></strong> (Springer, 1971; segunda edición 1998).</p>
+    <p>Es el libro fundacional, escrito por uno de los creadores de la teoría de categorías. Cubre temas que Leinster omite: <strong>monads</strong> (una formalización de la idea de "teoría algebraica"), <strong>categorías monoidales</strong> (categorías con un producto tensorial), <strong>2-categorías</strong>, <strong>categorías abelianas</strong>, <strong>ends</strong> (una generalización elegante de los límites), y <strong>extensiones de Kan</strong> (el capítulo final se titula, con humor, "All concepts are Kan extensions").</p>
+  </div>
+
+  <h3>Para conexiones con lógica</h3>
+  <div class="remark">
+    <p><strong>Steve Awodey, <em>Category Theory</em></strong> (Oxford University Press, 2010).</p>
+    <p>Similar en nivel a Leinster pero más largo. Tiene un capítulo completo sobre <strong>categorías cartesian closed</strong> y cubre la teoría de <strong>monads</strong>. Particularmente fuerte en las conexiones entre category theory y lógica.</p>
+  </div>
+
+  <h3>Videos introductorios</h3>
+  <div class="remark">
+    <p><strong>Eugenia Cheng y Simon Willerton, <em>The Catsters</em></strong> (YouTube, 2007-2010).</p>
+    <p>Una biblioteca de 75 videos de 10 minutos cada uno. Además de los temas del libro, cubren monads, categorías enriquecidas, diagramas de cuerdas, y otros temas avanzados. Excelente para reforzar la intuición visual.</p>
+  </div>
+
+  <h3>Para inspiración</h3>
+  <div class="remark">
+    <p><strong>Saunders Mac Lane, <em>Mathematics: Form and Function</em></strong> (Springer, 1986).</p>
+    <p>Un recorrido por gran parte de las matemáticas puras y aplicadas desde una perspectiva categórica. Más filosófico que técnico.</p>
+    <p><strong>F. William Lawvere y Stephen H. Schanuel, <em>Conceptual Mathematics: A First Introduction to Categories</em></strong> (Cambridge, 1997).</p>
+    <p>Category theory para estudiantes de secundaria, con diálogos de aula. Un experimento pedagógico fascinante.</p>
+  </div>
+
+  <h3>Para profundizar</h3>
+  <div class="remark">
+    <p><strong>Francis Borceux, <em>Handbook of Categorical Algebra, Volumes 1-3</em></strong> (Cambridge, 1994).</p>
+    <p>La referencia enciclopédica. Cubre fibraciones, bimódulos (profuntores), teorías de Lawvere, completitud de Cauchy, equivalencia de Morita, colímites absolutos, y mucho más.</p>
+    <p><strong>nLab</strong> — <a href="https://ncatlab.org">ncatlab.org</a> (2008-presente).</p>
+    <p>Una wiki colaborativa enfocada en category theory y sus conexiones con la física y la lógica. Las entradas pueden ser idiosincrásicas, pero es una referencia invaluable para temas avanzados.</p>
+  </div>
+
+  <div class="remark">
+    <strong>Para programadores</strong>
+    <p>Si tu interés es la conexión entre category theory y programación (funcional, tipos, semántica), dos recursos adicionales excelentes son:</p>
+    <ul>
+      <li><strong>Bartosz Milewski, <em>Category Theory for Programmers</em></strong> — disponible gratis online. Traduce los conceptos categóricos al lenguaje de Haskell y C++.</li>
+      <li><strong>Emily Riehl, <em>Category Theory in Context</em></strong> (Dover, 2016) — un libro moderno con muchos ejemplos y disponible gratis online. Excelente como "segundo libro" después de Leinster.</li>
+    </ul>
+  </div>
+
+  <!-- ============================================================ -->
+
+  <div class="ask-reminder">
+    Esta ha sido la última lección del curso basado en el libro de Leinster. Si tienes preguntas sobre el GAFT, sobre cualquier tema anterior, o sobre qué estudiar a continuación, pregúntale a tu tutor. La teoría de categorías es un viaje, no un destino — y ahora tienes el mapa completo para seguir explorando.
+  </div>
+
+  <div class="nav-links">
+    <a href="0015-adjunctions-representables-limits.html">&larr; Lección 15: Adjoints, Representables and Limits</a>
+    <a href="../reference/glossary.html">Glossary &rarr;</a>
+  </div>
+
+  <style>
+    table { border-collapse: collapse; margin: 0.5rem 0; font-family: var(--sans); font-size: 0.9rem; }
+    td, th { padding: 0.4rem 0.8rem; vertical-align: top; border: 1px solid var(--border); }
+    th { background: var(--accent-light); text-align: left; }
+    td:first-child { white-space: nowrap; }
+  </style>
+</body>
+</html>

@@ -24,13 +24,13 @@
   <!-- ============================================================ -->
 
   <p>
-    En la Leccion 1 vimos tres categorias "grandes": <strong>Set</strong> (conjuntos y funciones), <strong>Vect</strong>$_\mathbb{R}$ (espacios vectoriales y mapas lineales), y <strong>Grp</strong> (grupos y homomorfismos). Todas tenian el mismo sabor: una coleccion enorme de objetos matematicos con algun tipo de estructura, y las transformaciones que la preservan.
+    En la Lección 1 vimos tres categorías "grandes": <strong>Set</strong> (conjuntos y funciones), <strong>Vect</strong>$_\mathbb{R}$ (espacios vectoriales y mapas lineales), y <strong>Grp</strong> (grupos y homomorfismos). Todas tenían el mismo sabor: una colección enorme de objetos matemáticos con algún tipo de estructura, y las transformaciones que la preservan.
   </p>
   <p>
-    Es facil salir de ahi pensando que las categorias son simplemente "colecciones grandes de cosas con flechas que preservan estructura". Pero eso seria perder el punto mas profundo.
+    Es fácil salir de ahí pensando que las categorías son simplemente "colecciones grandes de cosas con flechas que preservan estructura". Pero eso sería perder el punto más profundo.
   </p>
   <p>
-    <strong>La sorpresa de esta leccion:</strong> las categorias pueden ser <em>diminutas</em> &mdash; con cero, uno, dos, tres objetos. Y las estructuras mas familiares de las matematicas &mdash; los grupos, los ordenes, los monoides &mdash; <em>son</em> categorias disfrazadas. Los axiomas de categoria (composicion asociativa + identidad) capturan algo verdaderamente fundamental, mucho mas general de lo que parece a primera vista.
+    <strong>La sorpresa de esta lección:</strong> las categorías pueden ser <em>diminutas</em> &mdash; con cero, uno, dos, tres objetos. Y las estructuras más familiares de las matemáticas &mdash; los grupos, los órdenes, los monoides &mdash; <em>son</em> categorías disfrazadas. Los axiomas de categoría (composición asociativa + identidad) capturan algo verdaderamente fundamental, mucho más general de lo que parece a primera vista.
   </p>
 
   <blockquote>
@@ -43,25 +43,25 @@
   <!-- ============================================================ -->
 
   <p>
-    Empecemos con el caso extremo: categorias con muy pocos objetos. Estas categorias se pueden dibujar completamente como pequenos grafos (puntos y flechas). Por convencion, <strong>no dibujamos los morphisms identidad</strong> &mdash; sabemos que siempre estan ahi, asi que no los marcamos para mantener los diagramas limpios.
+    Empecemos con el caso extremo: categorías con muy pocos objetos. Estas categorías se pueden dibujar completamente como pequeños grafos (puntos y flechas). Por convención, <strong>no dibujamos los morphisms identidad</strong> &mdash; sabemos que siempre están ahí, así que no los marcamos para mantener los diagramas limpios.
   </p>
 
   <!-- ---------- The empty category ---------- -->
   <h3>The empty category <strong>0</strong></h3>
 
   <p>
-    La categoria mas simple que existe: <strong>sin objetos y sin morphisms</strong>. Nada de nada.
+    La categoría más simple que existe: <strong>sin objetos y sin morphisms</strong>. Nada de nada.
   </p>
   <p>
-    ¿Es esto realmente una categoria? Revisemos los axiomas:
+    ¿Es esto realmente una categoría? Revisemos los axiomas:
   </p>
   <ul>
-    <li><strong>Composition:</strong> no hay nada que componer, asi que la regla se satisface trivialmente (vacuously true &mdash; cuando no hay casos que verificar, la regla se cumple automaticamente).</li>
-    <li><strong>Identities:</strong> no hay objetos, asi que no hay identidades que proporcionar. ✓</li>
-    <li><strong>Associativity:</strong> no hay morfismos que componer, asi que es trivialmente cierta. ✓</li>
+    <li><strong>Composition:</strong> no hay nada que componer, así que la regla se satisface trivialmente (vacuously true &mdash; cuando no hay casos que verificar, la regla se cumple automáticamente).</li>
+    <li><strong>Identities:</strong> no hay objetos, así que no hay identidades que proporcionar. ✓</li>
+    <li><strong>Associativity:</strong> no hay morfismos que componer, así que es trivialmente cierta. ✓</li>
   </ul>
   <p>
-    Es como el conjunto vacio $\emptyset$: no tiene elementos, pero es un conjunto perfectamente valido. De hecho, la categoria <strong>0</strong> es "el conjunto vacio de las categorias".
+    Es como el conjunto vacío $\emptyset$: no tiene elementos, pero es un conjunto perfectamente válido. De hecho, la categoría <strong>0</strong> es "el conjunto vacío de las categorías".
   </p>
 
   <div class="diagram">
@@ -74,7 +74,7 @@
   <h3>The one-object category <strong>1</strong></h3>
 
   <p>
-    Un objeto, y <strong>un unico morphism</strong>: la identidad de ese objeto. Nada mas.
+    Un objeto, y <strong>un único morphism</strong>: la identidad de ese objeto. Nada más.
   </p>
 
   <div class="diagram">
@@ -84,14 +84,14 @@
   </div>
 
   <p>
-    El punto es el unico objeto. No dibujamos la identidad (sabemos que esta ahi). Esta categoria es el analogo categorico de un conjunto con un solo elemento: $\{*\}$.
+    El punto es el único objeto. No dibujamos la identidad (sabemos que está ahí). Esta categoría es el análogo categórico de un conjunto con un solo elemento: $\{*\}$.
   </p>
 
   <!-- ---------- The arrow category ---------- -->
   <h3>The arrow category <strong>2</strong></h3>
 
   <p>
-    Dos objetos $A$ y $B$, y <strong>un morphism</strong> $f: A \to B$ (ademas de las identidades $1_A$ y $1_B$).
+    Dos objetos $A$ y $B$, y <strong>un morphism</strong> $f: A \to B$ (además de las identidades $1_A$ y $1_B$).
   </p>
 
   <div class="diagram">
@@ -112,12 +112,12 @@
 
   <div class="remark">
     <strong>Key Point &mdash; Abstract objects</strong>
-    <p>Es importante entender que $A$ y $B$ <strong>no son conjuntos</strong>. No tienen "elementos" dentro. Son objetos abstractos &mdash; puntos en un diagrama. Y $f$ no es una "funcion" que manda elementos de $A$ a elementos de $B$; es simplemente una flecha de $A$ a $B$. No sabemos (ni nos importa) que "hay adentro" de $A$ o $B$.</p>
-    <p>En programacion, es como declarar <code>interface A {}</code> y <code>interface B {}</code> sin especificar ningun metodo o campo. Solo sabemos que existe un morphism de uno al otro.</p>
+    <p>Es importante entender que $A$ y $B$ <strong>no son conjuntos</strong>. No tienen "elementos" dentro. Son objetos abstractos &mdash; puntos en un diagrama. Y $f$ no es una "función" que manda elementos de $A$ a elementos de $B$; es simplemente una flecha de $A$ a $B$. No sabemos (ni nos importa) qué "hay adentro" de $A$ o $B$.</p>
+    <p>En programación, es como declarar <code>interface A {}</code> y <code>interface B {}</code> sin especificar ningún método o campo. Solo sabemos que existe un morphism de uno al otro.</p>
   </div>
 
   <p>
-    ¿Cuantos morphisms hay en total en <strong>2</strong>? Tres: $1_A$, $1_B$, y $f$. Las unicas composiciones posibles son:
+    ¿Cuántos morphisms hay en total en <strong>2</strong>? Tres: $1_A$, $1_B$, y $f$. Las únicas composiciones posibles son:
   </p>
   <ul>
     <li>$f \circ 1_A = f$ (ley de identidad)</li>
@@ -130,7 +130,7 @@
   <h3>A triangle category</h3>
 
   <p>
-    Tres objetos $A$, $B$, $C$, con morphisms $f: A \to B$, $g: B \to C$, y el compuesto $g \circ f: A \to C$. El diagrama forma un triangulo:
+    Tres objetos $A$, $B$, $C$, con morphisms $f: A \to B$, $g: B \to C$, y el compuesto $g \circ f: A \to C$. El diagrama forma un triángulo:
   </p>
 
   <div class="diagram">
@@ -161,7 +161,7 @@
   </div>
 
   <p>
-    Este diagrama <strong>conmuta</strong>: el camino directo $A \to C$ (via $g \circ f$) da el mismo resultado que el camino $A \to B \to C$ (componer $f$ luego $g$). Eso es asi <em>por definicion</em>, ya que $g \circ f$ es el compuesto.
+    Este diagrama <strong>conmuta</strong>: el camino directo $A \to C$ (vía $g \circ f$) da el mismo resultado que el camino $A \to B \to C$ (componer $f$ luego $g$). Eso es así <em>por definición</em>, ya que $g \circ f$ es el compuesto.
   </p>
 
   <!-- ---------- A commutative square ---------- -->
@@ -199,7 +199,7 @@
   <p>Si el cuadrado conmuta, esto significa $k \circ f = j \circ h$ &mdash; ir por arriba-derecha es lo mismo que ir por izquierda-abajo.</p>
 
   <p>
-    La categoria completa tiene 4 objetos y, ademas de las 4 identidades y los 4 morphisms del borde, tambien incluye los compuestos $k \circ f$ (= $j \circ h$) de $A$ a $D$. Asi que en total tiene <strong>9 morphisms</strong>: 4 identidades + 4 flechas del borde + 1 compuesto diagonal.
+    La categoría completa tiene 4 objetos y, además de las 4 identidades y los 4 morphisms del borde, también incluye los compuestos $k \circ f$ (= $j \circ h$) de $A$ a $D$. Así que en total tiene <strong>9 morphisms</strong>: 4 identidades + 4 flechas del borde + 1 compuesto diagonal.
   </p>
 
   <!-- ============================================================ -->
@@ -207,7 +207,7 @@
   <!-- ============================================================ -->
 
   <p>
-    Una <strong>discrete category</strong> (categoria discreta) es una categoria donde los unicos morphisms son las identidades. No hay flechas entre objetos distintos &mdash; cada objeto esta completamente aislado.
+    Una <strong>discrete category</strong> (categoría discreta) es una categoría donde los únicos morphisms son las identidades. No hay flechas entre objetos distintos &mdash; cada objeto está completamente aislado.
   </p>
 
   <div class="diagram">
@@ -224,12 +224,12 @@
   </div>
 
   <p>
-    Cuatro puntos, sin flechas (las identidades estan, pero no las dibujamos). Esto es esencialmente <strong>un conjunto</strong> &mdash; una coleccion de cosas sin ninguna relacion entre ellas.
+    Cuatro puntos, sin flechas (las identidades están, pero no las dibujamos). Esto es esencialmente <strong>un conjunto</strong> &mdash; una colección de cosas sin ninguna relación entre ellas.
   </p>
 
   <div class="remark">
     <strong>Insight</strong>
-    <p>Toda categoria discreta es "simplemente un conjunto visto como categoria". Y al reves, todo conjunto se puede ver como una categoria discreta. Esto nos dice que los conjuntos son un caso especial de las categorias &mdash; las categorias "mas aburridas" posibles, donde no hay ninguna relacion interesante entre los objetos.</p>
+    <p>Toda categoría discreta es "simplemente un conjunto visto como categoría". Y al revés, todo conjunto se puede ver como una categoría discreta. Esto nos dice que los conjuntos son un caso especial de las categorías &mdash; las categorías "más aburridas" posibles, donde no hay ninguna relación interesante entre los objetos.</p>
   </div>
 
   <!-- ============================================================ -->
@@ -237,22 +237,22 @@
   <!-- ============================================================ -->
 
   <p>
-    Esta es <strong>la idea mas importante de esta leccion</strong>. Vamos paso a paso.
+    Esta es <strong>la idea más importante de esta lección</strong>. Vamos paso a paso.
   </p>
 
   <h3>Motivation: What if we take the axioms literally?</h3>
 
   <p>
-    Los axiomas de una categoria dicen: objetos, morphisms entre ellos, composicion asociativa, identidades. En la Leccion 1 los objetos eran "grandes" (conjuntos, espacios vectoriales). Pero nada en los axiomas <em>exige</em> que haya muchos objetos.
+    Los axiomas de una categoría dicen: objetos, morphisms entre ellos, composición asociativa, identidades. En la Lección 1 los objetos eran "grandes" (conjuntos, espacios vectoriales). Pero nada en los axiomas <em>exige</em> que haya muchos objetos.
   </p>
   <p>
-    <strong>Pregunta:</strong> ¿que pasa si una categoria tiene <em>un solo objeto</em>?
+    <strong>Pregunta:</strong> ¿qué pasa si una categoría tiene <em>un solo objeto</em>?
   </p>
 
   <h3>One object, many morphisms</h3>
 
   <p>
-    Llamemos al unico objeto $\star$. Como solo hay un objeto, todos los morphisms van de $\star$ a $\star$ &mdash; son "loops", flechas que salen de $\star$ y vuelven a $\star$:
+    Llamemos al único objeto $\star$. Como solo hay un objeto, todos los morphisms van de $\star$ a $\star$ &mdash; son "loops", flechas que salen de $\star$ y vuelven a $\star$:
   </p>
 
   <div class="diagram">
@@ -277,19 +277,19 @@
     </svg>
   </div>
 
-  <p>Ahora veamos que dice la estructura de categoria:</p>
+  <p>Ahora veamos qué dice la estructura de categoría:</p>
   <ul>
-    <li>Hay <strong>un unico hom-set</strong>: $\mathscr{A}(\star, \star)$ = todos los morphisms de $\star$ a si mismo. Llamemos $M$ a esta coleccion.</li>
+    <li>Hay <strong>un único hom-set</strong>: $\mathscr{A}(\star, \star)$ = todos los morphisms de $\star$ a sí mismo. Llamemos $M$ a esta colección.</li>
     <li><strong>Composition</strong> toma dos morphisms de $M$ y produce otro en $M$:
       $$M \times M \to M, \quad (g, f) \mapsto g \circ f$$
-      Es una <em>operacion binaria</em> en $M$.</li>
+      Es una <em>operación binaria</em> en $M$.</li>
     <li>Hay una <strong>identity</strong> $1_\star \in M$.</li>
-    <li>La composicion es <strong>associative</strong>.</li>
+    <li>La composición es <strong>associative</strong>.</li>
     <li>La identidad satisface $f \circ 1_\star = f = 1_\star \circ f$.</li>
   </ul>
 
   <p>
-    Para. Lee eso de nuevo. Un conjunto $M$ con una operacion binaria asociativa y un elemento identidad... eso es exactamente un <strong>monoid</strong>.
+    Para. Lee eso de nuevo. Un conjunto $M$ con una operación binaria asociativa y un elemento identidad... eso es exactamente un <strong>monoid</strong>.
   </p>
 
   <h3>Background: What is a monoid?</h3>
@@ -315,14 +315,14 @@
   <div class="example">
     <strong>Examples of monoids</strong>
     <ul>
-      <li>$(\mathbb{N}, +, 0)$: los numeros naturales $\{0, 1, 2, 3, \ldots\}$ con la suma. Asociativa: $(2 + 3) + 4 = 2 + (3 + 4) = 9$. Identidad: $0 + n = n$. Pero <strong>no es un grupo</strong>: el numero $3$ no tiene inverso en $\mathbb{N}$ (no hay un numero natural que al sumarle $3$ de $0$, porque $-3 \notin \mathbb{N}$).</li>
-      <li>$(\mathbb{N}, \times, 1)$: los naturales con la multiplicacion. Asociativa. Identidad: $1 \times n = n$. No es un grupo: $2$ no tiene inverso ($1/2 \notin \mathbb{N}$).</li>
-      <li>$(\text{strings}, \text{concatenation}, \text{""})$: las cadenas de texto con concatenacion. Asociativa: <code>("ab" + "cd") + "ef" = "ab" + ("cd" + "ef") = "abcdef"</code>. Identidad: la cadena vacia <code>""</code>. No es un grupo: no puedes "des-concatenar".</li>
+      <li>$(\mathbb{N}, +, 0)$: los números naturales $\{0, 1, 2, 3, \ldots\}$ con la suma. Asociativa: $(2 + 3) + 4 = 2 + (3 + 4) = 9$. Identidad: $0 + n = n$. Pero <strong>no es un grupo</strong>: el número $3$ no tiene inverso en $\mathbb{N}$ (no hay un número natural que al sumarle $3$ de $0$, porque $-3 \notin \mathbb{N}$).</li>
+      <li>$(\mathbb{N}, \times, 1)$: los naturales con la multiplicación. Asociativa. Identidad: $1 \times n = n$. No es un grupo: $2$ no tiene inverso ($1/2 \notin \mathbb{N}$).</li>
+      <li>$(\text{strings}, \text{concatenation}, \text{""})$: las cadenas de texto con concatenación. Asociativa: <code>("ab" + "cd") + "ef" = "ab" + ("cd" + "ef") = "abcdef"</code>. Identidad: la cadena vacía <code>""</code>. No es un grupo: no puedes "des-concatenar".</li>
     </ul>
   </div>
 
   <p>
-    Un <strong>group</strong> (grupo) es un monoid donde, ademas, <em>todo elemento tiene un inverso</em>: para cada $a$ existe $a^{-1}$ con $a \cdot a^{-1} = a^{-1} \cdot a = e$.
+    Un <strong>group</strong> (grupo) es un monoid donde, además, <em>todo elemento tiene un inverso</em>: para cada $a$ existe $a^{-1}$ con $a \cdot a^{-1} = a^{-1} \cdot a = e$.
   </p>
 
   <h3>The punchline: monoid = one-object category</h3>
@@ -347,7 +347,7 @@
   </table>
 
   <p>
-    Y si ademas <strong>todo morphism es un isomorfismo</strong> (es decir, todo morphism tiene un inverso), entonces el monoid es un <strong>grupo</strong>:
+    Y si además <strong>todo morphism es un isomorfismo</strong> (es decir, todo morphism tiene un inverso), entonces el monoid es un <strong>grupo</strong>:
   </p>
 
   <div class="theorem">
@@ -370,14 +370,14 @@
   <h3>Concrete example: $\mathbb{Z}/3\mathbb{Z}$ as a category</h3>
 
   <p>
-    Tomemos el grupo $\mathbb{Z}/3\mathbb{Z} = \{0, 1, 2\}$ con la suma modulo 3. (Recordatorio: "modulo 3" significa que contamos de forma circular: $0, 1, 2, 0, 1, 2, \ldots$ Asi, $2 + 1 = 0$, $2 + 2 = 1$, etc.)
+    Tomemos el grupo $\mathbb{Z}/3\mathbb{Z} = \{0, 1, 2\}$ con la suma módulo 3. (Recordatorio: "módulo 3" significa que contamos de forma circular: $0, 1, 2, 0, 1, 2, \ldots$ Así, $2 + 1 = 0$, $2 + 2 = 1$, etc.)
   </p>
 
-  <p>Viendolo como categoria:</p>
+  <p>Viéndolo como categoría:</p>
   <ul>
-    <li><strong>Un unico objeto:</strong> $\star$</li>
+    <li><strong>Un único objeto:</strong> $\star$</li>
     <li><strong>Tres morphisms:</strong> $0, 1, 2$ (estos son los "elementos" del grupo, pero ahora los vemos como flechas $\star \to \star$)</li>
-    <li><strong>Composition:</strong> es la suma modulo 3. Por ejemplo:
+    <li><strong>Composition:</strong> es la suma módulo 3. Por ejemplo:
       <ul>
         <li>$1 \circ 1 = 2$ (porque $1 + 1 = 2$)</li>
         <li>$1 \circ 2 = 0$ (porque $1 + 2 = 3 \equiv 0 \pmod{3}$)</li>
@@ -410,16 +410,16 @@
   </div>
 
   <p>
-    El morphism <span style="color:#2c5aa0">$1$</span> compuesto consigo mismo da <span style="color:#c62828">$2$</span>. Compuesto una vez mas da <span style="color:#999">$0$</span> (la identidad). Es un "ciclo" de tres pasos que vuelve al principio.
+    El morphism <span style="color:#2c5aa0">$1$</span> compuesto consigo mismo da <span style="color:#c62828">$2$</span>. Compuesto una vez más da <span style="color:#999">$0$</span> (la identidad). Es un "ciclo" de tres pasos que vuelve al principio.
   </p>
 
   <h3>Why this matters</h3>
 
   <div class="remark">
     <strong>This is not a trick &mdash; it is a deep insight</strong>
-    <p>La idea de que "un grupo ES una categoria" <strong>no es un juego de palabras ni un truco notacional</strong>. Es una observacion profunda que revela lo siguiente:</p>
-    <p>Los axiomas de categoria &mdash; composicion asociativa + identidad &mdash; son <strong>tan generales</strong> que una de las estructuras mas importantes de toda la matematica (los grupos) resulta ser un caso especial. Si hubieras aprendido categorias primero, verias los grupos como "un tipo particular de categoria" en vez de al reves.</p>
-    <p>Esta perspectiva nos dice que es <strong>esencial</strong> en un grupo (composicion, identidad, inversas) y que es <strong>accidental</strong> (tener "elementos", que los elementos sean numeros o permutaciones, etc.). Lo esencial es la estructura de composicion &mdash; exactamente lo que captura la categoria.</p>
+    <p>La idea de que "un grupo ES una categoría" <strong>no es un juego de palabras ni un truco notacional</strong>. Es una observación profunda que revela lo siguiente:</p>
+    <p>Los axiomas de categoría &mdash; composición asociativa + identidad &mdash; son <strong>tan generales</strong> que una de las estructuras más importantes de toda la matemática (los grupos) resulta ser un caso especial. Si hubieras aprendido categorías primero, verías los grupos como "un tipo particular de categoría" en vez de al revés.</p>
+    <p>Esta perspectiva nos dice qué es <strong>esencial</strong> en un grupo (composición, identidad, inversas) y qué es <strong>accidental</strong> (tener "elementos", que los elementos sean números o permutaciones, etc.). Lo esencial es la estructura de composición &mdash; exactamente lo que captura la categoría.</p>
   </div>
 
   <!-- ============================================================ -->
@@ -427,30 +427,30 @@
   <!-- ============================================================ -->
 
   <p>
-    La seccion anterior aplica igualmente a los monoids (que son como grupos pero sin inversas). Un monoid es una categoria con un solo objeto &mdash; punto. No necesitamos que los morphisms sean invertibles.
+    La sección anterior aplica igualmente a los monoids (que son como grupos pero sin inversas). Un monoid es una categoría con un solo objeto &mdash; punto. No necesitamos que los morphisms sean invertibles.
   </p>
 
   <div class="example">
     <strong>Example &mdash; $(\mathbb{N}, +, 0)$ as a category</strong>
     <ul>
       <li><strong>One object:</strong> $\star$</li>
-      <li><strong>Morphisms:</strong> $0, 1, 2, 3, \ldots$ (infinitos morphisms, uno por cada numero natural)</li>
+      <li><strong>Morphisms:</strong> $0, 1, 2, 3, \ldots$ (infinitos morphisms, uno por cada número natural)</li>
       <li><strong>Composition:</strong> suma. $3 \circ 5 = 8$. $0 \circ n = n$.</li>
       <li><strong>Identity:</strong> $0$</li>
     </ul>
-    <p>Pero aqui <strong>casi ningun morphism es invertible</strong>. El morphism $3$ no tiene inverso (no hay un numero natural $n$ con $3 + n = 0$). El unico morphism invertible es $0$ (que es la identidad). Esto es un monoid, no un grupo.</p>
+    <p>Pero aquí <strong>casi ningún morphism es invertible</strong>. El morphism $3$ no tiene inverso (no hay un número natural $n$ con $3 + n = 0$). El único morphism invertible es $0$ (que es la identidad). Esto es un monoid, no un grupo.</p>
   </div>
 
   <div class="remark">
     <strong>Programming connection &mdash; String concatenation</strong>
-    <p>El monoide de las cadenas de texto $(\text{strings}, +, \text{""})$ tambien se puede ver como una categoria con un solo objeto:</p>
+    <p>El monoide de las cadenas de texto $(\text{strings}, +, \text{""})$ también se puede ver como una categoría con un solo objeto:</p>
     <ul>
-      <li><strong>One object:</strong> pensalo como "el tipo <code>String</code>"</li>
-      <li><strong>Morphisms:</strong> cada cadena de texto es un morphism. <code>"hello"</code>, <code>"world"</code>, <code>"abc"</code>, <code>""</code> &mdash; todos son flechas del objeto a si mismo.</li>
-      <li><strong>Composition:</strong> concatenacion. <code>"hello" ∘ "world" = "helloworld"</code>.</li>
-      <li><strong>Identity:</strong> <code>""</code> (la cadena vacia).</li>
+      <li><strong>One object:</strong> piénsalo como "el tipo <code>String</code>"</li>
+      <li><strong>Morphisms:</strong> cada cadena de texto es un morphism. <code>"hello"</code>, <code>"world"</code>, <code>"abc"</code>, <code>""</code> &mdash; todos son flechas del objeto a sí mismo.</li>
+      <li><strong>Composition:</strong> concatenación. <code>"hello" ∘ "world" = "helloworld"</code>.</li>
+      <li><strong>Identity:</strong> <code>""</code> (la cadena vacía).</li>
     </ul>
-    <p>En Haskell y Scala, la clase <code>Monoid</code> es exactamente esto. Si usas <code>reduce</code> o <code>fold</code> en un pipeline de datos, estas usando la estructura de monoide &mdash; que ahora sabes que es una categoria con un objeto.</p>
+    <p>En Haskell y Scala, la clase <code>Monoid</code> es exactamente esto. Si usas <code>reduce</code> o <code>fold</code> en un pipeline de datos, estás usando la estructura de monoide &mdash; que ahora sabes que es una categoría con un objeto.</p>
   </div>
 
   <!-- ============================================================ -->
@@ -469,46 +469,46 @@
   </div>
 
   <p>
-    Es decir: cada elemento se relaciona consigo mismo, y la relacion se "propaga" a lo largo de cadenas. No es necesario que cualesquiera dos elementos sean comparables (puede que ni $a \leq b$ ni $b \leq a$).
+    Es decir: cada elemento se relaciona consigo mismo, y la relación se "propaga" a lo largo de cadenas. No es necesario que cualesquiera dos elementos sean comparables (puede que ni $a \leq b$ ni $b \leq a$).
   </p>
 
   <div class="example">
     <strong>Examples of preorders</strong>
     <ul>
-      <li><strong>$(\mathbb{R}, \leq)$</strong>: los numeros reales con el orden usual. $2 \leq 5$: si. $5 \leq 2$: no. Cualquiera dos numeros son comparables (este es un <em>orden total</em>).</li>
-      <li><strong>Subconjuntos de $\{1, 2\}$, ordenados por $\subseteq$</strong>: los subconjuntos son $\emptyset$, $\{1\}$, $\{2\}$, $\{1,2\}$. Tenemos $\emptyset \subseteq \{1\}$ (si), $\{1\} \subseteq \{2\}$ (no). No todos los pares son comparables &mdash; es un <em>orden parcial</em>.</li>
-      <li><strong>Divisibilidad en $\mathbb{N}$</strong>: escribimos $a \mid b$ si $a$ divide a $b$ (es decir, $b = ka$ para algun $k$). Ejemplo: $3 \mid 12$ (porque $12 = 4 \times 3$), pero $3 \nmid 7$. Reflexiva: $a \mid a$ (porque $a = 1 \times a$). Transitiva: si $a \mid b$ y $b \mid c$, entonces $a \mid c$. ✓</li>
+      <li><strong>$(\mathbb{R}, \leq)$</strong>: los números reales con el orden usual. $2 \leq 5$: sí. $5 \leq 2$: no. Cualquiera dos números son comparables (este es un <em>orden total</em>).</li>
+      <li><strong>Subconjuntos de $\{1, 2\}$, ordenados por $\subseteq$</strong>: los subconjuntos son $\emptyset$, $\{1\}$, $\{2\}$, $\{1,2\}$. Tenemos $\emptyset \subseteq \{1\}$ (sí), $\{1\} \subseteq \{2\}$ (no). No todos los pares son comparables &mdash; es un <em>orden parcial</em>.</li>
+      <li><strong>Divisibilidad en $\mathbb{N}$</strong>: escribimos $a \mid b$ si $a$ divide a $b$ (es decir, $b = ka$ para algún $k$). Ejemplo: $3 \mid 12$ (porque $12 = 4 \times 3$), pero $3 \nmid 7$. Reflexiva: $a \mid a$ (porque $a = 1 \times a$). Transitiva: si $a \mid b$ y $b \mid c$, entonces $a \mid c$. ✓</li>
     </ul>
   </div>
 
   <h3>How to make it a category</h3>
 
   <p>
-    Dado un preorden $(S, \leq)$, construimos una categoria asi:
+    Dado un preorden $(S, \leq)$, construimos una categoría así:
   </p>
   <ul>
     <li><strong>Objects:</strong> los elementos de $S$</li>
-    <li><strong>Morphisms:</strong> entre $a$ y $b$, hay <strong>exactamente un morphism</strong> si $a \leq b$, y <strong>ningun morphism</strong> si $a \not\leq b$.</li>
+    <li><strong>Morphisms:</strong> entre $a$ y $b$, hay <strong>exactamente un morphism</strong> si $a \leq b$, y <strong>ningún morphism</strong> si $a \not\leq b$.</li>
   </ul>
 
   <p>
-    ¿Es esto una categoria? Verifiquemos:
+    ¿Es esto una categoría? Verifiquemos:
   </p>
   <ul>
-    <li><strong>Identity:</strong> necesitamos un morphism $a \to a$ para cada $a$. ¿Lo hay? Si, porque $a \leq a$ (reflexividad). ✓</li>
-    <li><strong>Composition:</strong> si hay un morphism $a \to b$ (es decir, $a \leq b$) y un morphism $b \to c$ (es decir, $b \leq c$), necesitamos un morphism $a \to c$ (es decir, $a \leq c$). ¿Lo hay? Si, por transitividad. ✓</li>
-    <li><strong>Associativity:</strong> entre $a$ y $c$ hay <em>a lo sumo un</em> morphism. Asi que si existen dos compuestos (como $(h \circ g) \circ f$ y $h \circ (g \circ f)$), ambos son el <em>unico</em> morphism de $a$ a $d$, y por lo tanto son iguales. La asociatividad es automatica. ✓</li>
+    <li><strong>Identity:</strong> necesitamos un morphism $a \to a$ para cada $a$. ¿Lo hay? Sí, porque $a \leq a$ (reflexividad). ✓</li>
+    <li><strong>Composition:</strong> si hay un morphism $a \to b$ (es decir, $a \leq b$) y un morphism $b \to c$ (es decir, $b \leq c$), necesitamos un morphism $a \to c$ (es decir, $a \leq c$). ¿Lo hay? Sí, por transitividad. ✓</li>
+    <li><strong>Associativity:</strong> entre $a$ y $c$ hay <em>a lo sumo un</em> morphism. Así que si existen dos compuestos (como $(h \circ g) \circ f$ y $h \circ (g \circ f)$), ambos son el <em>único</em> morphism de $a$ a $d$, y por lo tanto son iguales. La asociatividad es automática. ✓</li>
   </ul>
 
   <div class="remark">
     <strong>Key Insight &mdash; At most one morphism</strong>
-    <p>En una categoria que viene de un preorden, entre cualesquiera dos objetos hay <strong>a lo sumo un morphism</strong>. Esto contrasta con categorias como <strong>Set</strong> (donde hay muchisimas funciones entre dos conjuntos) o las categorias de un solo objeto (donde puede haber infinitos morphisms del objeto a si mismo). La propiedad "a lo sumo un morphism entre cada par" es la marca de los preordenes.</p>
+    <p>En una categoría que viene de un preorden, entre cualesquiera dos objetos hay <strong>a lo sumo un morphism</strong>. Esto contrasta con categorías como <strong>Set</strong> (donde hay muchísimas funciones entre dos conjuntos) o las categorías de un solo objeto (donde puede haber infinitos morphisms del objeto a sí mismo). La propiedad "a lo sumo un morphism entre cada par" es la marca de los preórdenes.</p>
   </div>
 
   <h3>Concrete example: subsets of $\{1, 2\}$</h3>
 
   <p>
-    Los subconjuntos de $\{1, 2\}$ son: $\emptyset$, $\{1\}$, $\{2\}$, $\{1,2\}$. Ordenados por inclusion $\subseteq$:
+    Los subconjuntos de $\{1, 2\}$ son: $\emptyset$, $\{1\}$, $\{2\}$, $\{1,2\}$. Ordenados por inclusión $\subseteq$:
   </p>
 
   <div class="diagram">
@@ -535,15 +535,15 @@
   </div>
 
   <p>
-    Este es un <strong>Hasse diagram</strong> (diagrama de Hasse). Las flechas van de "menor" a "mayor" segun $\subseteq$. Las relaciones que se pueden deducir por transitividad (como $\emptyset \subseteq \{1,2\}$) no se dibujan porque son redundantes &mdash; se obtienen componiendo flechas.
+    Este es un <strong>Hasse diagram</strong> (diagrama de Hasse). Las flechas van de "menor" a "mayor" según $\subseteq$. Las relaciones que se pueden deducir por transitividad (como $\emptyset \subseteq \{1,2\}$) no se dibujan porque son redundantes &mdash; se obtienen componiendo flechas.
   </p>
 
   <p>
-    Los morphisms en la categoria completa son:
+    Los morphisms en la categoría completa son:
   </p>
   <ul>
     <li>4 identidades (una por cada subconjunto)</li>
-    <li>$\emptyset \to \{1\}$, $\emptyset \to \{2\}$, $\{1\} \to \{1,2\}$, $\{2\} \to \{1,2\}$ (inclusion directa)</li>
+    <li>$\emptyset \to \{1\}$, $\emptyset \to \{2\}$, $\{1\} \to \{1,2\}$, $\{2\} \to \{1,2\}$ (inclusión directa)</li>
     <li>$\emptyset \to \{1,2\}$ (por transitividad)</li>
     <li><strong>No hay</strong> morphism $\{1\} \to \{2\}$ ni $\{2\} \to \{1\}$ (porque $\{1\} \not\subseteq \{2\}$ y viceversa)</li>
   </ul>
@@ -551,7 +551,7 @@
   <h3>Partial orders (posets)</h3>
 
   <p>
-    Un <strong>partial order</strong> (orden parcial, o <em>poset</em>) es un preorden con una condicion adicional:
+    Un <strong>partial order</strong> (orden parcial, o <em>poset</em>) es un preorden con una condición adicional:
   </p>
 
   <div class="definition">
@@ -561,10 +561,10 @@
   </div>
 
   <p>
-    En terminos de la categoria: si hay un morphism $a \to b$ <em>y</em> un morphism $b \to a$, entonces $a = b$. Es decir, si dos objetos son isomorfos en la categoria, entonces son iguales. (Recuerda que un isomorfismo requiere flechas en ambas direcciones.)
+    En términos de la categoría: si hay un morphism $a \to b$ <em>y</em> un morphism $b \to a$, entonces $a = b$. Es decir, si dos objetos son isomorfos en la categoría, entonces son iguales. (Recuerda que un isomorfismo requiere flechas en ambas direcciones.)
   </p>
   <p>
-    Todos los ejemplos que vimos ($\mathbb{R}$ con $\leq$, subconjuntos con $\subseteq$, divisibilidad) son de hecho ordenes parciales, no solo preordenes.
+    Todos los ejemplos que vimos ($\mathbb{R}$ con $\leq$, subconjuntos con $\subseteq$, divisibilidad) son de hecho órdenes parciales, no solo preórdenes.
   </p>
 
   <!-- ============================================================ -->
@@ -572,7 +572,7 @@
   <!-- ============================================================ -->
 
   <p>
-    Hay una construccion simple pero sorprendentemente poderosa: dado cualquier categoria, podemos "dar vuelta todas las flechas".
+    Hay una construcción simple pero sorprendentemente poderosa: dado cualquier categoría, podemos "dar vuelta todas las flechas".
   </p>
 
   <div class="definition">
@@ -587,33 +587,33 @@
   </div>
 
   <p>
-    Los mismos objetos, las mismas flechas, pero cada flecha apunta en la direccion contraria. Es como mirar la categoria en un espejo.
+    Los mismos objetos, las mismas flechas, pero cada flecha apunta en la dirección contraria. Es como mirar la categoría en un espejo.
   </p>
 
   <div class="example">
     <strong>Example &mdash; Opposite of a preorder</strong>
-    <p>Si tenemos $(\mathbb{R}, \leq)$ como categoria (un morphism de $a$ a $b$ cuando $a \leq b$), la categoria opuesta corresponde a $(\mathbb{R}, \geq)$: un morphism de $a$ a $b$ cuando $a \geq b$.</p>
+    <p>Si tenemos $(\mathbb{R}, \leq)$ como categoría (un morphism de $a$ a $b$ cuando $a \leq b$), la categoría opuesta corresponde a $(\mathbb{R}, \geq)$: un morphism de $a$ a $b$ cuando $a \geq b$.</p>
     <p>Es decir: el opuesto de "menor o igual" es "mayor o igual". Invertir las flechas invierte el orden.</p>
   </div>
 
   <div class="example">
     <strong>Example &mdash; Opposite of the arrow category</strong>
-    <p>La categoria <strong>2</strong> tiene un morphism $f: A \to B$. Su opuesta $\mathbf{2}^{\text{op}}$ tiene un morphism $f^{\text{op}}: B \to A$. Sigue siendo una categoria con dos objetos y una flecha no trivial &mdash; de hecho, $\mathbf{2}^{\text{op}} \cong \mathbf{2}$ (es "la misma" categoria, solo que con los nombres cambiados).</p>
+    <p>La categoría <strong>2</strong> tiene un morphism $f: A \to B$. Su opuesta $\mathbf{2}^{\text{op}}$ tiene un morphism $f^{\text{op}}: B \to A$. Sigue siendo una categoría con dos objetos y una flecha no trivial &mdash; de hecho, $\mathbf{2}^{\text{op}} \cong \mathbf{2}$ (es "la misma" categoría, solo que con los nombres cambiados).</p>
   </div>
 
   <h3>The principle of duality</h3>
 
   <div class="remark">
     <strong>Remark 1.1.10 &mdash; Duality</strong>
-    <p>La existencia de la categoria opuesta nos regala un principio poderoso: <strong>todo resultado sobre categorias tiene un "dual"</strong>, que se obtiene invirtiendo todas las flechas. Si pruebas un teorema en una categoria $\mathscr{A}$, automaticamente obtienes un teorema "espejo" en $\mathscr{A}^{\text{op}}$.</p>
-    <p>Esto es como obtener dos teoremas por el precio de uno. Mas adelante veremos muchos ejemplos: por cada concepto (como "producto") hay un concepto dual ("coproducto"), y no necesitas nueva maquinaria para estudiarlo.</p>
+    <p>La existencia de la categoría opuesta nos regala un principio poderoso: <strong>todo resultado sobre categorías tiene un "dual"</strong>, que se obtiene invirtiendo todas las flechas. Si pruebas un teorema en una categoría $\mathscr{A}$, automáticamente obtienes un teorema "espejo" en $\mathscr{A}^{\text{op}}$.</p>
+    <p>Esto es como obtener dos teoremas por el precio de uno. Más adelante veremos muchos ejemplos: por cada concepto (como "producto") hay un concepto dual ("coproducto"), y no necesitas nueva maquinaria para estudiarlo.</p>
   </div>
 
   <!-- ============================================================ -->
   <h2>7. Summary Table</h2>
   <!-- ============================================================ -->
 
-  <p>Aqui esta el panorama completo de los ejemplos que hemos visto:</p>
+  <p>Aquí está el panorama completo de los ejemplos que hemos visto:</p>
 
   <table>
     <thead>
@@ -665,7 +665,7 @@
   </table>
 
   <p>
-    Observa los dos extremos: los <strong>monoides/grupos</strong> tienen un solo objeto pero potencialmente infinitos morphisms; los <strong>preordenes</strong> tienen muchos objetos pero a lo sumo un morphism entre cada par. Las categorias generales pueden tener muchos de ambos. Las categorias discretas son el caso minimo: muchos objetos, ningun morphism no trivial.
+    Observa los dos extremos: los <strong>monoides/grupos</strong> tienen un solo objeto pero potencialmente infinitos morphisms; los <strong>preórdenes</strong> tienen muchos objetos pero a lo sumo un morphism entre cada par. Las categorías generales pueden tener muchos de ambos. Las categorías discretas son el caso mínimo: muchos objetos, ningún morphism no trivial.
   </p>
 
   <!-- ============================================================ -->
@@ -673,11 +673,11 @@
   <!-- ============================================================ -->
 
   <p>
-    Ahora que sabemos que las categorias pueden ser grupos, monoides, preordenes, etc., surge una pregunta natural: ¿que es un <strong>functor</strong> (mapa entre categorias) en cada uno de estos casos?
+    Ahora que sabemos que las categorías pueden ser grupos, monoides, preórdenes, etc., surge una pregunta natural: ¿qué es un <strong>functor</strong> (mapa entre categorías) en cada uno de estos casos?
   </p>
 
   <p>
-    Un functor $F: \mathscr{A} \to \mathscr{B}$ es, informalmente, una "traduccion" que manda objetos a objetos y morphisms a morphisms, preservando la composicion y la identidad. (Lo definiremos con precision en la Leccion 3.)
+    Un functor $F: \mathscr{A} \to \mathscr{B}$ es, informalmente, una "traducción" que manda objetos a objetos y morphisms a morphisms, preservando la composición y la identidad. (Lo definiremos con precisión en la Lección 3.)
   </p>
 
   <p>Pero ya podemos anticipar:</p>
@@ -706,12 +706,12 @@
   </table>
 
   <p>
-    <strong>Esto es el poder de la abstraccion.</strong> En vez de definir "homomorfismo de grupo", "homomorfismo de monoide", y "mapa que preserva el orden" como tres conceptos separados, la teoria de categorias dice: <em>todos son functores</em>. Un solo concepto unifica los tres. Y cualquier teorema sobre functores se aplica simultaneamente a todos estos casos.
+    <strong>Esto es el poder de la abstracción.</strong> En vez de definir "homomorfismo de grupo", "homomorfismo de monoide", y "mapa que preserva el orden" como tres conceptos separados, la teoría de categorías dice: <em>todos son functores</em>. Un solo concepto unifica los tres. Y cualquier teorema sobre functores se aplica simultáneamente a todos estos casos.
   </p>
 
   <div class="remark">
     <strong>Programming connection</strong>
-    <p>Si conoces el concepto de <code>Functor</code> en Haskell o Scala (con el metodo <code>fmap</code> o <code>map</code>), no es casualidad que se llame igual. Un <code>Functor</code> en programacion funcional es exactamente un functor desde una categoria a si misma &mdash; lo veremos con detalle en la Leccion 3.</p>
+    <p>Si conoces el concepto de <code>Functor</code> en Haskell o Scala (con el método <code>fmap</code> o <code>map</code>), no es casualidad que se llame igual. Un <code>Functor</code> en programación funcional es exactamente un functor desde una categoría a sí misma &mdash; lo veremos con detalle en la Lección 3.</p>
   </div>
 
   <!-- ============================================================ -->
@@ -810,24 +810,24 @@
     <strong>Primary source</strong>
     <p>Lee del libro de Leinster:</p>
     <ul>
-      <li><strong>Section 1.1, Examples 1.1.8</strong> (pp. 13&ndash;15): estos son exactamente los ejemplos que cubrimos en esta leccion. Leinster los presenta de forma mas concisa; nuestra version tiene mas motivacion y detalle. Lee su presentacion y compara.
+      <li><strong>Section 1.1, Examples 1.1.8</strong> (pp. 13&ndash;15): estos son exactamente los ejemplos que cubrimos en esta lección. Leinster los presenta de forma más concisa; nuestra versión tiene más motivación y detalle. Lee su presentación y compara.
         <ul>
-          <li>(a) Small categories &mdash; <strong>0</strong>, <strong>1</strong>, <strong>2</strong>, y mas</li>
+          <li>(a) Small categories &mdash; <strong>0</strong>, <strong>1</strong>, <strong>2</strong>, y más</li>
           <li>(b) Discrete categories</li>
           <li>(c) Monoids and groups as categories</li>
           <li>(d) A monoid example</li>
           <li>(e) Preorders and posets as categories</li>
         </ul>
       </li>
-      <li><strong>Construction 1.1.9</strong> (p. 15): la categoria opuesta $\mathscr{A}^{\text{op}}$</li>
+      <li><strong>Construction 1.1.9</strong> (p. 15): la categoría opuesta $\mathscr{A}^{\text{op}}$</li>
       <li><strong>Remark 1.1.10</strong> (p. 15): el principio de dualidad</li>
-      <li><strong>Construction 1.1.11</strong> (p. 16): la categoria producto $\mathscr{A} \times \mathscr{B}$ (leela, pero la cubriremos mas adelante cuando la necesitemos)</li>
+      <li><strong>Construction 1.1.11</strong> (p. 16): la categoría producto $\mathscr{A} \times \mathscr{B}$ (léela, pero la cubriremos más adelante cuando la necesitemos)</li>
     </ul>
-    <p><strong>Meta-consejo:</strong> Al leer estos ejemplos, la pregunta clave no es "¿entiendo la definicion?" sino "¿puedo verificar los axiomas yo mismo?". Para cada ejemplo, intenta comprobar: ¿que es la composicion? ¿es asociativa? ¿cual es la identidad? ¿satisface la ley de identidad?</p>
+    <p><strong>Meta-consejo:</strong> Al leer estos ejemplos, la pregunta clave no es "¿entiendo la definición?" sino "¿puedo verificar los axiomas yo mismo?". Para cada ejemplo, intenta comprobar: ¿qué es la composición? ¿es asociativa? ¿cuál es la identidad? ¿satisface la ley de identidad?</p>
   </div>
 
   <div class="ask-reminder">
-    ¿Algo no queda claro? Preguntale a tu tutor &mdash; escribe tu pregunta en el chat y lo trabajamos juntos. No hay preguntas tontas en category theory: es un lenguaje completamente nuevo, y como todo lenguaje, se aprende preguntando.
+    ¿Algo no queda claro? Pregúntale a tu tutor &mdash; escribe tu pregunta en el chat y lo trabajamos juntos. No hay preguntas tontas en category theory: es un lenguaje completamente nuevo, y como todo lenguaje, se aprende preguntando.
   </div>
 
   <div class="nav-links">
