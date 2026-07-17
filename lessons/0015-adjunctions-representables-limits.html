@@ -13,6 +13,49 @@
 </head>
 <body>
 
+  <nav class="top-nav">
+    <a href="../index.html" class="top-nav-home">Learn Category Theory</a>
+    <span class="top-nav-lesson">Lesson 15 of 16</span>
+    <a href="../reference/glossary.html" class="top-nav-glossary">Glossary</a>
+  </nav>
+
+  <style>
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.2rem;
+      min-height: 48px;
+      background: var(--bg, #fefefe);
+      border-bottom: 1px solid var(--border, #d0d0d0);
+      font-family: var(--sans, 'Helvetica Neue', 'Arial', sans-serif);
+      font-size: 0.9rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .top-nav a {
+      color: var(--accent, #2c5aa0);
+      text-decoration: none;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      padding: 0 0.3rem;
+    }
+    .top-nav a:hover {
+      text-decoration: underline;
+    }
+    .top-nav-home {
+      font-weight: 600;
+    }
+    .top-nav-lesson {
+      color: var(--text, #1a1a1a);
+      font-size: 0.85rem;
+      opacity: 0.7;
+    }
+  </style>
+
   <h1>Lesson 15: Adjoints, Representables and Limits — The Grand Synthesis</h1>
   <p class="lesson-meta">
     Leinster, <em>Basic Category Theory</em> — Chapter 6 (Sections 6.1, 6.2, 6.3)<br>
@@ -775,6 +818,7 @@
 
   <div class="nav-links">
     <a href="0014-functors-and-limits.html">&larr; Lección 14: Functors and Limits</a>
+    <a href="../index.html">Home</a>
     <a href="0016-general-adjoint-functor-theorem.html">Lección 16: General Adjoint Functor Theorem &rarr;</a>
   </div>
 

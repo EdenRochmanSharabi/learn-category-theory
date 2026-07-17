@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Learn Category Theory</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});"></script>
+  <style>
+    :root {
+      --text: #1a1a1a;
+      --bg: #fefefe;
+      --accent: #2c5aa0;
+      --accent-light: #e8f0fe;
+      --border: #d0d0d0;
+      --success: #2e7d32;
+      --serif: 'Georgia', 'Cambria', 'Times New Roman', serif;
+      --sans: 'Helvetica Neue', 'Arial', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 18px; line-height: 1.6; -webkit-text-size-adjust: 100%; }
+
+    body {
+      font-family: var(--serif);
+      color: var(--text);
+      background: var(--bg);
+      max-width: 44em;
+      margin: 0 auto;
+      padding: 0 1.5rem 4rem;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 3rem 0 2rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2.5rem;
+    }
+    .hero h1 {
+      font-family: var(--sans);
+      font-size: 2.2rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 0.6rem;
+      color: var(--text);
+    }
+    .hero .subtitle {
+      font-family: var(--sans);
+      font-size: 1rem;
+      color: #555;
+      max-width: 32em;
+      margin: 0 auto 1.2rem;
+    }
+    .hero .book-ref {
+      font-size: 0.85rem;
+      color: #777;
+    }
+    .hero .book-ref a { color: var(--accent); text-decoration: none; }
+    .hero .book-ref a:hover { text-decoration: underline; }
+    .hero .stats {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-top: 1.2rem;
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      color: #555;
+    }
+    .hero .stats span {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .hero .stats .num {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+
+    /* Chapters */
+    .chapter { margin-bottom: 2rem; }
+    .chapter-header {
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid var(--accent);
+      margin-bottom: 0.6rem;
+    }
+
+    /* Lesson list */
+    .lesson-list { list-style: none; }
+    .lesson-list li { border-bottom: 1px solid #eee; }
+    .lesson-list li:last-child { border-bottom: none; }
+    .lesson-link {
+      display: flex;
+      align-items: baseline;
+      gap: 0.8rem;
+      padding: 0.9rem 0.6rem;
+      text-decoration: none;
+      color: var(--text);
+      border-radius: 6px;
+      transition: background 0.15s;
+      min-height: 3rem;
+      -webkit-tap-highlight-color: rgba(44, 90, 160, 0.1);
+    }
+    .lesson-link:hover { background: var(--accent-light); }
+    .lesson-num {
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--accent);
+      min-width: 1.8rem;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .lesson-info { flex: 1; min-width: 0; }
+    .lesson-title {
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 1rem;
+      line-height: 1.3;
+    }
+    .lesson-section {
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      color: #888;
+      margin-top: 0.15rem;
+    }
+    .lesson-arrow {
+      font-size: 1.1rem;
+      color: #bbb;
+      flex-shrink: 0;
+      transition: color 0.15s, transform 0.15s;
+    }
+    .lesson-link:hover .lesson-arrow {
+      color: var(--accent);
+      transform: translateX(2px);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      color: #777;
+      text-align: center;
+    }
+    .footer a { color: var(--accent); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+    .footer .links {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .footer .links a {
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+    .footer .links a:hover { background: var(--accent-light); text-decoration: none; }
+
+    /* Mobile */
+    @media (max-width: 600px) {
+      html { font-size: 16px; }
+      body { padding: 0 1rem 3rem; }
+      .hero { padding: 2rem 0 1.5rem; }
+      .hero h1 { font-size: 1.7rem; }
+      .lesson-link { padding: 1rem 0.4rem; gap: 0.7rem; }
+      .lesson-title { font-size: 0.95rem; }
+      .hero .stats { gap: 1.2rem; }
+      .hero .stats .num { font-size: 1.3rem; }
+    }
+
+    @media print {
+      .lesson-arrow { display: none; }
+      a { color: var(--text); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hero">
+    <h1>Learn Category Theory</h1>
+    <p class="subtitle">
+      Interactive self-study course covering the full scope of Leinster's textbook &mdash; from the definition of a category to the General Adjoint Functor Theorem.
+    </p>
+    <p class="book-ref">
+      Based on Tom Leinster, <a href="https://arxiv.org/abs/1612.09375"><em>Basic Category Theory</em></a> (Cambridge, 2014)
+    </p>
+    <div class="stats">
+      <span><span class="num">16</span> lessons</span>
+      <span><span class="num">6</span> chapters</span>
+      <span><span class="num">$\infty$</span> diagrams</span>
+    </div>
+  </div>
+
+  <!-- Chapter 1 -->
+  <div class="chapter">
+    <div class="chapter-header">Chapter 1 &mdash; Categories, Functors and Natural Transformations</div>
+    <ul class="lesson-list">
+      <li><a class="lesson-link" href="lessons/0001-what-is-a-category.html">
+        <span class="lesson-num">1</span>
+        <span class="lesson-info"><span class="lesson-title">What Is a Category?</span><span class="lesson-section">&sect;1.1 &middot; Objects, morphisms, composition, identity</span></span>
+        <span class="lesson-arrow">&rsaquo;</span>
+      </a></li>
+      <li><a class="lesson-link" href="lessons/0002-categories-are-everywhere.html">
+        <span class="lesson-num">2</span>
+        <span class="lesson-info"><span class="lesson-title">Categories Are Everywhere</span><span class="lesson-section">&sect;1.1 &middot; Groups, orders, and monoids as categories</span></span>
+        <span class="lesson-arrow">&rsaquo;</span>
+      </a></li>
+      <li><a class="lesson-link" href="lessons/0003-functors.html">
+        <span class="lesson-num">3</span>
+        <span class="lesson-info"><span class="lesson-title">Functors</span><span class="lesson-section">&sect;1.2 &middot; Maps between categories</span></span>
+        <span class="lesson-arrow">&rsaquo;</span>
+      </a></li>
+      <li><a class="lesson-link" href="lessons/0004-natural-transformations.html">
+        <span class="lesson-num">4</span>
+        <span class="lesson-info"><span class="lesson-title">Natural Transformations</span><span class="lesson-section">&sect;1.3 &middot; Maps between functors</span></span>
+        <span class="lesson-arrow">&rsaquo;</span>
+      </a></li>
+    </ul>
+  </div>
+
+  <!-- Chapter 2 -->
+  <div class="chapter">
+    <div class="chapter-header">Chapter 2 &mdash; Adjoints</div>
+    <ul class="lesson-list">
+      <li><a class="lesson-link" href="lessons/0005-adjoints.html">
+        <span class="lesson-num">5</span>
+        <span class="lesson-info"><span class="lesson-title">Adjoints: Definition and Examples</span><span class="lesson-section">&sect;2.1 &middot; Free&ndash;forgetful, currying, and more</span></span>
+        <span class="lesson-arrow">&rsaquo;</span>
+      </a></li>
+      <li><a class="lesson-link" href="lessons/0006-adjunctions-units-counits.html">
+        <span class="lesson-num">6</span>
+        <span class="lesson-info"><span class="lesson-title">Units and Counits</span><span class="lesson-section">&sect;2.2 &middot; The triangle identities</span></span>
+        <span class="lesson-arrow">&rsaquo;</span>
+      </a></li>
+      <li><a class="lesson-link" href="lessons/0007-adjunctions-initial-objects.html">
+        <span class="lesson-num">7</span>
+        <span class="lesson-info"><span class="lesson-title">Adjunctions via Initial Objects</span><span class="lesson-section">&sect;2.3 &middot; Comma categories and universal arrows</span></span>
+        <span class="lesson-arrow">&rsaquo;</span>
+      </a></li>
+    </ul>
+  </div>
+
+  <!-- Chapter 3 -->
+  <div class="chapter">
+    <div class="chapter-header">Chapter 3 &mdash; Interlude on Sets</div>
+    <ul class="lesson-list">
+      <li><a class="lesson-link" href="lessons/0008-constructions-with-sets.html">
+        <span class="lesson-num">8</span>
+        <span class="lesson-info"><span class="lesson-title">Interlude on Sets</span><span class="lesson-section">Ch.3 &middot; Constructions with sets for category theory</span></span>
+        <span class="lesson-arrow">&rsaquo;</span>
+      </a></li>
+    </ul>
+  </div>
+
+  <!-- Chapter 4 -->
+  <div class="chapter">
+    <div class="chapter-header">Chapter 4 &mdash; Representables</div>
+    <ul class="lesson-list">
+      <li><a class="lesson-link" href="lessons/0009-representables.html">
+        <span class="lesson-num">9</span>
+        <span class="lesson-info"><span class="lesson-title">Representables</span><span class="lesson-section">&sect;4.1 &middot; Representable functors and universal elements</span></span>
+        <span class="lesson-arrow">&rsaquo;</span>
+      </a></li>
+      <li><a class="lesson-link" href="lessons/0010-yoneda-lemma.html">
+        <span class="lesson-num">10</span>
+        <span class="lesson-info"><span class="lesson-title">The Yoneda Lemma</span><span class="lesson-section">&sect;4.2 &middot; The most important result in category theory</span></span>
+        <span class="lesson-arrow">&rsaquo;</span>
+      </a></li>
+      <li><a class="lesson-link" href="lessons/0011-yoneda-consequences.html">
+        <span class="lesson-num">11</span>
+        <span class="lesson-info"><span class="lesson-title">Consequences of Yoneda</span><span class="lesson-section">&sect;4.3 &middot; Embedding, uniqueness, and Cayley</span></span>
+        <span class="lesson-arrow">&rsaquo;</span>
+      </a></li>
+    </ul>
+  </div>
+
+  <!-- Chapter 5 -->
+  <div class="chapter">
+    <div class="chapter-header">Chapter 5 &mdash; Limits</div>
+    <ul class="lesson-list">
+      <li><a class="lesson-link" href="lessons/0012-limits.html">
+        <span class="lesson-num">12</span>
+        <span class="lesson-info"><span class="lesson-title">Limits</span><span class="lesson-section">&sect;5.1 &middot; Products, equalizers, pullbacks</span></span>
+        <span class="lesson-arrow">&rsaquo;</span>
+      </a></li>
+      <li><a class="lesson-link" href="lessons/0013-colimits.html">
+        <span class="lesson-num">13</span>
+        <span class="lesson-info"><span class="lesson-title">Colimits</span><span class="lesson-section">&sect;5.2 &middot; Coproducts, coequalizers, pushouts</span></span>
+        <span class="lesson-arrow">&rsaquo;</span>
+      </a></li>
+      <li><a class="lesson-link" href="lessons/0014-functors-and-limits.html">
+        <span class="lesson-num">14</span>
+        <span class="lesson-info"><span class="lesson-title">Functors and Limits</span><span class="lesson-section">&sect;5.3 &middot; Preservation, creation, reflection</span></span>
+        <span class="lesson-arrow">&rsaquo;</span>
+      </a></li>
+    </ul>
+  </div>
+
+  <!-- Chapter 6 -->
+  <div class="chapter">
+    <div class="chapter-header">Chapter 6 &mdash; Adjoints, Representables and Limits</div>
+    <ul class="lesson-list">
+      <li><a class="lesson-link" href="lessons/0015-adjunctions-representables-limits.html">
+        <span class="lesson-num">15</span>
+        <span class="lesson-info"><span class="lesson-title">Adjoints, Representables and Limits</span><span class="lesson-section">Ch.6 &middot; The grand unification</span></span>
+        <span class="lesson-arrow">&rsaquo;</span>
+      </a></li>
+    </ul>
+  </div>
+
+  <!-- Appendix -->
+  <div class="chapter">
+    <div class="chapter-header">Appendix</div>
+    <ul class="lesson-list">
+      <li><a class="lesson-link" href="lessons/0016-general-adjoint-functor-theorem.html">
+        <span class="lesson-num">16</span>
+        <span class="lesson-info"><span class="lesson-title">General Adjoint Functor Theorem</span><span class="lesson-section">Appendix &middot; GAFT and its applications</span></span>
+        <span class="lesson-arrow">&rsaquo;</span>
+      </a></li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    <div class="links">
+      <a href="reference/glossary.html">Glossary</a>
+      <a href="https://arxiv.org/abs/1612.09375">Leinster's book (free)</a>
+      <a href="https://github.com/EdenRochmanSharabi/learn-category-theory">GitHub</a>
+    </div>
+    <p>
+      Interactive lessons with quizzes and rendered math (KaTeX).<br>
+      Explanations in Spanish &middot; Technical terms in English.
+    </p>
+  </div>
+
+</body>
+</html>
