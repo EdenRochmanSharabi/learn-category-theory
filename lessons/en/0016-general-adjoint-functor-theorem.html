@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 16 — The General Adjoint Functor Theorem</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});"></script>
+  <script defer src="../../assets/quiz.js"></script>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <a href="../../index.html" class="top-nav-home">Learn Category Theory</a>
+    <span class="top-nav-lesson">Lesson 16 of 16</span>
+    <a href="../../reference/glossary.html" class="top-nav-glossary">Glossary</a>
+    <a href="../0016-general-adjoint-functor-theorem.html" class="top-nav-lang">ES</a>
+  </nav>
+
+  <style>
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.2rem;
+      min-height: 48px;
+      background: var(--bg, #fefefe);
+      border-bottom: 1px solid var(--border, #d0d0d0);
+      font-family: var(--sans, 'Helvetica Neue', 'Arial', sans-serif);
+      font-size: 0.9rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .top-nav a {
+      color: var(--accent, #2c5aa0);
+      text-decoration: none;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      padding: 0 0.3rem;
+    }
+    .top-nav a:hover {
+      text-decoration: underline;
+    }
+    .top-nav-home {
+      font-weight: 600;
+    }
+    .top-nav-lesson {
+      color: var(--text, #1a1a1a);
+      font-size: 0.85rem;
+      opacity: 0.7;
+    }
+  </style>
+
+  <h1>Lesson 16: The General Adjoint Functor Theorem</h1>
+  <p class="lesson-meta">
+    Leinster, <em>Basic Category Theory</em> — Appendix (pp. 171-173) + Further Reading (pp. 174-176)<br>
+    Reference: <a href="../../reference/glossary.html">Glossary</a>
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>The grand finale: when does an adjoint exist?</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    We have reached the last lesson of the course. Over the course of 15 lessons, we built an entire conceptual edifice: categories, functors, natural transformations, universal properties, representability, limits, colimits, and adjunctions. Now we crown the edifice with the <strong>General Adjoint Functor Theorem</strong> (GAFT) — the theorem that tells us <em>exactly when a functor has a left adjoint</em>.
+  </p>
+
+  <p>
+    <strong>Why does this matter?</strong> Recall that adjunctions are everywhere: the free functor and the forgetful functor between groups and sets, products and exponentials, limits and diagonals. Every time we find an adjunction, we get for free an entire cascade of consequences: preservation of limits or colimits, universal properties, natural isomorphisms of hom-sets. The GAFT is the theorem that turns the question "does a left adjoint exist?" from a potentially infinite search into a verification of concrete conditions.
+  </p>
+
+  <div class="remark">
+    <strong>Programming/AI analogy</strong>
+    <p>Think of the GAFT as a <strong>feasibility theorem</strong> for an optimization problem. In machine learning, before training a model you want to know: does an optimal solution exist? Is the minimum of the loss function achieved, or does it escape to infinity? The GAFT does exactly this for adjunctions: it tells you "yes, the optimal adjoint exists" when certain verifiable conditions are met.</p>
+    <p>The <strong>solution set condition</strong> (which we will see shortly) is like having a <strong>finite search space</strong>: you do not need to search among infinitely many candidates; it suffices to check a manageable set. It is the difference between searching for a needle in an infinite haystack and knowing that the needle is in one of a finite number of bales.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Recap: what we know so far</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Before stating the GAFT, we need to recall the key ingredients that make it work. All of them come from previous lessons:
+  </p>
+
+  <h3>Adjunctions and preservation of limits</h3>
+  <p>
+    In Lesson 15 we saw Theorem 6.3.1: if $F \dashv G$ is an adjunction (with $F: \mathscr{A} \to \mathscr{B}$ and $G: \mathscr{B} \to \mathscr{A}$), then $G$ preserves limits and $F$ preserves colimits. This gives us the "easy" implication of the GAFT:
+  </p>
+  $$G \text{ has a left adjoint} \implies G \text{ preserves limits.}$$
+  <p>
+    The hard question — and the raison d'etre of the GAFT — is the reverse implication: when does the preservation of limits <em>guarantee</em> the existence of a left adjoint?
+  </p>
+
+  <h3>Complete and locally small categories</h3>
+  <p>
+    A category $\mathscr{B}$ is <strong>complete</strong> if it has all (small) limits. It is <strong>locally small</strong> if for every pair of objects $B, B'$, the collection of morphisms $\mathscr{B}(B, B')$ is a set (not a proper class). These conditions are natural: all the usual categories of algebras ($\mathbf{Set}$, $\mathbf{Grp}$, $\mathbf{Ring}$, $\mathbf{Vect}_k$, ...) satisfy them.
+  </p>
+
+  <h3>Comma categories and initial objects</h3>
+  <p>
+    Given a functor $G: \mathscr{B} \to \mathscr{A}$ and an object $A \in \mathscr{A}$, the <strong>comma category</strong> $(A \Rightarrow G)$ has:
+  </p>
+  <ul>
+    <li><strong>Objects:</strong> pairs $(B, f)$ where $B \in \mathscr{B}$ and $f: A \to G(B)$ is a morphism in $\mathscr{A}$.</li>
+    <li><strong>Morphisms:</strong> from $(B, f)$ to $(B', f')$, a morphism $h: B \to B'$ in $\mathscr{B}$ such that $G(h) \circ f = f'$.</li>
+  </ul>
+  <p>
+    By Corollary 2.3.7 of the book, $G$ has a left adjoint if and only if every comma category $(A \Rightarrow G)$ has an <strong>initial object</strong>. This initial object is precisely the pair $(F(A), \eta_A)$ where $F$ is the left adjoint and $\eta_A: A \to GF(A)$ is the unit of the adjunction.
+  </p>
+
+  <div class="remark">
+    <strong>Reminder: why initial objects?</strong>
+    <p>An initial object in $(A \Rightarrow G)$ is a pair $(B_0, f_0: A \to G(B_0))$ such that for any other pair $(B, f: A \to G(B))$, there exists a <em>unique</em> morphism $h: B_0 \to B$ in $\mathscr{B}$ with $G(h) \circ f_0 = f$. This is exactly the universal property that defines the left adjoint: $f_0 = \eta_A$ is the unit, and $h$ is the "adjoint transpose" of $f$. Thus, finding the left adjoint reduces to finding initial objects in each comma category.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>The solution set condition</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    The key ingredient that makes the GAFT work is a "size" condition that allows us to reduce a potentially large limit to a small one:
+  </p>
+
+  <div class="definition">
+    <strong>Definition 6.3.9 (Weakly initial set)</strong>
+    <p>Let $\mathscr{C}$ be a category. A <strong>weakly initial set</strong> in $\mathscr{C}$ is a set $\mathbf{S}$ of objects of $\mathscr{C}$ with the property that for every object $C \in \mathscr{C}$, there exist some $S \in \mathbf{S}$ and a morphism $S \to C$.</p>
+  </div>
+
+  <p>
+    Note the two crucial differences from an initial object:
+  </p>
+  <ul>
+    <li>An initial object is a <em>single</em> object with <em>exactly one</em> morphism to any other. A weakly initial set is a <em>set</em> of objects, and it only requires that <em>at least one</em> morphism exists.</li>
+    <li>The word "set" is essential: $\mathbf{S}$ must be a set, not a proper class. This is the size requirement that makes everything work.</li>
+  </ul>
+
+  <div class="remark">
+    <strong>Analogy: weakly initial set as "representative sample"</strong>
+    <p>Imagine you want to cover an entire space of possible states. A weakly initial set is like having a <strong>finite set of seeds</strong> from which you can reach any state. In a search algorithm, you do not need to start from every possible point — a representative set of starting points from which you can get anywhere suffices. That is exactly what a weakly initial set does: it is a manageable "sample" that covers the entire category.</p>
+  </div>
+
+  <p>
+    In the context of the GAFT, the <strong>solution set condition</strong> says that for each $A \in \mathscr{A}$, the comma category $(A \Rightarrow G)$ has a weakly initial set. This is what Leinster calls the key condition of the theorem.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Statement of the GAFT</h2>
+  <!-- ============================================================ -->
+
+  <div class="definition">
+    <strong>Theorem 6.3.10 (General Adjoint Functor Theorem)</strong>
+    <p>Let $\mathscr{A}$ be a category, $\mathscr{B}$ a complete category, and $G: \mathscr{B} \to \mathscr{A}$ a functor. Suppose that $\mathscr{B}$ is locally small and that for each $A \in \mathscr{A}$, the category $(A \Rightarrow G)$ has a weakly initial set. Then:</p>
+    $$G \text{ has a left adjoint} \iff G \text{ preserves limits.}$$
+  </div>
+
+  <p>
+    Let us break down the hypotheses:
+  </p>
+  <ol>
+    <li><strong>$\mathscr{B}$ is complete:</strong> it has all small limits. This gives us the "raw material" to construct the adjoint.</li>
+    <li><strong>$\mathscr{B}$ is locally small:</strong> the hom-sets are sets. This is a technical size condition.</li>
+    <li><strong>The solution set condition:</strong> for each $A \in \mathscr{A}$, the comma category $(A \Rightarrow G)$ has a weakly initial set. This is the verifiable condition that "tames" the potential enormity of $(A \Rightarrow G)$.</li>
+  </ol>
+
+  <p>
+    The implication $(\Rightarrow)$ is Theorem 6.3.1, which we already know. The implication $(\Leftarrow)$ is the one proved in the Appendix. Let us look at the key ideas.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Key ideas of the proof</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    The proof of the GAFT in the Appendix is elegant and reduces to two lemmas and a short final argument. The structure is:
+  </p>
+
+  <h3>Step 1: The special case — categories with weakly initial sets have initial objects</h3>
+
+  <div class="definition">
+    <strong>Lemma A.1</strong>
+    <p>Let $\mathscr{C}$ be a complete and locally small category with a weakly initial set. Then $\mathscr{C}$ has an initial object.</p>
+  </div>
+
+  <p>
+    <strong>Why is this the heart of the GAFT?</strong> Because if the comma category $(A \Rightarrow G)$ has an initial object, then $G$ has a left adjoint (by Corollary 2.3.7). So everything reduces to showing that $(A \Rightarrow G)$ has an initial object — and Lemma A.1 tells us exactly when that happens.
+  </p>
+
+  <p>
+    The idea behind the proof of Lemma A.1 is beautiful. It comes from first thinking about the case of <strong>posets</strong>:
+  </p>
+
+  <div class="remark">
+    <strong>Intuition from posets</strong>
+    <p>In a complete poset $\mathbf{B}$ (an ordered set with all infima), the minimum element can be obtained as the infimum of <em>all</em> elements: $\bigwedge_{b \in \mathbf{B}} b$. But if the poset is large, this infimum might not exist as a "small" limit.</p>
+    <p>The trick of the GAFT is: if you have a weakly initial <strong>subset</strong> $\mathbf{S}$, you do not need to take the infimum of all of $\mathbf{B}$ — it suffices to take the infimum of $\mathbf{S}$, which is a small limit (because $\mathbf{S}$ is a set). The result is the same minimum element.</p>
+  </div>
+
+  <p>
+    In the general proof (not just for posets), the argument works as follows:
+  </p>
+  <ol>
+    <li>Let $\mathbf{S}$ be a weakly initial set of $\mathscr{C}$. Since $\mathbf{S}$ is a set and $\mathscr{C}$ is locally small, we can take a <strong>limit</strong> (a limit cone) over the inclusion $\mathbf{S} \hookrightarrow \mathscr{C}$. Call $0$ the vertex of this cone, with projections $p_S: 0 \to S$ for each $S \in \mathbf{S}$.</li>
+    <li>To show that $0$ is initial, take any $C \in \mathscr{C}$. Since $\mathbf{S}$ is weakly initial, there exists some $S \in \mathbf{S}$ with a morphism $j: S \to C$, and the cone gives us $p_S: 0 \to S$. Composing, we get $j \circ p_S: 0 \to C$. This gives <strong>existence</strong>.</li>
+    <li>For <strong>uniqueness</strong>, given two morphisms $f, g: 0 \to C$, form their <strong>equalizer</strong> $E \xrightarrow{i} 0$ (which exists because $\mathscr{C}$ is complete). Since $\mathbf{S}$ is weakly initial, there exists some $S' \in \mathbf{S}$ with a morphism $h: S' \to E$. Then $i \circ h \circ p_{S'}: 0 \to 0$ is a composition that, by the properties of the limit cone, must be the identity $1_0$. This implies that $i$ is a retraction, which forces $f = g$.</li>
+  </ol>
+
+  <h3>Step 2: Comma categories inherit completeness</h3>
+
+  <div class="definition">
+    <strong>Lemma A.2</strong>
+    <p>If $G: \mathscr{B} \to \mathscr{A}$ preserves limits, then the projection functor $P_A: (A \Rightarrow G) \to \mathscr{B}$ creates limits. In particular, if $\mathscr{B}$ is complete, then $(A \Rightarrow G)$ is also complete.</p>
+  </div>
+
+  <p>
+    This says that the completeness of $\mathscr{B}$ "transfers" to each comma category $(A \Rightarrow G)$, provided $G$ preserves limits. It is a direct consequence of the fact that limits in the comma category are computed by "projecting" to $\mathscr{B}$.
+  </p>
+
+  <h3>Step 3: The final proof of the GAFT</h3>
+
+  <p>
+    With these two lemmas, the proof of the GAFT fits in three lines:
+  </p>
+  <ol>
+    <li>By Corollary 2.3.7, it suffices to show that $(A \Rightarrow G)$ has an initial object for each $A \in \mathscr{A}$.</li>
+    <li>By Lemma A.2, since $G$ preserves limits and $\mathscr{B}$ is complete, $(A \Rightarrow G)$ is complete. It is also locally small (because $\mathscr{B}$ is).</li>
+    <li>By hypothesis, $(A \Rightarrow G)$ has a weakly initial set. By Lemma A.1, it has an initial object.</li>
+  </ol>
+
+  <div class="remark">
+    <strong>The beauty of the structure</strong>
+    <p>Notice how the theorem elegantly combines three independent ideas: (1) adjunctions are characterized by initial objects in comma categories, (2) a weakly initial set + completeness + local smallness implies the existence of an initial object, and (3) completeness is inherited from $\mathscr{B}$ to the comma categories when $G$ preserves limits. Each piece fits perfectly, like pieces of a puzzle.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Applications of the GAFT</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    The GAFT is not an abstract theorem without practical consequences. On the contrary: it is the main tool for proving that certain functors have left adjoints. Here are the most important applications:
+  </p>
+
+  <h3>1. Existence of free algebras</h3>
+
+  <p>
+    Example 6.3.11 of the book is probably the most important application. For any category of algebras $\mathscr{B}$ (such as $\mathbf{Grp}$, $\mathbf{Ring}$, $\mathbf{Vect}_k$, ...), the forgetful functor $U: \mathscr{B} \to \mathbf{Set}$ satisfies:
+  </p>
+  <ul>
+    <li>$\mathscr{B}$ is complete (has all limits).</li>
+    <li>$U$ preserves limits (limits in categories of algebras are computed "on the underlying set").</li>
+    <li>$\mathscr{B}$ is locally small.</li>
+    <li>For each set $A$, the comma category $(A \Rightarrow U)$ has a weakly initial set (verifiable by a cardinal arithmetic argument).</li>
+  </ul>
+  <p>
+    By the GAFT, $U$ has a left adjoint $F$. This $F$ is the <strong>free functor</strong>: $F(A)$ is the free group, the free ring, or the free vector space over the set $A$.
+  </p>
+
+  <div class="remark">
+    <strong>Why is this so useful?</strong>
+    <p>Without the GAFT, to construct the free group $F(A)$ over a set $A$, you would have to:</p>
+    <ol>
+      <li>Explicitly define the set of "formal expressions" like $x^{-1}yx^2zy^{-3}$ with $x, y, z \in A$.</li>
+      <li>Define an equivalence relation (so that $x^{-2}x^3y$ is equivalent to $xy$).</li>
+      <li>Take the quotient by that relation.</li>
+      <li>Define the group operation.</li>
+      <li>Verify the group axioms.</li>
+      <li>Verify the universal property.</li>
+    </ol>
+    <p>With the GAFT, it suffices to verify the four conditions above, and the existence of the free group follows automatically. The trade-off is that you do not get an <em>explicit</em> description of $F(A)$; you only know it exists. But in many contexts, knowing it exists is enough.</p>
+  </div>
+
+  <div class="remark">
+    <strong>Programming analogy</strong>
+    <p>In programming, this is like the difference between a <strong>constructive proof</strong> and an <strong>existential proof</strong>. The GAFT is existential: it tells you there exists a function $F$ satisfying a certain specification (the universal property), without giving you the code. It is like knowing that an optimal algorithm <em>exists</em> without knowing its implementation. Sometimes that is enough — for example, when what you need is to know that a certain operation is possible, not necessarily to execute it.</p>
+  </div>
+
+  <h3>2. Adjoints between categories of algebras</h3>
+
+  <p>
+    Example 6.3.12 generalizes the above. The GAFT guarantees that forgetful functors between categories of algebras have left adjoints:
+  </p>
+  $$\mathbf{Ab} \to \mathbf{Grp}, \quad \mathbf{Grp} \to \mathbf{Mon}, \quad \mathbf{Ring} \to \mathbf{Mon}, \quad \mathbf{Vect}_\mathbb{C} \to \mathbf{Vect}_\mathbb{R}.$$
+  <p>
+    The left adjoint of $\mathbf{Ab} \to \mathbf{Grp}$ is <strong>abelianization</strong>: it takes a group and turns it into its "best abelian approximation". The left adjoint of $\mathbf{Grp} \to \mathbf{Mon}$ constructs the <strong>free group on a monoid</strong> (formally inverting elements). All of these exist thanks to the GAFT.
+  </p>
+  <p>
+    This is remarkable because $\mathbf{Set}$ can be viewed as a degenerate case of a "category of algebras": a set is an algebra with no operations and no equations. So the case of $U: \mathscr{B} \to \mathbf{Set}$ and the case of functors between categories of algebras are really the same phenomenon.
+  </p>
+
+  <h3>3. The SAFT: a stronger variant</h3>
+
+  <p>
+    The <strong>Special Adjoint Functor Theorem</strong> (SAFT, Theorem 6.3.13) is a variant that eliminates the solution set condition entirely, at the cost of requiring stronger conditions on the categories (such as local smallness for both and "certain additional conditions" on $\mathscr{B}$). Its classical application is the <strong>Stone-Cech compactification</strong>: the forgetful functor $U: \mathbf{CptHff} \to \mathbf{Top}$ (from compact Hausdorff spaces to topological spaces) has a left adjoint $F$ that turns any space into its compactification.
+  </p>
+  <p>
+    An advantage of the SAFT is that its proof gives a fairly explicit formula for the left adjoint, unlike the GAFT which is purely existential.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>The GAFT in context: the complete map of the book</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    We have now finished all the content of Leinster's book. Let us look back and see how everything fits together:
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Chapter</th><th>Key concepts</th><th>Central idea</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>Categories, functors, natural transformations</td>
+        <td>The basic language: objects, arrows, and maps between mathematical worlds</td>
+      </tr>
+      <tr>
+        <td><strong>2</strong></td>
+        <td>Adjunctions</td>
+        <td>Pairs of functors "optimal" for each other — the most important relationship in category theory</td>
+      </tr>
+      <tr>
+        <td><strong>3</strong></td>
+        <td>Interlude on sets</td>
+        <td>The set-theoretic foundations we need to talk about size (small vs. large)</td>
+      </tr>
+      <tr>
+        <td><strong>4</strong></td>
+        <td>Representables, Yoneda lemma</td>
+        <td>An object is determined by its relationships with all others — the deepest lemma of the course</td>
+      </tr>
+      <tr>
+        <td><strong>5</strong></td>
+        <td>Limits</td>
+        <td>Universal constructions (products, equalizers, pullbacks) unified under a single concept</td>
+      </tr>
+      <tr>
+        <td><strong>6</strong></td>
+        <td>Adjoints, representables and limits</td>
+        <td>Everything connects: adjunctions preserve limits, representables preserve limits, and the GAFT tells us when an adjunction exists</td>
+      </tr>
+      <tr>
+        <td><strong>App.</strong></td>
+        <td>Proof of GAFT</td>
+        <td>The climax: concrete, verifiable conditions for the existence of adjoints</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    The thread running through the entire book is the <strong>universal property</strong>: defining objects not by their internal structure, but by how they relate to everything else. The GAFT is the culmination of this idea: it tells us that if a functor "respects" universal constructions (preserves limits) and satisfies a size condition, then the functor itself is part of an adjunction — the universal relationship par excellence.
+  </p>
+
+  <blockquote>
+    "The price to be paid is that GAFT does not give us an explicit description of free groups (or left adjoints more generally)."
+    <br>— Leinster, p. 163
+  </blockquote>
+
+  <!-- ============================================================ -->
+  <h2>Check Your Understanding</h2>
+  <!-- ============================================================ -->
+
+  <div class="quiz">
+    <p class="quiz-question">1. What is the "easy" implication of the GAFT (the one that does not need the solution set condition)?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$G$ preserves limits $\implies$ $G$ has a left adjoint</li>
+      <li data-correct="true">$G$ has a left adjoint $\implies$ $G$ preserves limits</li>
+      <li data-correct="false">$G$ preserves colimits $\implies$ $G$ has a right adjoint</li>
+      <li data-correct="false">$G$ has a right adjoint $\implies$ $G$ preserves colimits</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct. This is Theorem 6.3.1: every functor with a left adjoint preserves limits, without any additional conditions."
+      data-incorrect="The easy implication is: if G has a left adjoint, then G preserves limits. This is Theorem 6.3.1, proved using the chain of natural isomorphisms on hom-sets. It needs no extra hypotheses.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. A weakly initial set in a category $\mathscr{C}$ is...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">A single object with exactly one morphism to every other object</li>
+      <li data-correct="false">A set of objects such that every morphism of $\mathscr{C}$ passes through one of them</li>
+      <li data-correct="true">A set $\mathbf{S}$ of objects such that for every $C \in \mathscr{C}$, there exist some $S \in \mathbf{S}$ and a morphism $S \to C$</li>
+      <li data-correct="false">A class of objects with no size restriction</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct. A weakly initial set is a set (not a class) of objects that 'cover' the entire category: from one of them you can reach any object. Uniqueness of the morphism is not required."
+      data-incorrect="A weakly initial set is a set S of objects such that for every C in the category, there exists some S in S with a morphism from S to C. It is 'weak' because it does not require uniqueness of the morphism, and it is a 'set' because the size restriction is crucial.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. What are the three hypotheses of the GAFT (beyond the requirement that $G$ preserve limits)?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$\mathscr{A}$ complete, $\mathscr{B}$ locally small, $G$ faithful</li>
+      <li data-correct="true">$\mathscr{B}$ complete, $\mathscr{B}$ locally small, $(A \Rightarrow G)$ has a weakly initial set for each $A$</li>
+      <li data-correct="false">$\mathscr{A}$ and $\mathscr{B}$ both complete, $G$ full and faithful</li>
+      <li data-correct="false">$\mathscr{B}$ locally small, $G$ preserves colimits, $\mathscr{A}$ has an initial object</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct. The three hypotheses are: (1) B complete, (2) B locally small, and (3) the solution set condition (each comma category (A => G) has a weakly initial set). With these three plus the preservation of limits, the GAFT guarantees the existence of the left adjoint."
+      data-incorrect="The hypotheses of the GAFT are: B complete (has all limits), B locally small (hom-sets are sets), and the solution set condition (each comma category (A => G) has a weakly initial set). Nothing is required about completeness of A, nor is G required to be faithful or full.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">4. What is the role of Lemma A.1 in the proof of the GAFT?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">It shows that every functor between complete categories preserves limits</li>
+      <li data-correct="true">It shows that a complete, locally small category with a weakly initial set has an initial object</li>
+      <li data-correct="false">It explicitly constructs the left adjoint as a colimit</li>
+      <li data-correct="false">It shows that comma categories are always complete</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct. Lemma A.1 is the technical heart of the GAFT. It says that the three conditions together (complete + locally small + weakly initial set) are sufficient to guarantee an initial object. It is then applied to the comma categories (A => G)."
+      data-incorrect="Lemma A.1 says: if a category is complete, locally small, and has a weakly initial set, then it has an initial object. This is the key technical result, because having an initial object in (A => G) is equivalent to having a left adjoint.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">5. The GAFT guarantees that the forgetful functor $U: \mathbf{Grp} \to \mathbf{Set}$ has a left adjoint. What is this left adjoint?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">The functor that assigns to each set its permutation group</li>
+      <li data-correct="true">The free group functor: it assigns to each set $A$ the free group $F(A)$ generated by $A$</li>
+      <li data-correct="false">The functor that assigns to each set the trivial group</li>
+      <li data-correct="false">The functor that forgets the group structure</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct. The left adjoint of the forgetful functor U: Grp -> Set is the free group functor F. For a set A, F(A) is the free group on A: its elements are 'words' formed by elements of A and their inverses, modulo the group relations. The GAFT proves that F exists without needing to construct it explicitly."
+      data-incorrect="The left adjoint of the forgetful functor U: Grp -> Set is the free group functor F. For a set A, F(A) is the free group generated by A. The adjunction F -| U says that giving a homomorphism F(A) -> G is the same as giving a function A -> U(G): maps from the free group are determined by what they do on generators.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">6. What is the main difference between the GAFT and the SAFT (Special Adjoint Functor Theorem)?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">The SAFT applies to more general categories than the GAFT</li>
+      <li data-correct="true">The SAFT eliminates the solution set condition but requires stronger conditions on the categories</li>
+      <li data-correct="false">The SAFT proves the existence of right adjoints, not left adjoints</li>
+      <li data-correct="false">The GAFT only works for categories of sets</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct. The SAFT has more restrictive hypotheses on the categories (e.g., well-poweredness conditions and generators), but in exchange it does not require verifying the solution set condition for each object. It is less general but easier to apply when its hypotheses hold."
+      data-incorrect="The SAFT eliminates the need to verify the solution set condition, which can sometimes require delicate cardinal arithmetic arguments. In exchange, it requires stronger conditions on the categories involved. It is less broadly applicable than the GAFT, but when it does apply, it is more convenient.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">7. In the proof of Lemma A.1, how is the uniqueness of the morphism from the initial object established?</p>
+    <ul class="quiz-options">
+      <li data-correct="true">Using equalizers: if there are two morphisms $f, g: 0 \to C$, their equalizer inherits a morphism from the weakly initial set, forcing $f = g$</li>
+      <li data-correct="false">By directly applying the Yoneda lemma</li>
+      <li data-correct="false">By induction on the structure of the category</li>
+      <li data-correct="false">Uniqueness is not proved; that is why it is called "weakly" initial</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct. Given f, g: 0 -> C, we form the equalizer E of f and g. Since S is weakly initial, there exists some S' in S with a morphism to E. Using the fact that the limit cone sends 0 -> S' -> E -> 0 with the right properties, we conclude that the inclusion i: E -> 0 satisfies ihp_S = 1_0, which forces f = g."
+      data-incorrect="Uniqueness is proved using equalizers. Given two morphisms f, g: 0 -> C, we form the equalizer E and use the fact that S is weakly initial to obtain a morphism from some S' to E. The properties of the limit cone then force f = g. Note: the weakly initial set is a hypothesis, but the object 0 that is constructed turns out to be genuinely initial (not weakly).">
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Congratulations: you have completed the book</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    If you have made it this far, you have gone through all of <em>Basic Category Theory</em> by Tom Leinster. This is no small feat. Let us recap what you have learned:
+  </p>
+
+  <ul>
+    <li><strong>A new language</strong>: categories, functors, natural transformations — the vocabulary for talking about mathematical structure in its purest form.</li>
+    <li><strong>Adjunctions</strong>: the most important and ubiquitous relationship in mathematics, connecting "free construction" with "forgetting structure".</li>
+    <li><strong>The Yoneda lemma</strong>: arguably the deepest result — an object is completely determined by how it relates to all other objects.</li>
+    <li><strong>Limits and colimits</strong>: the unification of products, equalizers, pullbacks, coproducts, coequalizers, and pushouts under a single concept.</li>
+    <li><strong>Representability</strong>: the connection between functors and objects that makes universal properties computable.</li>
+    <li><strong>The GAFT</strong>: concrete conditions for knowing when an adjoint exists, closing the circle.</li>
+  </ul>
+
+  <p>
+    These ideas are not just pure theory. They appear in:
+  </p>
+  <ul>
+    <li><strong>Functional programming</strong>: monads (which are monoids in a category of endofunctors), algebraic types, recursion schemes.</li>
+    <li><strong>Databases</strong>: schema migrations are functors, and adjunctions model query operations.</li>
+    <li><strong>Logic</strong>: the quantifiers $\exists$ and $\forall$ are left and right adjoints of substitution.</li>
+    <li><strong>Algebraic topology</strong>: the fundamental group functor $\pi_1$ is a special case of the general categorical framework.</li>
+    <li><strong>Physics</strong>: TQFTs (topological quantum field theories) are functors from cobordism categories to categories of vector spaces.</li>
+  </ul>
+
+  <!-- ============================================================ -->
+  <h2>What comes next? — Recommended reading</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Leinster's book is intentionally brief. Many important topics are left out. Here are Leinster's own recommendations for continuing your journey, along with some notes on why each resource is valuable:
+  </p>
+
+  <h3>The classic</h3>
+  <div class="remark">
+    <p><strong>Saunders Mac Lane, <em>Categories for the Working Mathematician</em></strong> (Springer, 1971; second edition 1998).</p>
+    <p>This is the foundational text, written by one of the creators of category theory. It covers topics Leinster omits: <strong>monads</strong> (a formalization of the idea of "algebraic theory"), <strong>monoidal categories</strong> (categories with a tensor product), <strong>2-categories</strong>, <strong>abelian categories</strong>, <strong>ends</strong> (an elegant generalization of limits), and <strong>Kan extensions</strong> (the final chapter is titled, with humor, "All concepts are Kan extensions").</p>
+  </div>
+
+  <h3>For connections with logic</h3>
+  <div class="remark">
+    <p><strong>Steve Awodey, <em>Category Theory</em></strong> (Oxford University Press, 2010).</p>
+    <p>Similar in level to Leinster but longer. It has a complete chapter on <strong>Cartesian closed categories</strong> and covers the theory of <strong>monads</strong>. Particularly strong on the connections between category theory and logic.</p>
+  </div>
+
+  <h3>Introductory videos</h3>
+  <div class="remark">
+    <p><strong>Eugenia Cheng and Simon Willerton, <em>The Catsters</em></strong> (YouTube, 2007-2010).</p>
+    <p>A library of 75 ten-minute videos. In addition to the topics in the book, they cover monads, enriched categories, string diagrams, and other advanced topics. Excellent for reinforcing visual intuition.</p>
+  </div>
+
+  <h3>For inspiration</h3>
+  <div class="remark">
+    <p><strong>Saunders Mac Lane, <em>Mathematics: Form and Function</em></strong> (Springer, 1986).</p>
+    <p>A tour of much of pure and applied mathematics from a categorical perspective. More philosophical than technical.</p>
+    <p><strong>F. William Lawvere and Stephen H. Schanuel, <em>Conceptual Mathematics: A First Introduction to Categories</em></strong> (Cambridge, 1997).</p>
+    <p>Category theory for high school students, with classroom dialogues. A fascinating pedagogical experiment.</p>
+  </div>
+
+  <h3>For going deeper</h3>
+  <div class="remark">
+    <p><strong>Francis Borceux, <em>Handbook of Categorical Algebra, Volumes 1-3</em></strong> (Cambridge, 1994).</p>
+    <p>The encyclopedic reference. Covers fibrations, bimodules (profunctors), Lawvere theories, Cauchy completeness, Morita equivalence, absolute colimits, and much more.</p>
+    <p><strong>nLab</strong> — <a href="https://ncatlab.org">ncatlab.org</a> (2008-present).</p>
+    <p>A collaborative wiki focused on category theory and its connections with physics and logic. Entries can be idiosyncratic, but it is an invaluable reference for advanced topics.</p>
+  </div>
+
+  <div class="remark">
+    <strong>For programmers</strong>
+    <p>If your interest lies in the connection between category theory and programming (functional programming, types, semantics), two additional excellent resources are:</p>
+    <ul>
+      <li><strong>Bartosz Milewski, <em>Category Theory for Programmers</em></strong> — available free online. Translates categorical concepts into the language of Haskell and C++.</li>
+      <li><strong>Emily Riehl, <em>Category Theory in Context</em></strong> (Dover, 2016) — a modern book with many examples, available free online. Excellent as a "second book" after Leinster.</li>
+    </ul>
+  </div>
+
+  <!-- ============================================================ -->
+
+  <div class="ask-reminder">
+    This was the last lesson of the course based on Leinster's book. If you have questions about the GAFT, about any earlier topic, or about what to study next, ask your tutor. Category theory is a journey, not a destination — and now you have the complete map to keep exploring.
+  </div>
+
+  <div class="nav-links">
+    <a href="0015-adjunctions-representables-limits.html">&larr; Lesson 15: Adjoints, Representables and Limits</a>
+    <a href="../../index.html">Home</a>
+    <a href="../../reference/glossary.html">Glossary &rarr;</a>
+  </div>
+
+  <style>
+    table { border-collapse: collapse; margin: 0.5rem 0; font-family: var(--sans); font-size: 0.9rem; }
+    td, th { padding: 0.4rem 0.8rem; vertical-align: top; border: 1px solid var(--border); }
+    th { background: var(--accent-light); text-align: left; }
+    td:first-child { white-space: nowrap; }
+  </style>
+</body>
+</html>

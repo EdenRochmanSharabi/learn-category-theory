@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 4 — Natural Transformations</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});"></script>
+  <script defer src="../../assets/quiz.js"></script>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <a href="../../index.html" class="top-nav-home">Learn Category Theory</a>
+    <span class="top-nav-lesson">Lesson 4 of 16</span>
+    <a href="../../reference/glossary.html" class="top-nav-glossary">Glossary</a>
+    <a href="../0004-natural-transformations.html" class="top-nav-lang">ES</a>
+  </nav>
+
+  <style>
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.2rem;
+      min-height: 48px;
+      background: var(--bg, #fefefe);
+      border-bottom: 1px solid var(--border, #d0d0d0);
+      font-family: var(--sans, 'Helvetica Neue', 'Arial', sans-serif);
+      font-size: 0.9rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .top-nav a {
+      color: var(--accent, #2c5aa0);
+      text-decoration: none;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      padding: 0 0.3rem;
+    }
+    .top-nav a:hover {
+      text-decoration: underline;
+    }
+    .top-nav-home {
+      font-weight: 600;
+    }
+    .top-nav-lesson {
+      color: var(--text, #1a1a1a);
+      font-size: 0.85rem;
+      opacity: 0.7;
+    }
+  </style>
+
+  <h1>Lesson 4: Natural Transformations — Maps Between Functors</h1>
+  <p class="lesson-meta">
+    Leinster, <em>Basic Category Theory</em> — Section 1.3<br>
+    Reference: <a href="../../reference/glossary.html">Glossary</a>
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>The Three Levels of Category Theory</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    In the previous lessons we have climbed a kind of tower:
+  </p>
+  <ol>
+    <li><strong>Lesson 1:</strong> We defined <strong>categories</strong> — worlds of objects and morphisms.</li>
+    <li><strong>Lesson 3:</strong> We defined <strong>functors</strong> — maps between categories that preserve all the structure.</li>
+  </ol>
+  <p>
+    Every time we define a new kind of thing, the next natural question is: <em>"What are the maps between these things?"</em> That is how we went from categories to functors. But now we have functors, and we must ask the same question once more:
+  </p>
+  <p style="text-align: center; font-size: 1.1rem;">
+    <strong>What are the maps between functors?</strong>
+  </p>
+  <p>
+    The answer is the concept of <strong>natural transformation</strong>. Historically, this is the concept that Eilenberg and Mac Lane wanted to define from the very beginning — they invented categories and functors <em>only</em> as the necessary prerequisites to get here.
+  </p>
+
+  <div class="diagram">
+    <svg width="440" height="220" viewBox="0 0 440 220" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+      </defs>
+      <!-- Level labels -->
+      <text x="60" y="195" font-family="sans-serif" font-size="13" fill="#666" text-anchor="middle">Objects</text>
+      <text x="220" y="195" font-family="sans-serif" font-size="13" fill="#666" text-anchor="middle">Categories</text>
+      <text x="380" y="195" font-family="sans-serif" font-size="13" fill="#666" text-anchor="middle">???</text>
+
+      <!-- Level 1: objects -->
+      <circle cx="40" cy="160" r="6" fill="#2c5aa0"/>
+      <circle cx="80" cy="160" r="6" fill="#2c5aa0"/>
+      <text x="60" y="180" font-family="sans-serif" font-size="11" fill="#2c5aa0" text-anchor="middle">A, B</text>
+
+      <!-- Level 2: categories -->
+      <rect x="185" y="135" width="70" height="40" rx="6" fill="none" stroke="#2c5aa0" stroke-width="1.5"/>
+      <circle cx="200" cy="155" r="4" fill="#2c5aa0"/>
+      <circle cx="240" cy="155" r="4" fill="#2c5aa0"/>
+      <text x="220" y="180" font-family="sans-serif" font-size="11" fill="#2c5aa0" text-anchor="middle">A, B</text>
+
+      <!-- Arrows between levels -->
+      <text x="60" y="115" font-family="sans-serif" font-size="12" fill="#1a1a1a" text-anchor="middle">morphisms</text>
+      <line x1="50" y1="120" x2="70" y2="120" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+
+      <text x="220" y="115" font-family="sans-serif" font-size="12" fill="#1a1a1a" text-anchor="middle">functors</text>
+      <line x1="210" y1="120" x2="230" y2="120" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+
+      <text x="380" y="115" font-family="sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="middle">natural transf.</text>
+      <line x1="370" y1="120" x2="390" y2="120" stroke="#c0392b" stroke-width="1.8" marker-end="url(#arr)"/>
+
+      <!-- The hierarchy arrows going up -->
+      <text x="140" y="85" font-family="sans-serif" font-size="11" fill="#888" text-anchor="middle">maps between</text>
+      <line x1="90" y1="90" x2="180" y2="90" stroke="#aaa" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+
+      <text x="300" y="85" font-family="sans-serif" font-size="11" fill="#888" text-anchor="middle">maps between</text>
+      <line x1="250" y1="90" x2="340" y2="90" stroke="#aaa" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+
+      <!-- Top-level text -->
+      <text x="60" y="55" font-family="sans-serif" font-size="14" font-weight="bold" fill="#2c5aa0" text-anchor="middle">Level 1</text>
+      <text x="220" y="55" font-family="sans-serif" font-size="14" font-weight="bold" fill="#2c5aa0" text-anchor="middle">Level 2</text>
+      <text x="380" y="55" font-family="sans-serif" font-size="14" font-weight="bold" fill="#c0392b" text-anchor="middle">Level 3</text>
+
+      <text x="60" y="72" font-family="sans-serif" font-size="12" fill="#555" text-anchor="middle">Objects</text>
+      <text x="220" y="72" font-family="sans-serif" font-size="12" fill="#555" text-anchor="middle">Categories</text>
+      <text x="380" y="72" font-family="sans-serif" font-size="12" fill="#555" text-anchor="middle">Functor cat.</text>
+    </svg>
+  </div>
+
+  <p>
+    This diagram summarizes the three levels of categorical thinking. Today we climb to level 3.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Why Do We Need Maps Between Functors?</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Imagine you have two functors $F, G: \mathscr{A} \to \mathscr{B}$. Both are "translations" of the same category $\mathscr{A}$ into the same category $\mathscr{B}$, but <em>different</em> translations. Is there a systematic way to compare these two translations?
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy — Converting between data representations</strong>
+    <p>Think of two ways to represent a collection of data. The functor <code>List</code> and the functor <code>Set</code> are two different ways to "wrap" a type <code>T</code> in a container. The function <code>set()</code> in Python converts any <code>List[T]</code> into a <code>Set[T]</code>, and does so in a way that is <em>compatible</em> with <code>map</code> operations. This is a natural transformation.</p>
+    <p>Another example: the function <code>len</code> converts any <code>List[T]</code> into an <code>int</code>. It does not matter what type <code>T</code> the list contains — the rule "take the length" works uniformly for <em>all</em> types. That uniformity is the essence of naturality.</p>
+  </div>
+
+  <p>
+    The key idea is that a natural transformation is not an arbitrary comparison. It is a <strong>systematic conversion</strong> that respects the structure. The same "conversion method" works coherently on all objects.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Building Intuition — The Discrete Case</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Before the formal definition, let us build intuition with a simple case (following Leinster's approach, Example 1.3.3).
+  </p>
+  <p>
+    Let $\mathscr{A}$ be the discrete category of the natural numbers: its objects are $0, 1, 2, \ldots$ and the <em>only</em> morphisms are the identities (there are no arrows between distinct objects). A functor $F: \mathscr{A} \to \mathscr{B}$ is simply a sequence of objects $(F_0, F_1, F_2, \ldots)$ of $\mathscr{B}$, because it only needs to assign an object to each natural number (there are no interesting morphisms to translate).
+  </p>
+  <p>
+    Given another functor $G: \mathscr{A} \to \mathscr{B}$, which is another sequence $(G_0, G_1, G_2, \ldots)$, what would a "map" from $F$ to $G$ be? Naturally, a sequence of morphisms:
+  </p>
+  $$\alpha_0: F_0 \to G_0, \quad \alpha_1: F_1 \to G_1, \quad \alpha_2: F_2 \to G_2, \quad \ldots$$
+  <p>
+    That is: for each object $n$ of $\mathscr{A}$, a morphism $\alpha_n: F(n) \to G(n)$ in $\mathscr{B}$. We do not need any additional conditions because the category $\mathscr{A}$ has no interesting morphisms to respect.
+  </p>
+  <p>
+    But what happens when $\mathscr{A}$ <em>does</em> have non-trivial morphisms? Then we need a compatibility condition. That leads us to the general definition.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>The Formal Definition</h2>
+  <!-- ============================================================ -->
+
+  <div class="definition">
+    <strong>Definition 1.3.1 (Natural transformation)</strong>
+    <p>Let $\mathscr{A}$ and $\mathscr{B}$ be categories and let $F, G: \mathscr{A} \to \mathscr{B}$ be functors. A <strong>natural transformation</strong> $\alpha: F \to G$ is a family of maps</p>
+    $$\bigl(\alpha_A: F(A) \to G(A)\bigr)_{A \in \mathscr{A}}$$
+    <p>in $\mathscr{B}$, one for each object $A$ of $\mathscr{A}$, such that for every morphism $f: A \to A'$ in $\mathscr{A}$, the following square commutes:</p>
+    $$\alpha_{A'} \circ F(f) = G(f) \circ \alpha_A$$
+    <p>The maps $\alpha_A$ are called the <strong>components</strong> of $\alpha$.</p>
+  </div>
+
+  <p>
+    <strong>What does that condition say?</strong> It says that there are two paths from $F(A)$ to $G(A')$ in $\mathscr{B}$, and both give the same result:
+  </p>
+  <ol>
+    <li><strong>First translate via $F$, then convert:</strong> apply $F(f)$ to go from $F(A)$ to $F(A')$, and then $\alpha_{A'}$ to go from $F(A')$ to $G(A')$.</li>
+    <li><strong>First convert, then translate via $G$:</strong> apply $\alpha_A$ to go from $F(A)$ to $G(A)$, and then $G(f)$ to go from $G(A)$ to $G(A')$.</li>
+  </ol>
+
+  <h3>The Naturality Square</h3>
+
+  <p>
+    This is probably the most important diagram in the entire course. Memorize it well:
+  </p>
+
+  <div class="diagram">
+    <svg width="340" height="200" viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+        <marker id="arr-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#c0392b"/>
+        </marker>
+      </defs>
+
+      <!-- Top-left: F(A) -->
+      <text x="40" y="45" font-family="serif" font-style="italic" font-size="17">F(A)</text>
+      <!-- Top-right: F(A') -->
+      <text x="240" y="45" font-family="serif" font-style="italic" font-size="17">F(A')</text>
+      <!-- Bottom-left: G(A) -->
+      <text x="40" y="175" font-family="serif" font-style="italic" font-size="17">G(A)</text>
+      <!-- Bottom-right: G(A') -->
+      <text x="240" y="175" font-family="serif" font-style="italic" font-size="17">G(A')</text>
+
+      <!-- Top arrow: F(f) -->
+      <line x1="85" y1="38" x2="232" y2="38" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr2)"/>
+      <text x="160" y="28" font-family="serif" font-style="italic" font-size="14" text-anchor="middle">F(f)</text>
+
+      <!-- Bottom arrow: G(f) -->
+      <line x1="85" y1="168" x2="232" y2="168" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr2)"/>
+      <text x="160" y="190" font-family="serif" font-style="italic" font-size="14" text-anchor="middle">G(f)</text>
+
+      <!-- Left arrow: alpha_A (red) -->
+      <line x1="55" y1="55" x2="55" y2="152" stroke="#c0392b" stroke-width="1.8" marker-end="url(#arr-red)"/>
+      <text x="30" y="108" font-family="serif" font-style="italic" font-size="14" fill="#c0392b">&#x03B1;<tspan baseline-shift="sub" font-size="10">A</tspan></text>
+
+      <!-- Right arrow: alpha_A' (red) -->
+      <line x1="262" y1="55" x2="262" y2="152" stroke="#c0392b" stroke-width="1.8" marker-end="url(#arr-red)"/>
+      <text x="282" y="108" font-family="serif" font-style="italic" font-size="14" fill="#c0392b">&#x03B1;<tspan baseline-shift="sub" font-size="10">A'</tspan></text>
+    </svg>
+  </div>
+
+  <p>
+    The horizontal arrows (black) are the action of the functors $F$ and $G$ on the morphism $f$. The vertical arrows (red) are the components of the natural transformation $\alpha$. The naturality condition says that this square <strong>commutes</strong>: the two paths from $F(A)$ to $G(A')$ give the same result.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy — The naturality condition as an API contract</strong>
+    <p>Think of $F$ and $G$ as two containers (for example, <code>List</code> and <code>Set</code>). The natural transformation $\alpha$ is a conversion function (like <code>set()</code>). The naturality condition says:</p>
+    <pre># Path 1: first map, then convert
+set(list(map(f, xs)))
+
+# Path 2: first convert, then map
+set(map(f, set(xs)))    # (conceptually)
+
+# Both give the same result</pre>
+    <p>In words: "convert and then transform" gives the same thing as "transform and then convert". The conversion <em>commutes</em> with the operations. This is exactly what a good interface guarantees: it does not matter in what order you perform the operations, the result is consistent.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Examples of Natural Transformations</h2>
+  <!-- ============================================================ -->
+
+  <h3>Example 1: Discrete categories (Ex. 1.3.3)</h3>
+
+  <div class="example">
+    <strong>Example 1.3.3 — Natural transformations for discrete categories</strong>
+    <p>If $\mathscr{A}$ is a discrete category (the only morphisms are identities), then functors $F, G: \mathscr{A} \to \mathscr{B}$ are simply families of objects of $\mathscr{B}$. A natural transformation $\alpha: F \to G$ is simply a family of morphisms $(\alpha_A: F(A) \to G(A))_{A \in \mathscr{A}}$, with no additional condition.</p>
+    <p><strong>Why is there no condition?</strong> Because the naturality condition only imposes constraints for each morphism $f$ of $\mathscr{A}$. But the only morphisms in a discrete category are the identities $1_A$, and the naturality square for $f = 1_A$ is automatically satisfied (it is trivial). So any family of morphisms works.</p>
+  </div>
+
+  <h3>Example 2: G-equivariant maps (Ex. 1.3.4)</h3>
+
+  <div class="example">
+    <strong>Example 1.3.4 — Natural transformations between G-sets</strong>
+    <p>Recall from Lesson 3: if $G$ is a group (or monoid), viewed as a category with a single object, then a functor $S: G \to \mathbf{Set}$ is a <strong>G-set</strong> — a set $S$ with an action of $G$. (The action is $g \cdot s$ for $g \in G$, $s \in S$.)</p>
+    <p>Let $S, T: G \to \mathbf{Set}$ be two G-sets. What is a natural transformation $\alpha: S \to T$?</p>
+    <p>Since $G$ has a single object $\bullet$, the natural transformation has a single component: a function $\alpha: S \to T$. The naturality condition says that for every $g \in G$ (a morphism from $\bullet$ to $\bullet$):</p>
+    $$\alpha(g \cdot s) = g \cdot \alpha(s) \quad \text{for all } s \in S$$
+    <p>In other words: $\alpha$ commutes with the group action. This is called a <strong>G-equivariant map</strong> — a function that "respects" the symmetry of the group.</p>
+    <p><strong>Concrete example:</strong> Let $G = \mathbb{Z}/2\mathbb{Z} = \{0, 1\}$ (the cyclic group of order 2). Let $S = \{a, b\}$ with the action $1 \cdot a = b$, $1 \cdot b = a$ (swap). Let $T = \{x, y\}$ with the action $1 \cdot x = y$, $1 \cdot y = x$. Then $\alpha(a) = x$, $\alpha(b) = y$ is G-equivariant: $\alpha(1 \cdot a) = \alpha(b) = y = 1 \cdot x = 1 \cdot \alpha(a)$.</p>
+  </div>
+
+  <h3>Example 3: The determinant (Ex. 1.3.5)</h3>
+
+  <div class="example">
+    <strong>Example 1.3.5 — The determinant as a natural transformation</strong>
+    <p><strong>Quick background:</strong> A <strong>commutative ring</strong> is a set with two operations (addition and multiplication) that behave like the integers. The integers $\mathbb{Z}$, the reals $\mathbb{R}$, and the integers modulo $n$ ($\mathbb{Z}/n\mathbb{Z}$) are commutative rings.</p>
+    <p><strong>The determinant:</strong> Given a natural number $n$, for each commutative ring $R$, the $n \times n$ matrices with entries in $R$ form a monoid $M_n(R)$ under multiplication. The <strong>determinant</strong> $\det_R: M_n(R) \to U(R)$ sends each matrix to an element of $R$ (where $U(R)$ is the multiplicative monoid of $R$). It satisfies $\det_R(XY) = \det_R(X)\det_R(Y)$ and $\det_R(I) = 1$, so it is a monoid homomorphism.</p>
+    <p>This defines two functors from $\mathbf{CRing}$ (commutative rings) to $\mathbf{Mon}$ (monoids): $M_n$ (which sends $R$ to the monoid of $n \times n$ matrices) and $U$ (which sends $R$ to its multiplicative monoid). The determinant is a natural transformation:</p>
+    $$\det: M_n \to U$$
+    <p><strong>Why is it natural?</strong> The naturality condition says that for each ring homomorphism $\phi: R \to S$, the following square commutes:</p>
+    $$\det_S(\phi(X)) = \phi(\det_R(X))$$
+    <p>In words: "apply $\phi$ to each entry of the matrix and then take the determinant" gives the same thing as "take the determinant first and then apply $\phi$ to the result". This is true because the determinant is computed with the <em>same</em> formulas (sums and products) regardless of the ring. We do not use one definition of determinant for $\mathbb{Z}$ and a different one for $\mathbb{R}$ — the formula is universal.</p>
+    <p><strong>Numerical example with $n = 2$:</strong> Let $\phi: \mathbb{Z} \to \mathbb{Z}/3\mathbb{Z}$ be reduction modulo 3. For the matrix $X = \begin{pmatrix} 4 & 1 \\ 2 & 5 \end{pmatrix}$ with entries in $\mathbb{Z}$:</p>
+    <ul>
+      <li>Path 1: $\det_\mathbb{Z}(X) = 4 \cdot 5 - 1 \cdot 2 = 18$, then $\phi(18) = 0$.</li>
+      <li>Path 2: $\phi(X) = \begin{pmatrix} 1 & 1 \\ 2 & 2 \end{pmatrix}$, then $\det_{\mathbb{Z}/3}(\phi(X)) = 1 \cdot 2 - 1 \cdot 2 = 0$.</li>
+    </ul>
+    <p>Same result: $0$. Naturality is the coherence of the formula.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Composition and the Functor Category</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Natural transformations are a kind of map, so we would expect to be able to compose them. Indeed, we can.
+  </p>
+
+  <div class="definition">
+    <strong>Construction 1.3.6 (Composition of natural transformations)</strong>
+    <p>Given natural transformations $\alpha: F \to G$ and $\beta: G \to H$ (where $F, G, H: \mathscr{A} \to \mathscr{B}$), their <strong>composite</strong> $\beta \circ \alpha: F \to H$ is defined component-wise:</p>
+    $$(\beta \circ \alpha)_A = \beta_A \circ \alpha_A \quad \text{for all } A \in \mathscr{A}$$
+    <p>There is also an <strong>identity natural transformation</strong> $1_F: F \to F$ on any functor $F$, defined by $(1_F)_A = 1_{F(A)}$.</p>
+  </div>
+
+  <p>
+    <strong>Why does composition work?</strong> We need to verify that $\beta \circ \alpha$ satisfies the naturality condition. For any $f: A \to A'$ in $\mathscr{A}$, we can "stack" two naturality squares (one for $\alpha$ and one for $\beta$), and the complete rectangle also commutes:
+  </p>
+  $$H(f) \circ (\beta_A \circ \alpha_A)
+  = H(f) \circ \beta_A \circ \alpha_A
+  = \beta_{A'} \circ G(f) \circ \alpha_A
+  = \beta_{A'} \circ \alpha_{A'} \circ F(f)
+  = (\beta \circ \alpha)_{A'} \circ F(f)$$
+
+  <p>
+    This allows us to build a new category:
+  </p>
+
+  <div class="definition">
+    <strong>Definition — Functor category $[\mathscr{A}, \mathscr{B}]$</strong>
+    <p>For any two categories $\mathscr{A}$ and $\mathscr{B}$, the <strong>functor category</strong> $[\mathscr{A}, \mathscr{B}]$ (also written $\mathscr{B}^{\mathscr{A}}$) is the category where:</p>
+    <ul>
+      <li><strong>Objects:</strong> functors $F: \mathscr{A} \to \mathscr{B}$</li>
+      <li><strong>Morphisms:</strong> natural transformations $\alpha: F \to G$</li>
+      <li><strong>Composition:</strong> component-wise: $(\beta \circ \alpha)_A = \beta_A \circ \alpha_A$</li>
+      <li><strong>Identity:</strong> $(1_F)_A = 1_{F(A)}$</li>
+    </ul>
+  </div>
+
+  <div class="remark">
+    <strong>Programming analogy — Polymorphic functions</strong>
+    <p>In programming, a natural transformation is essentially a <strong>polymorphic function</strong> — a function that works for <em>any</em> type. For example:</p>
+    <pre>def head(xs: List[T]) -> Optional[T]:
+    return xs[0] if xs else None</pre>
+    <p>This function <code>head</code> takes a <code>List[T]</code> and returns an <code>Optional[T]</code>, and it works in exactly the same way regardless of what type <code>T</code> is. It is a natural transformation from the functor <code>List</code> to the functor <code>Optional</code>.</p>
+    <p>The naturality condition says: if you first apply <code>map(f)</code> to the list and then take <code>head</code>, you get the same thing as if you first take <code>head</code> and then apply <code>f</code> to the result. In code:</p>
+    <pre>head(list(map(f, xs))) == fmap(f, head(xs))</pre>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Natural Isomorphisms</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    In Lesson 3 we saw that mathematicians care more about whether two objects are <strong>isomorphic</strong> than whether they are literally equal. The same applies to functors: we generally do not care whether two functors $F$ and $G$ are literally equal (that is, whether $F(A) = G(A)$ for all $A$). What matters is whether they are <strong>naturally isomorphic</strong>.
+  </p>
+
+  <div class="definition">
+    <strong>Definition 1.3.10 (Natural isomorphism)</strong>
+    <p>Let $\mathscr{A}$ and $\mathscr{B}$ be categories. A <strong>natural isomorphism</strong> between functors from $\mathscr{A}$ to $\mathscr{B}$ is an isomorphism in the functor category $[\mathscr{A}, \mathscr{B}]$.</p>
+    <p>We write $F \cong G$ to mean that $F$ and $G$ are naturally isomorphic.</p>
+  </div>
+
+  <p>
+    How do we verify in practice whether a natural transformation is a natural isomorphism? The following lemma gives a very simple criterion:
+  </p>
+
+  <div class="lemma">
+    <strong>Lemma 1.3.11 (Component-wise check)</strong>
+    <p>A natural transformation $\alpha: F \to G$ is a natural isomorphism if and only if $\alpha_A: F(A) \to G(A)$ is an isomorphism for all $A \in \mathscr{A}$.</p>
+  </div>
+
+  <p>
+    <strong>Why is this lemma useful?</strong> Because it says we can check whether $\alpha$ is a natural isomorphism by looking at each component $\alpha_A$ separately, rather than having to construct an inverse in the functor category. If each individual component is an isomorphism (has an inverse in $\mathscr{B}$), then the entire natural transformation has an inverse.
+  </p>
+
+  <p>
+    <strong>Proof idea:</strong> If each $\alpha_A$ has an inverse $\alpha_A^{-1}: G(A) \to F(A)$, we define $\alpha^{-1}: G \to F$ by $(\alpha^{-1})_A = \alpha_A^{-1}$. We only need to check that $\alpha^{-1}$ is also natural (satisfies the square condition), which follows from the naturality of $\alpha$ by a direct manipulation.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>"Naturally in A" — The Informal Language</h2>
+  <!-- ============================================================ -->
+
+  <div class="definition">
+    <strong>Definition 1.3.12 — "Naturally in A"</strong>
+    <p>Given functors $F, G: \mathscr{A} \to \mathscr{B}$, we say that</p>
+    $$F(A) \cong G(A) \quad \textbf{naturally in } A$$
+    <p>if $F$ and $G$ are naturally isomorphic.</p>
+  </div>
+
+  <p>
+    This terminology captures a subtle but fundamental distinction. Saying that $F(A) \cong G(A)$ "for all $A$" only says that each individual pair of objects is isomorphic. Saying that $F(A) \cong G(A)$ "<strong>naturally in</strong> $A$" says something stronger: that these isomorphisms can be chosen <em>coherently</em>, so that they form a natural transformation (that is, they satisfy the naturality square condition).
+  </p>
+
+  <div class="remark">
+    <strong>The subtlety: "individually isomorphic" vs "naturally isomorphic"</strong>
+    <p>It is perfectly possible for $F(A) \cong G(A)$ for each individual $A$, but for there to be <em>no</em> coherent way to choose all the isomorphisms at once. The classic example is that of vector spaces and their duals (which we will see next). The isomorphism between $V$ and $V^*$ exists for each individual $V$, but cannot be chosen naturally.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>The Star Example: $V \cong V^{**}$ Naturally</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    This is perhaps the most famous example in category theory, and the original motivation of Eilenberg and Mac Lane. We need a bit of linear algebra, so let us explain the ingredients.
+  </p>
+
+  <h3>Background: Dual vector spaces</h3>
+  <p>
+    <strong>Vector space:</strong> A vector space (over a field $k$, for example $k = \mathbb{R}$) is a set $V$ whose elements (vectors) can be added together and multiplied by scalars (numbers from $k$). The most basic example is $\mathbb{R}^n$: column vectors of $n$ real components.
+  </p>
+  <p>
+    <strong>Dual space:</strong> The <strong>dual</strong> of $V$, written $V^*$, is the set of all linear functions from $V$ to $k$:
+  </p>
+  $$V^* = \text{Hom}(V, k) = \{\phi: V \to k \mid \phi \text{ is linear}\}$$
+  <p>
+    Each $\phi \in V^*$ takes a vector and returns a number. If $V = \mathbb{R}^2$, an example of $\phi$ is $\phi(x, y) = 3x - 2y$. This is also a vector space (we can add linear functions and multiply them by scalars).
+  </p>
+  <p>
+    <strong>Double dual:</strong> The <strong>double dual</strong> of $V$ is $V^{**} = (V^*)^*$ — the linear functions on the linear functions of $V$.
+  </p>
+
+  <h3>The key result</h3>
+
+  <div class="example">
+    <strong>Example 1.3.14 — $V \cong V^{**}$ naturally</strong>
+    <p>Let $\mathbf{FDVect}$ be the category of finite-dimensional vector spaces over a field $k$.</p>
+    <p><strong>Fact 1:</strong> For each $V \in \mathbf{FDVect}$, there is a canonical isomorphism $\alpha_V: V \to V^{**}$ defined by "evaluation at $v$":</p>
+    $$\alpha_V(v)(\phi) = \phi(v) \quad \text{for } v \in V, \; \phi \in V^*$$
+    <p>That is: given a vector $v$, $\alpha_V(v)$ is the linear function that takes a functional $\phi$ and returns $\phi(v)$.</p>
+    <p><strong>Numerical example with $V = \mathbb{R}^2$:</strong> Let $v = (3, 1)$. Then $\alpha_V(v)$ is a function that acts on linear functionals:</p>
+    <ul>
+      <li>If $\phi(x, y) = x + y$, then $\alpha_V(v)(\phi) = \phi(3, 1) = 4$.</li>
+      <li>If $\psi(x, y) = 2x - y$, then $\alpha_V(v)(\psi) = \psi(3, 1) = 5$.</li>
+    </ul>
+    <p><strong>Fact 2:</strong> This family $(\alpha_V)_{V \in \mathbf{FDVect}}$ is a natural transformation from the identity functor $1_{\mathbf{FDVect}}$ to the double dual functor $(-)^{**}$. And since each $\alpha_V$ is an isomorphism (a standard result of linear algebra when $V$ is finite-dimensional), by Lemma 1.3.11, it is a <strong>natural isomorphism</strong>.</p>
+    <p>So $V \cong V^{**}$ <strong>naturally in</strong> $V$.</p>
+  </div>
+
+  <h3>The contrast: $V \cong V^*$ is NOT natural</h3>
+
+  <p>
+    <strong>Fact 3:</strong> For each finite-dimensional $V$, it is also true that $V \cong V^*$ (they have the same dimension, so they are isomorphic as vector spaces). <em>But</em> this isomorphism is <strong>not</strong> natural: to construct an isomorphism $V \to V^*$, you need to choose a basis of $V$, and different bases give different isomorphisms. There is no "uniform" rule that works for all $V$ in a way compatible with linear maps.
+  </p>
+  <p>
+    This is <em>exactly</em> the situation that the theory of natural transformations was designed to capture. The difference between $V \cong V^*$ and $V \cong V^{**}$ is that the second isomorphism is <em>canonical</em> (it does not depend on arbitrary choices), and the precise word for "canonical" is <strong>natural</strong>.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy — Natural vs. arbitrary isomorphisms</strong>
+    <p>Imagine two data representations that have the same size (like <code>List[T]</code> and <code>Array[T]</code>). You can convert between them <em>without</em> knowing the type <code>T</code> — the conversion <code>list(array)</code> works uniformly. That is natural.</p>
+    <p>Now imagine two representations that have the same size but where the conversion depends on the type <code>T</code> — you need a specific serializer for each type. That is a "component-by-component" isomorphism that is <em>not</em> natural.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Equivalence of Categories</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Now that we have natural isomorphisms, we can answer a fundamental question: <strong>when are two categories "essentially the same"?</strong>
+  </p>
+  <p>
+    The first idea would be to say that $\mathscr{A}$ and $\mathscr{B}$ are the same if they are <strong>isomorphic</strong> in <strong>Cat</strong> — that is, if there exist functors $F: \mathscr{A} \to \mathscr{B}$ and $G: \mathscr{B} \to \mathscr{A}$ such that $G \circ F = 1_\mathscr{A}$ and $F \circ G = 1_\mathscr{B}$ (strict equality of functors). But this is <em>too</em> strict. In practice, we almost never have strict equality of functors — what we have are natural isomorphisms.
+  </p>
+
+  <div class="definition">
+    <strong>Definition 1.3.15 (Equivalence of categories)</strong>
+    <p>An <strong>equivalence</strong> between categories $\mathscr{A}$ and $\mathscr{B}$ consists of functors $F: \mathscr{A} \to \mathscr{B}$ and $G: \mathscr{B} \to \mathscr{A}$ together with natural isomorphisms</p>
+    $$G \circ F \cong 1_\mathscr{A}, \qquad F \circ G \cong 1_\mathscr{B}.$$
+    <p>We say that $\mathscr{A}$ and $\mathscr{B}$ are <strong>equivalent</strong>, written $\mathscr{A} \simeq \mathscr{B}$, if there exists an equivalence between them.</p>
+  </div>
+
+  <p>
+    <strong>What is the difference from an isomorphism of categories?</strong> In an isomorphism, we require $G \circ F = 1_\mathscr{A}$ (equality). In an equivalence, we only require $G \circ F \cong 1_\mathscr{A}$ (natural isomorphism). That is: we do not need $G(F(A))$ to be <em>equal</em> to $A$, only <em>isomorphic</em> to $A$, and in a coherent (natural) way.
+  </p>
+
+  <div class="remark">
+    <strong>Why equivalence is the "right" notion</strong>
+    <p>In mathematical practice, equivalence of categories is much more important than isomorphism of categories. Why? Because saying that $G(F(A)) = A$ exactly (equality of objects) depends on implementation details that are irrelevant. What matters is the <em>structure</em>, not the exact label of each object.</p>
+    <p><strong>Analogy:</strong> Two databases are "equivalent" if they contain the same information and you can translate queries between them consistently, even if the internal row IDs are different. You do not need the IDs to be literally the same — only that the correspondence is coherent.</p>
+  </div>
+
+  <p>
+    Leinster also gives an alternative characterization that is sometimes easier to verify:
+  </p>
+
+  <div class="theorem">
+    <strong>Theorem 1.3.17 — Characterization of equivalences</strong>
+    <p>A functor $F: \mathscr{A} \to \mathscr{B}$ is part of an equivalence if and only if it is:</p>
+    <ul>
+      <li><strong>Full:</strong> for every pair $A, A' \in \mathscr{A}$, the function $\mathscr{A}(A, A') \to \mathscr{B}(F(A), F(A'))$ is surjective.</li>
+      <li><strong>Faithful:</strong> the same function is injective.</li>
+      <li><strong>Essentially surjective on objects:</strong> for every $B \in \mathscr{B}$, there exists $A \in \mathscr{A}$ such that $F(A) \cong B$.</li>
+    </ul>
+  </div>
+
+  <p>
+    <strong>Intuitively:</strong> a functor is an equivalence if it is "injective" on morphisms (faithful), "surjective" on morphisms (full), and "surjective up to isomorphism" on objects (essentially surjective). It is like a bijection, but with the flexibility that on objects we only need "surjectivity up to isomorphism" — because in category theory, isomorphic objects are "the same thing".
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Summary — The Complete Picture</h2>
+  <!-- ============================================================ -->
+
+  <table>
+    <thead>
+      <tr><th>Concept</th><th>Definition</th><th>Programming analogy</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Natural transformation $\alpha: F \to G$</td>
+        <td>Family $(\alpha_A: F(A) \to G(A))_A$ satisfying the naturality square</td>
+        <td>Polymorphic function <code>f: F[T] -> G[T]</code></td>
+      </tr>
+      <tr>
+        <td>Natural isomorphism</td>
+        <td>Natural transformation where each $\alpha_A$ is iso</td>
+        <td>Invertible conversion between containers</td>
+      </tr>
+      <tr>
+        <td>Functor category $[\mathscr{A}, \mathscr{B}]$</td>
+        <td>Category of functors and nat. transformations</td>
+        <td>Module of adapters between APIs</td>
+      </tr>
+      <tr>
+        <td>Equivalence $\mathscr{A} \simeq \mathscr{B}$</td>
+        <td>$F, G$ with $G \circ F \cong 1$, $F \circ G \cong 1$</td>
+        <td>Two DBs with the same info (different IDs)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ============================================================ -->
+  <h2>Check Your Understanding</h2>
+  <!-- ============================================================ -->
+
+  <div class="quiz">
+    <p class="quiz-question">1. A natural transformation $\alpha: F \to G$ consists of a morphism $\alpha_A: F(A) \to G(A)$ for each object $A$. What condition must these morphisms satisfy?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Each $\alpha_A$ must be an isomorphism</li>
+      <li data-correct="true">For every morphism $f: A \to A'$, the naturality square commutes: $\alpha_{A'} \circ F(f) = G(f) \circ \alpha_A$</li>
+      <li data-correct="false">The composition $\alpha_{A'} \circ \alpha_A$ must equal $\alpha_{A'}$</li>
+      <li data-correct="false">No condition — any family of morphisms is a natural transformation</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The naturality condition says that the naturality square commutes for each morphism $f$ in the domain category. This ensures that the 'conversion' $\alpha$ is compatible with the structure of the functors."
+      data-incorrect="Not exactly. The key condition is the commutativity of the naturality square: for each morphism $f: A \to A'$, we must have $\alpha_{A'} \circ F(f) = G(f) \circ \alpha_A$. This means that 'converting and then translating' gives the same result as 'translating and then converting'.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. In the functor category $[\mathscr{A}, \mathscr{B}]$, the objects are ___ and the morphisms are ___.</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Objects of $\mathscr{A}$; morphisms of $\mathscr{B}$</li>
+      <li data-correct="false">Categories; functors</li>
+      <li data-correct="true">Functors $\mathscr{A} \to \mathscr{B}$; natural transformations between them</li>
+      <li data-correct="false">Natural transformations; compositions of functors</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The functor category $[\mathscr{A}, \mathscr{B}]$ has functors from $\mathscr{A}$ to $\mathscr{B}$ as objects, and natural transformations between those functors as morphisms. Composition is done component-wise."
+      data-incorrect="Not exactly. In the functor category $[\mathscr{A}, \mathscr{B}]$, the objects are functors $F: \mathscr{A} \to \mathscr{B}$, and the morphisms are natural transformations $\alpha: F \to G$. It is the 'third level' of the categorical tower.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. Let $G$ be a group viewed as a one-object category. Two functors $S, T: G \to \mathbf{Set}$ are G-sets. A natural transformation $\alpha: S \to T$ is...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Any function $S \to T$</li>
+      <li data-correct="true">A G-equivariant map: a function $\alpha: S \to T$ such that $\alpha(g \cdot s) = g \cdot \alpha(s)$</li>
+      <li data-correct="false">A group homomorphism $G \to G$</li>
+      <li data-correct="false">A bijection between $S$ and $T$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! Since $G$ has a single object, the natural transformation has a single component: a function $\alpha: S \to T$. The naturality condition translates exactly into the equivariance condition: $\alpha(g \cdot s) = g \cdot \alpha(s)$ for all $g \in G$, $s \in S$."
+      data-incorrect="Not exactly. When $G$ has a single object, the natural transformation is a single function $\alpha: S \to T$. The naturality condition requires this function to be compatible with the group action: $\alpha(g \cdot s) = g \cdot \alpha(s)$. This is called a G-equivariant map.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">4. By Lemma 1.3.11, a natural transformation $\alpha: F \to G$ is a natural isomorphism if and only if...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$F$ and $G$ are equal as functors</li>
+      <li data-correct="false">$\alpha$ can be composed with itself</li>
+      <li data-correct="true">Each component $\alpha_A: F(A) \to G(A)$ is an isomorphism</li>
+      <li data-correct="false">There exists at least one $A$ such that $\alpha_A$ is an isomorphism</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! Lemma 1.3.11 says that we can check whether a natural transformation is a natural isomorphism by looking at each component separately. If each $\alpha_A$ is an isomorphism in $\mathscr{B}$, then the entire natural transformation is an isomorphism in the functor category."
+      data-incorrect="Not exactly. Lemma 1.3.11 states that $\alpha$ is a natural isomorphism if and only if EVERY component $\alpha_A$ is an isomorphism. It is not enough for one to exist — we need ALL of them to be isomorphisms. And we do not need $F = G$; only that they are isomorphic via $\alpha$.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">5. Why is $V \cong V^{**}$ natural but $V \cong V^*$ is NOT natural (for finite-dimensional vector spaces)?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$V^{**}$ has larger dimension than $V^*$</li>
+      <li data-correct="false">$V^*$ is not a vector space</li>
+      <li data-correct="true">The isomorphism $V \to V^{**}$ (evaluation map) is canonical and satisfies the naturality square; the isomorphism $V \to V^*$ requires choosing a basis and doesn't satisfy the naturality condition</li>
+      <li data-correct="false">$V$ and $V^*$ are never isomorphic</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The isomorphism $V \to V^{**}$ given by 'evaluation' is canonical: it does not depend on any choice. One can verify that the family $(\alpha_V)_V$ satisfies the naturality condition. In contrast, to obtain $V \cong V^*$, you need to choose a basis, and different bases give different isomorphisms — there is no coherent (natural) way to choose them."
+      data-incorrect="Not exactly. Both $V^*$ and $V^{**}$ have the same dimension as $V$ (when $V$ is finite-dimensional), so both are isomorphic to $V$. The difference is that the isomorphism $V \to V^{**}$ (given by evaluation $v \mapsto (\phi \mapsto \phi(v))$) is canonical and natural. The isomorphism $V \to V^*$ requires choosing a basis and cannot be made natural.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">6. An equivalence of categories $\mathscr{A} \simeq \mathscr{B}$ requires functors $F: \mathscr{A} \to \mathscr{B}$ and $G: \mathscr{B} \to \mathscr{A}$ such that...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$G \circ F = 1_\mathscr{A}$ and $F \circ G = 1_\mathscr{B}$ (strict equality)</li>
+      <li data-correct="true">$G \circ F \cong 1_\mathscr{A}$ and $F \circ G \cong 1_\mathscr{B}$ (natural isomorphism)</li>
+      <li data-correct="false">$F$ is injective on objects and $G$ is surjective on objects</li>
+      <li data-correct="false">$F$ and $G$ are forgetful functors</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! Equivalence of categories is the 'right' notion of sameness between categories. It does not demand strict equality of functors (that would be an isomorphism of categories, which is too restrictive), but rather natural isomorphism. This allows $G(F(A))$ to be isomorphic to $A$ without being equal to $A$."
+      data-incorrect="Not exactly. An equivalence of categories requires $G \circ F \cong 1_\mathscr{A}$ (natural isomorphism), NOT strict equality. The difference is crucial: strict equality ($G \circ F = 1$) is an isomorphism of categories, which is too strong. Equivalence is more flexible and is the 'right' notion of sameness in practice.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">7. A functor $F: \mathscr{A} \to \mathscr{B}$ is part of an equivalence if and only if it is...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Injective on objects</li>
+      <li data-correct="false">Full and faithful</li>
+      <li data-correct="true">Full, faithful, and essentially surjective on objects</li>
+      <li data-correct="false">A bijection on objects and morphisms</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! Theorem 1.3.17 says that a functor is part of an equivalence if and only if it is full (surjective on morphisms between each pair of objects), faithful (injective on morphisms), and essentially surjective on objects (every object of $\mathscr{B}$ is isomorphic to some $F(A)$). The three conditions together capture the idea of 'bijection up to isomorphism'."
+      data-incorrect="Not exactly. Being full and faithful is not sufficient — we also need the functor to be essentially surjective on objects (every object of $\mathscr{B}$ is isomorphic to some $F(A)$). Without this third condition, the functor could 'miss' objects of $\mathscr{B}$.">
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Reading Assignment</h2>
+  <!-- ============================================================ -->
+
+  <div class="remark">
+    <strong>Primary source</strong>
+    <p>Read from Leinster's book:</p>
+    <ul>
+      <li><strong>Section 1.3</strong> (pp. 27-40):
+        <ul>
+          <li>Definition 1.3.1 — natural transformation and the naturality square</li>
+          <li>Examples 1.3.3-1.3.5 — discrete categories, G-sets, determinant</li>
+          <li>Construction 1.3.6 — composition and functor category</li>
+          <li>Definition 1.3.10, Lemma 1.3.11 — natural isomorphism</li>
+          <li>Example 1.3.14 — the example $V \cong V^{**}$ naturally</li>
+          <li>Definitions 1.3.15-1.3.17 — equivalence of categories</li>
+        </ul>
+      </li>
+    </ul>
+    <p><strong>Pay special attention to:</strong> the naturality square (Def 1.3.1) and the example of $V \cong V^{**}$ vs $V \cong V^*$ (Example 1.3.14). Understanding why one is natural and the other is not is perhaps the most important idea of this lesson.</p>
+    <p><strong>What you can skim:</strong> the examples involving algebraic topology. Exercises 1.3.26 and 1.3.31 are excellent if you want to go deeper.</p>
+  </div>
+
+  <div class="ask-reminder">
+    Something unclear? Ask your tutor — write your question in the chat and we will work through it together. Natural transformations are the concept that motivated the invention of all of category theory; it is worth taking the time to understand them well.
+  </div>
+
+  <div class="nav-links">
+    <a href="0003-functors.html">&larr; Lesson 3: Functors</a>
+    <a href="../../index.html">Home</a>
+    <a href="0005-adjoints.html">Lesson 5: Adjoints &rarr;</a>
+  </div>
+
+  <style>
+    table { border-collapse: collapse; margin: 0.5rem 0; font-family: var(--sans); font-size: 0.9rem; }
+    td, th { padding: 0.4rem 0.8rem; vertical-align: top; border: 1px solid var(--border); }
+    th { background: var(--accent-light); text-align: left; }
+    td:first-child { white-space: nowrap; }
+  </style>
+</body>
+</html>

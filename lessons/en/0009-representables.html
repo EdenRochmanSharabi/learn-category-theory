@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 9 — Representables</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});"></script>
+  <script defer src="../../assets/quiz.js"></script>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <a href="../../index.html" class="top-nav-home">Learn Category Theory</a>
+    <span class="top-nav-lesson">Lesson 9 of 16</span>
+    <a href="../../reference/glossary.html" class="top-nav-glossary">Glossary</a>
+    <a href="../0009-representables.html" class="top-nav-lang">ES</a>
+  </nav>
+
+  <style>
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.2rem;
+      min-height: 48px;
+      background: var(--bg, #fefefe);
+      border-bottom: 1px solid var(--border, #d0d0d0);
+      font-family: var(--sans, 'Helvetica Neue', 'Arial', sans-serif);
+      font-size: 0.9rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .top-nav a {
+      color: var(--accent, #2c5aa0);
+      text-decoration: none;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      padding: 0 0.3rem;
+    }
+    .top-nav a:hover {
+      text-decoration: underline;
+    }
+    .top-nav-home {
+      font-weight: 600;
+    }
+    .top-nav-lesson {
+      color: var(--text, #1a1a1a);
+      font-size: 0.85rem;
+      opacity: 0.7;
+    }
+  </style>
+
+  <h1>Lesson 9: Representables — When One Object Controls Everything</h1>
+  <p class="lesson-meta">
+    Leinster, <em>Basic Category Theory</em> — Section 4.1<br>
+    Reference: <a href="../../reference/glossary.html">Glossary</a>
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>The Big Idea: Probing a Category from the Inside</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    So far in this course we have studied categories "from the outside" — defining their objects, morphisms, composition, and identities. But there is another way to understand a category: <strong>looking at it from the inside</strong>, from the point of view of a particular object.
+  </p>
+
+  <p>
+    Imagine you are an object $A$ living inside a category $\mathscr{A}$. What can you see? You can only see the arrows going from you to other objects. For each object $B$, you see the set of all morphisms $A \to B$. That collection of morphisms is your "view" of the object $B$.
+  </p>
+
+  <p>
+    The fundamental idea of this chapter is:
+  </p>
+
+  <p style="text-align: center; font-size: 1.1rem;">
+    <strong>Some complicated functors turn out to be simply the "view" from some object. When this happens, we say the functor is <em>representable</em>.</strong>
+  </p>
+
+  <p>
+    <strong>Why should we care?</strong> Because if a functor is representable, all of its global complexity — its action on all objects and all morphisms — is completely <strong>controlled by a single object</strong>. It is the categorical version of "parametrization": instead of describing an entire function, it suffices to give a single parameter (the representing object). In programming, it is like discovering that an entire API is automatically generated from a single generic type.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy — A generic type as a generator</strong>
+    <p>Think of a generic type like <code>List&lt;T&gt;</code>. Once you fix the parameter <code>T</code> (for example, <code>T = int</code>), you get a concrete type <code>List&lt;int&gt;</code> with all its operations. The generic type <code>List</code> is like a representable functor: all its structure is "controlled" by the parameter <code>T</code>. Changing <code>T</code> changes all the behavior in a coherent and predictable way.</p>
+    <p>More precisely: the hom-functor $\mathscr{A}(A, -)$ is like an "API client" for the object $A$ — it asks "in how many ways can I connect to $B$?" for each $B$ in the category. A representable functor is one that turns out to be exactly this kind of "API client".</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Prerequisite: Hom-Sets and Local Smallness</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Before defining the hom-functor, we need to recall a notion from Lesson 8.
+  </p>
+
+  <p>
+    Given a category $\mathscr{A}$ and two objects $A, B \in \mathscr{A}$, the collection of all morphisms from $A$ to $B$ is called the <strong>hom-set</strong> and is written $\mathscr{A}(A, B)$. For example:
+  </p>
+  <ul>
+    <li>In $\mathbf{Set}$: $\mathbf{Set}(A, B)$ is the set of all functions from $A$ to $B$.</li>
+    <li>In $\mathbf{Grp}$: $\mathbf{Grp}(G, H)$ is the set of all group homomorphisms from $G$ to $H$.</li>
+    <li>In a preorder $(P, \leq)$: the hom-set $P(a, b)$ has one element if $a \leq b$, and is empty if $a \not\leq b$.</li>
+  </ul>
+
+  <p>
+    A category is <strong>locally small</strong> if each hom-set $\mathscr{A}(A, B)$ is genuinely a <em>set</em> (and not a class too large to be a set). The categories $\mathbf{Set}$, $\mathbf{Grp}$, $\mathbf{Vect}_k$, $\mathbf{Top}$ are all locally small. In what follows, we will always assume that our categories are locally small — this is necessary for the hom-sets to be legitimate objects of $\mathbf{Set}$.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>The Covariant Hom-Functor $H^A = \mathscr{A}(A, -)$</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Let us fix an object $A$ in a locally small category $\mathscr{A}$. We will construct a functor that captures "the view of the world from $A$".
+  </p>
+
+  <div class="definition">
+    <strong>Definition 4.1.1 (The covariant hom-functor)</strong>
+    <p>Let $\mathscr{A}$ be a locally small category and $A \in \mathscr{A}$. We define the functor</p>
+    $$H^A = \mathscr{A}(A, -)\colon \mathscr{A} \to \mathbf{Set}$$
+    <p>as follows:</p>
+    <ul>
+      <li><strong>On objects:</strong> for $B \in \mathscr{A}$, we set $H^A(B) = \mathscr{A}(A, B)$, the set of all morphisms from $A$ to $B$.</li>
+      <li><strong>On morphisms:</strong> given a morphism $g\colon B \to B'$ in $\mathscr{A}$, we define
+        $$H^A(g)\colon \mathscr{A}(A, B) \to \mathscr{A}(A, B')$$
+        by the rule $p \mapsto g \circ p$ for each $p\colon A \to B$.
+      </li>
+    </ul>
+    <p>That is, $H^A(g)$ takes a morphism $p\colon A \to B$ and "post-composes" it with $g$ to obtain $g \circ p\colon A \to B'$.</p>
+  </div>
+
+  <p>
+    <strong>Why is this a functor?</strong> Let us verify the two axioms:
+  </p>
+  <ul>
+    <li><strong>Preserves identities:</strong> $H^A(1_B)(p) = 1_B \circ p = p$, so $H^A(1_B) = 1_{\mathscr{A}(A,B)}$.</li>
+    <li><strong>Preserves composition:</strong> given $B \xrightarrow{g} B' \xrightarrow{h} B''$, we have $H^A(h \circ g)(p) = (h \circ g) \circ p = h \circ (g \circ p) = H^A(h)(H^A(g)(p))$, that is, $H^A(h \circ g) = H^A(h) \circ H^A(g)$.</li>
+  </ul>
+
+  <p>
+    The following diagram shows how $H^A$ acts on a morphism $g\colon B \to B'$:
+  </p>
+
+  <div class="diagram">
+    <svg width="520" height="220" viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+        <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2c5aa0"/>
+        </marker>
+        <marker id="arr-green" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2a7a2a"/>
+        </marker>
+      </defs>
+
+      <!-- Category A side -->
+      <text x="130" y="18" font-family="sans-serif" font-size="14" fill="#666" text-anchor="middle">Category A</text>
+      <rect x="15" y="30" width="230" height="170" rx="8" fill="none" stroke="#ccc" stroke-width="1" stroke-dasharray="5,4"/>
+
+      <!-- Object A -->
+      <text x="40" y="125" font-family="serif" font-style="italic" font-size="18">A</text>
+
+      <!-- Object B -->
+      <text x="175" y="75" font-family="serif" font-style="italic" font-size="18">B</text>
+
+      <!-- Object B' -->
+      <text x="175" y="180" font-family="serif" font-style="italic" font-size="18">B'</text>
+
+      <!-- Arrow p: A -> B -->
+      <line x1="58" y1="112" x2="172" y2="72" stroke="#2a7a2a" stroke-width="1.5" marker-end="url(#arr-green)"/>
+      <text x="100" y="82" font-family="serif" font-style="italic" font-size="14" fill="#2a7a2a">p</text>
+
+      <!-- Arrow g: B -> B' -->
+      <line x1="188" y1="85" x2="188" y2="162" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="198" y="128" font-family="serif" font-style="italic" font-size="14">g</text>
+
+      <!-- Arrow g∘p: A -> B' -->
+      <line x1="58" y1="130" x2="172" y2="170" stroke="#2c5aa0" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+      <text x="95" y="168" font-family="serif" font-style="italic" font-size="13" fill="#2c5aa0">g&#8728;p</text>
+
+      <!-- Set side -->
+      <text x="405" y="18" font-family="sans-serif" font-size="14" fill="#666" text-anchor="middle">Set</text>
+      <rect x="290" y="30" width="220" height="170" rx="8" fill="none" stroke="#ccc" stroke-width="1" stroke-dasharray="5,4"/>
+
+      <!-- A(A,B) -->
+      <text x="345" y="75" font-family="serif" font-size="15" text-anchor="middle">A(A, B)</text>
+      <text x="345" y="92" font-family="serif" font-size="12" fill="#2a7a2a" text-anchor="middle">&#8715; p</text>
+
+      <!-- A(A,B') -->
+      <text x="345" y="175" font-family="serif" font-size="15" text-anchor="middle">A(A, B')</text>
+      <text x="345" y="192" font-family="serif" font-size="12" fill="#2c5aa0" text-anchor="middle">&#8715; g&#8728;p</text>
+
+      <!-- Arrow H^A(g) -->
+      <line x1="370" y1="96" x2="370" y2="158" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="410" y="132" font-family="serif" font-size="13">H&#7468;(g)</text>
+
+      <!-- Big arrow -->
+      <line x1="250" y1="115" x2="285" y2="115" stroke="#2c5aa0" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+      <text x="268" y="108" font-family="sans-serif" font-weight="bold" font-size="13" fill="#2c5aa0" text-anchor="middle">H&#7468;</text>
+    </svg>
+  </div>
+
+  <p>
+    <strong>In words:</strong> the functor $H^A$ transforms the category $\mathscr{A}$ into sets. Each object $B$ becomes the set of "all the ways to reach $B$ from $A$". Each morphism $g\colon B \to B'$ becomes a function that "extends" each path $A \to B$ by composing it with $g$ to obtain a path $A \to B'$.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy — An API client</strong>
+    <p>Think of $A$ as a "server" or "starting point". The hom-functor $\mathscr{A}(A, -)$ is like an API client that, given any endpoint $B$, tells you: "here are all the ways to connect from $A$ to $B$". If there is a morphism $g\colon B \to B'$ (a "redirect"), the API client automatically tells you how to convert connections to $B$ into connections to $B'$ — simply by post-composing.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Representable Functors — The Definition</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Now we arrive at the central definition of this chapter. It is a simple definition once we have the hom-functor, but its power is enormous.
+  </p>
+
+  <div class="definition">
+    <strong>Definition 4.1.3 (Representable functor)</strong>
+    <p>Let $\mathscr{A}$ be a locally small category. A functor $X\colon \mathscr{A} \to \mathbf{Set}$ is <strong>representable</strong> if there exists an object $A \in \mathscr{A}$ such that</p>
+    $$X \cong H^A = \mathscr{A}(A, -)$$
+    <p>(natural isomorphism of functors). The object $A$ is called the <strong>representing object</strong>. A <strong>representation</strong> of $X$ is a choice of an object $A$ together with a natural isomorphism $H^A \cong X$.</p>
+  </div>
+
+  <p>
+    <strong>What does this mean concretely?</strong> It means that for <em>every</em> object $B$ of the category, there is a bijection
+  </p>
+  $$X(B) \cong \mathscr{A}(A, B)$$
+  <p>
+    and these bijections are "coherent" — they are compatible with the morphisms of the category (that is the naturality condition). In other words:
+  </p>
+  <ul>
+    <li>Each element of the set $X(B)$ corresponds to a unique morphism $A \to B$.</li>
+    <li>Each morphism $A \to B$ corresponds to a unique element of $X(B)$.</li>
+    <li>These correspondences are coherent: if there is a morphism $g\colon B \to B'$, the bijection "commutes" with the action of $g$.</li>
+  </ul>
+
+  <p>
+    The great consequence: <strong>all the information of the functor $X$ is encoded in the single object $A$</strong>. To know what $X$ does on any object $B$, it suffices to look at the morphisms from $A$ to $B$.
+  </p>
+
+  <div class="remark">
+    <strong>Key insight — "Representable" means controlled by one object</strong>
+    <p>A functor $X\colon \mathscr{A} \to \mathbf{Set}$ assigns to each object of $\mathscr{A}$ a set, possibly in a very complicated way. To say that $X$ is representable is to discover that all that complexity has a single origin: one object $A$. It is like discovering that a complicated function of many variables is actually the projection from a single point. All the global behavior of $X$ "unfolds" from $A$.</p>
+    <p>In programming, this is like discovering that a complex system is completely determined by its initial configuration — a single "seed" generates everything.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>The Star Example: $U\colon \mathbf{Grp} \to \mathbf{Set}$ is Representable</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    This is the most important example of a representable functor and it is worth understanding in depth. The forgetful functor $U\colon \mathbf{Grp} \to \mathbf{Set}$ (which we saw in Lesson 3) sends each group to its underlying set.
+  </p>
+
+  <p>
+    <strong>Claim:</strong> $U$ is representable, and the representing object is $\mathbb{Z}$ (the integers with addition).
+  </p>
+
+  <p>
+    That is, we claim there is a natural isomorphism
+  </p>
+  $$U \cong \mathbf{Grp}(\mathbb{Z}, -)$$
+
+  <p>
+    <strong>What does this say concretely?</strong> That for each group $G$:
+  </p>
+  $$U(G) \cong \mathbf{Grp}(\mathbb{Z}, G)$$
+  <p>
+    The left-hand side $U(G)$ is the underlying set of $G$ — that is, the <strong>elements</strong> of $G$. The right-hand side $\mathbf{Grp}(\mathbb{Z}, G)$ is the set of homomorphisms from $\mathbb{Z}$ to $G$. So the claim is:
+  </p>
+  <p style="text-align: center; font-size: 1.05rem;">
+    <em>The elements of a group $G$ correspond bijectively to the homomorphisms $\mathbb{Z} \to G$.</em>
+  </p>
+
+  <p>
+    <strong>Why is this true?</strong> Given a homomorphism $\phi\colon \mathbb{Z} \to G$, it is completely determined by $\phi(1)$, because $\phi(n) = \phi(1)^n$ for all $n \in \mathbb{Z}$. And conversely, given any element $g \in G$, there is a unique homomorphism $\phi_g\colon \mathbb{Z} \to G$ with $\phi_g(1) = g$ (defined by $\phi_g(n) = g^n$).
+  </p>
+
+  <p>
+    So the bijection is:
+  </p>
+  $$\mathbf{Grp}(\mathbb{Z}, G) \xrightarrow{\;\sim\;} U(G), \quad \phi \mapsto \phi(1)$$
+
+  <div class="example">
+    <strong>Concrete example — Homomorphisms from $\mathbb{Z}$ to $S_3$</strong>
+    <p>The symmetric group $S_3$ has 6 elements. So there must be exactly 6 homomorphisms from $\mathbb{Z}$ to $S_3$, one for each element:</p>
+    <ul>
+      <li>$\phi_e\colon \mathbb{Z} \to S_3$ with $\phi_e(1) = e$ (the identity). This sends every $n$ to $e$.</li>
+      <li>$\phi_{(12)}\colon \mathbb{Z} \to S_3$ with $\phi_{(12)}(1) = (12)$. Sends $n$ to $(12)^n$.</li>
+      <li>One homomorphism for each of the 6 elements of $S_3$.</li>
+    </ul>
+    <p>Each homomorphism $\mathbb{Z} \to S_3$ "points to" exactly one element of $S_3$, and each element of $S_3$ is "pointed to" by exactly one homomorphism. It is a perfect correspondence.</p>
+  </div>
+
+  <p>
+    <strong>What is the deep intuition here?</strong> The group $\mathbb{Z}$ is like a "universal tester" of group elements. To "see" an element of $G$, you do not need to look inside $G$ directly — it suffices to send a homomorphism from $\mathbb{Z}$ to $G$, and the image of $1$ gives you the element. The object $\mathbb{Z}$ is a "sensor" that detects elements of any group.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy — A test probe</strong>
+    <p>Imagine you have a <code>Group</code> interface and you want to enumerate all elements of a concrete instance. You could do it directly (inspecting the internal representation), but there is another way: send all "possible messages" from a canonical generator. In this case, $\mathbb{Z}$ is the canonical generator — the infinite cyclic group generated by a single element. Each homomorphism $\mathbb{Z} \to G$ is like a "test probe" that pokes the generator $1$ and observes what element of $G$ it produces.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>More Examples of Representability</h2>
+  <!-- ============================================================ -->
+
+  <h3>Example 1: The identity functor $1_{\mathbf{Set}}$ is representable</h3>
+
+  <p>
+    Consider the identity functor $1_{\mathbf{Set}}\colon \mathbf{Set} \to \mathbf{Set}$, which sends each set to itself. Is it representable?
+  </p>
+  <p>
+    <strong>Yes.</strong> It is represented by the set $1 = \{*\}$ (the one-element set). The reason is that a function from $1$ to $B$ is simply a choice of an element of $B$:
+  </p>
+  $$\mathbf{Set}(1, B) \cong B$$
+  <p>
+    So $H^1 = \mathbf{Set}(1, -) \cong 1_{\mathbf{Set}}$. The identity functor of $\mathbf{Set}$ is representable, represented by $1$.
+  </p>
+
+  <h3>Example 2: The forgetful functor $U\colon \mathbf{Top} \to \mathbf{Set}$</h3>
+
+  <p>
+    The functor $U$ that takes a topological space and forgets its topology, keeping only the set of points, is also representable. It is represented by the one-point space $1$:
+  </p>
+  $$\mathbf{Top}(1, X) \cong U(X)$$
+  <p>
+    because a continuous map from the one-point space to $X$ is simply the choice of a point of $X$.
+  </p>
+
+  <h3>Example 3: Monoid actions</h3>
+
+  <p>
+    Let $M$ be a monoid viewed as a one-object category (Lesson 2). A functor $M \to \mathbf{Set}$ is an <strong>$M$-set</strong>: a set with an action of $M$. Since $M$ has a single object, there is a unique representable (up to isomorphism): $M$ itself acting on itself by left multiplication. This is called the <strong>left regular representation</strong>.
+  </p>
+
+  <h3>Example 4: A non-representable functor</h3>
+
+  <p>
+    Not every functor is representable. Consider the functor $X\colon \mathbf{Set} \to \mathbf{Set}$ defined by $X(B) = \{0, 1\}$ for every set $B$ (a constant functor). If it were representable, there would exist a set $A$ such that $\mathbf{Set}(A, B) \cong \{0, 1\}$ for every $B$. But $|\mathbf{Set}(A, B)| = |B|^{|A|}$, which varies with $B$. There is no way for it to always be 2. So this constant functor <strong>is not representable</strong>.
+  </p>
+
+  <p>
+    This example illustrates an important point that Leinster emphasizes: you would not expect a random functor to $\mathbf{Set}$ to be representable. Relatively few are. But those that are tend to be important — in particular, forgetful functors generally are.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>The Representation Isomorphism Visualized</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Let us see a diagram that captures the essence of representability. A functor $X\colon \mathscr{A} \to \mathbf{Set}$ is representable if it is "the same information" as the hom-functor $\mathscr{A}(A, -)$:
+  </p>
+
+  <div class="diagram">
+    <svg width="480" height="200" viewBox="0 0 480 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+        <marker id="arr2-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2c5aa0"/>
+        </marker>
+        <marker id="arr2-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#a02c2c"/>
+        </marker>
+      </defs>
+
+      <!-- Category A -->
+      <text x="80" y="25" font-family="sans-serif" font-size="15" fill="#333" font-weight="bold" text-anchor="middle">A</text>
+
+      <!-- Set -->
+      <text x="380" y="25" font-family="sans-serif" font-size="15" fill="#333" font-weight="bold" text-anchor="middle">Set</text>
+
+      <!-- Arrow H^A (top) -->
+      <path d="M 130,55 Q 240,15 350,55" fill="none" stroke="#2c5aa0" stroke-width="2" marker-end="url(#arr2-blue)"/>
+      <text x="240" y="30" font-family="serif" font-size="14" fill="#2c5aa0" text-anchor="middle">H&#7468; = A(A, &ndash;)</text>
+
+      <!-- Arrow X (bottom) -->
+      <path d="M 130,75 Q 240,115 350,75" fill="none" stroke="#a02c2c" stroke-width="2" marker-end="url(#arr2-red)"/>
+      <text x="240" y="108" font-family="serif" font-style="italic" font-size="14" fill="#a02c2c" text-anchor="middle">X</text>
+
+      <!-- Double arrow (natural iso) -->
+      <text x="285" y="68" font-family="serif" font-size="16" fill="#333">&#8773;</text>
+
+      <!-- Lower explanation -->
+      <text x="240" y="145" font-family="sans-serif" font-size="12" fill="#666" text-anchor="middle">For each B:</text>
+      <text x="240" y="165" font-family="serif" font-size="14" fill="#333" text-anchor="middle">A(A, B) &#8773; X(B)</text>
+      <text x="240" y="185" font-family="sans-serif" font-size="11" fill="#666" text-anchor="middle">(naturally in B)</text>
+    </svg>
+  </div>
+
+  <p>
+    The two "arrows" in the diagram (the two functors $H^A$ and $X$) produce the same sets, coherently. The coherence (naturality) ensures that if $g\colon B \to B'$ is a morphism, the following square commutes:
+  </p>
+
+  <div class="diagram">
+    <svg width="340" height="160" viewBox="0 0 340 160" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+      </defs>
+
+      <!-- Top-left -->
+      <text x="30" y="40" font-family="serif" font-size="14">A(A, B)</text>
+
+      <!-- Top-right -->
+      <text x="230" y="40" font-family="serif" font-size="14">X(B)</text>
+
+      <!-- Bottom-left -->
+      <text x="30" y="135" font-family="serif" font-size="14">A(A, B')</text>
+
+      <!-- Bottom-right -->
+      <text x="230" y="135" font-family="serif" font-size="14">X(B')</text>
+
+      <!-- Top arrow -->
+      <line x1="110" y1="35" x2="225" y2="35" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <text x="168" y="27" font-family="serif" font-size="12" text-anchor="middle">&#8773;</text>
+
+      <!-- Bottom arrow -->
+      <line x1="110" y1="130" x2="225" y2="130" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <text x="168" y="122" font-family="serif" font-size="12" text-anchor="middle">&#8773;</text>
+
+      <!-- Left arrow -->
+      <line x1="60" y1="52" x2="60" y2="115" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <text x="25" y="86" font-family="serif" font-size="12">g&#8728;&ndash;</text>
+
+      <!-- Right arrow -->
+      <line x1="248" y1="52" x2="248" y2="115" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <text x="264" y="86" font-family="serif" font-size="12">X(g)</text>
+    </svg>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>The Contravariant Version: Presheaves</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Everything above has a "dual": instead of looking at the morphisms that <em>go out</em> of an object $A$, we can look at the morphisms that <em>come into</em> $A$.
+  </p>
+
+  <div class="definition">
+    <strong>Definition 4.1.16 (The contravariant hom-functor)</strong>
+    <p>Let $\mathscr{A}$ be a locally small category and $A \in \mathscr{A}$. We define the functor</p>
+    $$H_A = \mathscr{A}(-, A)\colon \mathscr{A}^{\text{op}} \to \mathbf{Set}$$
+    <p>as follows:</p>
+    <ul>
+      <li><strong>On objects:</strong> $H_A(B) = \mathscr{A}(B, A)$.</li>
+      <li><strong>On morphisms:</strong> given $g\colon B' \to B$ in $\mathscr{A}$ (which is a morphism $B \to B'$ in $\mathscr{A}^{\text{op}}$), we define
+        $$H_A(g)\colon \mathscr{A}(B, A) \to \mathscr{A}(B', A), \quad p \mapsto p \circ g.$$
+      </li>
+    </ul>
+  </div>
+
+  <p>
+    Note the crucial difference: $H^A$ uses post-composition ($p \mapsto g \circ p$) and is covariant, while $H_A$ uses pre-composition ($p \mapsto p \circ g$) and is contravariant. The morphism goes in the opposite direction: $g$ goes from $B'$ to $B$, but it induces a function from $\mathscr{A}(B, A)$ to $\mathscr{A}(B', A)$.
+  </p>
+
+  <p>
+    A functor $\mathscr{A}^{\text{op}} \to \mathbf{Set}$ is sometimes called a <strong>presheaf</strong> on $\mathscr{A}$. Representable presheaves are those of the form $H_A = \mathscr{A}(-, A)$.
+  </p>
+
+  <div class="definition">
+    <strong>Definition 4.1.17 (Representable presheaf)</strong>
+    <p>A functor $X\colon \mathscr{A}^{\text{op}} \to \mathbf{Set}$ is <strong>representable</strong> if $X \cong H_A$ for some $A \in \mathscr{A}$.</p>
+  </div>
+
+  <div class="example">
+    <strong>Example — The power set functor as a representable presheaf</strong>
+    <p>Consider the functor $\mathscr{P}\colon \mathbf{Set}^{\text{op}} \to \mathbf{Set}$ that sends each set $B$ to its power set $\mathscr{P}(B)$. This is a contravariant functor (if $g\colon B' \to B$, the preimage $g^{-1}$ gives a function $\mathscr{P}(B) \to \mathscr{P}(B')$).</p>
+    <p>This functor is representable: $\mathscr{P} \cong H_2 = \mathbf{Set}(-, 2)$ where $2 = \{0, 1\}$. The reason is that a subset $S \subseteq B$ corresponds to its characteristic function $\chi_S\colon B \to \{0, 1\}$. So $\mathscr{P}(B) \cong \mathbf{Set}(B, 2)$ naturally.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Universal Elements</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    There is a very concrete way to "capture" a representation, which Leinster introduces as <strong>generalized elements</strong>. The idea is that a representation is completely determined by a single special element.
+  </p>
+
+  <p>
+    If $X\colon \mathscr{A} \to \mathbf{Set}$ is representable with representation $\alpha\colon H^A \xrightarrow{\sim} X$, we can evaluate $\alpha$ at the component $B = A$. The function
+  </p>
+  $$\alpha_A\colon \mathscr{A}(A, A) \to X(A)$$
+  <p>
+    sends the identity $1_A$ to an element
+  </p>
+  $$u = \alpha_A(1_A) \in X(A).$$
+  <p>
+    This element $u$ is called the <strong>universal element</strong> of the representation. What is extraordinary is that $u$ <strong>completely determines</strong> the entire isomorphism $\alpha$.
+  </p>
+
+  <p>
+    <strong>Why?</strong> Because for any $B \in \mathscr{A}$ and any morphism $p\colon A \to B$, the naturality of the isomorphism $\alpha$ forces
+  </p>
+  $$\alpha_B(p) = X(p)(u).$$
+  <p>
+    That is, to know what $\alpha_B$ does with a morphism $p\colon A \to B$, it suffices to apply the action of the functor $X$ on $p$ to the universal element $u$. <strong>Everything is generated from $u$.</strong>
+  </p>
+
+  <div class="example">
+    <strong>Example — The universal element for $U\colon \mathbf{Grp} \to \mathbf{Set}$</strong>
+    <p>For the forgetful functor $U$, the representing object is $\mathbb{Z}$, and the universal element is $u = 1 \in U(\mathbb{Z}) = \mathbb{Z}$. For any group $G$ and any homomorphism $\phi\colon \mathbb{Z} \to G$, the correspondence says: $\phi$ is sent to $U(\phi)(1) = \phi(1) \in U(G) = G$. Everything reduces to "where does $1$ go?"</p>
+  </div>
+
+  <div class="example">
+    <strong>Example — The universal element for $1_{\mathbf{Set}}$</strong>
+    <p>For the identity functor $1_{\mathbf{Set}}$, represented by $1 = \{*\}$, the universal element is $u = * \in 1$. For any set $B$ and any function $f\colon 1 \to B$, the correspondence says: $f$ is sent to $f(*) \in B$. The universal element is "the point".</p>
+  </div>
+
+  <div class="remark">
+    <strong>Programming analogy — A seed value</strong>
+    <p>The universal element is like a "seed" in a pseudorandom generator, or like the initial state in a Redux reducer. From a single initial value $u$, the entire structure unfolds. If you know the seed $u \in X(A)$ and the action of the functor $X$ on morphisms, you can reconstruct the complete isomorphism $\alpha$. It is the ultimate compression of information: the entire representation is encoded in a single element.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>The Yoneda Embedding (Preview)</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    A result that arises naturally from this discussion (and that we will study in the next lesson) is that we can assemble all the hom-functors into a single large functor:
+  </p>
+  $$H_\bullet\colon \mathscr{A} \to [\mathscr{A}^{\text{op}}, \mathbf{Set}]$$
+  <p>
+    defined by $H_\bullet(A) = H_A = \mathscr{A}(-, A)$ on objects, and $H_\bullet(f) = H_f$ (post-composition with $f$) on morphisms. This functor is called the <strong>Yoneda embedding</strong>. The key property is that $H_\bullet$ is "injective" in a precise sense: if $H_A \cong H_{A'}$ then $A \cong A'$. That is, the hom-functors distinguish between non-isomorphic objects.
+  </p>
+
+  <p>
+    This has a deep philosophical consequence: <strong>an object is completely determined (up to isomorphism) by the relationships it has with all other objects</strong>. You do not need to "look inside" an object; it suffices to know how it relates to everything else. In the next lesson we will formalize this as the <strong>Yoneda Lemma</strong>.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Summary Table</h2>
+  <!-- ============================================================ -->
+
+  <table>
+    <thead>
+      <tr><th>Concept</th><th>Notation</th><th>What it does</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Covariant hom-functor</td>
+        <td>$H^A = \mathscr{A}(A,-)$</td>
+        <td>Sends $B$ to the set of maps $A \to B$</td>
+      </tr>
+      <tr>
+        <td>Contravariant hom-functor</td>
+        <td>$H_A = \mathscr{A}(-,A)$</td>
+        <td>Sends $B$ to the set of maps $B \to A$</td>
+      </tr>
+      <tr>
+        <td>Representable (covariant)</td>
+        <td>$X \cong H^A$</td>
+        <td>$X$ is "the view from $A$"</td>
+      </tr>
+      <tr>
+        <td>Representable (contravariant)</td>
+        <td>$X \cong H_A$</td>
+        <td>$X$ is "the view of $A$"</td>
+      </tr>
+      <tr>
+        <td>Representing object</td>
+        <td>$A$</td>
+        <td>The single object that controls $X$</td>
+      </tr>
+      <tr>
+        <td>Universal element</td>
+        <td>$u \in X(A)$</td>
+        <td>The "seed" from which $\alpha$ is generated</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ============================================================ -->
+  <h2>Check Your Understanding</h2>
+  <!-- ============================================================ -->
+
+  <div class="quiz">
+    <p class="quiz-question">1. The covariant hom-functor $H^A = \mathscr{A}(A, -)$ sends a morphism $g\colon B \to B'$ to which function?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Pre-composition: $p \mapsto p \circ g$</li>
+      <li data-correct="true">Post-composition: $p \mapsto g \circ p$</li>
+      <li data-correct="false">The constant function sending everything to $g$</li>
+      <li data-correct="false">The identity function on $\mathscr{A}(A, B)$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The covariant hom-functor H^A acts on morphisms by post-composition. Given g: B -> B' and p: A -> B, we get g ∘ p: A -> B'. This is how the 'view from A' updates when the target moves from B to B' via g."
+      data-incorrect="The covariant hom-functor H^A sends g: B -> B' to the function p ↦ g ∘ p (post-composition). Given a morphism p: A -> B, post-composing with g gives g ∘ p: A -> B'. Pre-composition (p ↦ p ∘ g) would be used for the contravariant hom-functor H_A.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. The forgetful functor $U\colon \mathbf{Grp} \to \mathbf{Set}$ is representable. What is the representing object?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">The trivial group $\{e\}$</li>
+      <li data-correct="true">The integers $\mathbb{Z}$ (with addition)</li>
+      <li data-correct="false">The symmetric group $S_3$</li>
+      <li data-correct="false">The free group on two generators $F_2$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The forgetful functor is represented by Z because Grp(Z, G) ≅ U(G) for every group G. Each homomorphism Z → G is determined by the image of 1, giving a bijection between homomorphisms and elements of G."
+      data-incorrect="The representing object is Z (the integers with addition). The key reason: a group homomorphism φ: Z → G is completely determined by φ(1), which can be any element of G. So Grp(Z, G) ≅ U(G) naturally. The trivial group {e} would give Grp({e}, G) ≅ {e}, a one-element set — that's too small.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. What does it mean for a functor $X\colon \mathscr{A} \to \mathbf{Set}$ to be representable?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$X$ is a faithful functor</li>
+      <li data-correct="false">$X$ has a left adjoint</li>
+      <li data-correct="true">There exists an object $A$ such that $X \cong \mathscr{A}(A, -)$ (natural isomorphism)</li>
+      <li data-correct="false">$X$ preserves all limits</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! A functor X: A → Set is representable if it is naturally isomorphic to a hom-functor A(A, -) for some object A. This means X is completely 'controlled' by the single object A."
+      data-incorrect="Representability means X ≅ A(A, -) for some object A ∈ A (a natural isomorphism). This is a very specific condition: it says the functor X is essentially 'the view from A'. While representable functors do have nice properties (they preserve limits, for instance), the definition itself is the existence of such a natural isomorphism.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">4. The power set functor $\mathscr{P}\colon \mathbf{Set}^{\text{op}} \to \mathbf{Set}$ is representable. What represents it?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">The empty set $\emptyset$</li>
+      <li data-correct="false">The one-element set $1 = \{*\}$</li>
+      <li data-correct="true">The two-element set $2 = \{0, 1\}$</li>
+      <li data-correct="false">The natural numbers $\mathbb{N}$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! A subset S ⊆ B corresponds to its characteristic function χ_S: B → {0,1}, so P(B) ≅ Set(B, 2) naturally. The two-element set acts as a 'classifier' of subsets."
+      data-incorrect="The power set functor is represented by 2 = {0, 1}. The key bijection is: each subset S ⊆ B corresponds to its characteristic function χ_S: B → {0,1} (sending elements in S to 1 and others to 0). So P(B) ≅ Set(B, 2), which means P ≅ H_2.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">5. For the representation of $U\colon \mathbf{Grp} \to \mathbf{Set}$ by $\mathbb{Z}$, what is the universal element?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">The identity element $0 \in \mathbb{Z}$</li>
+      <li data-correct="true">The generator $1 \in \mathbb{Z}$</li>
+      <li data-correct="false">The identity homomorphism $1_{\mathbb{Z}}$</li>
+      <li data-correct="false">There is no universal element</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The universal element is u = 1 ∈ U(Z) = Z. Every homomorphism φ: Z → G is determined by φ(1), so the element 1 is the 'seed' from which all of the representation isomorphism is generated. Evaluating a homomorphism at 1 gives the bijection Grp(Z, G) ≅ U(G)."
+      data-incorrect="The universal element is 1 ∈ Z (the generator). The isomorphism α: Grp(Z, -) → U sends each homomorphism φ: Z → G to φ(1) ∈ U(G). At the component A = Z, the identity 1_Z is sent to 1_Z(1) = 1. This element u = 1 generates the entire isomorphism: for any φ: Z → G, α_G(φ) = U(φ)(1) = φ(1).">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">6. True or false: Every functor $X\colon \mathscr{A} \to \mathbf{Set}$ is representable.</p>
+    <ul class="quiz-options">
+      <li data-correct="false">True — by the Yoneda lemma</li>
+      <li data-correct="true">False — relatively few functors are representable; but those that are tend to be important</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! Most functors to Set are not representable. Representability is a special property. For instance, constant functors (sending every object to the same fixed set) are generally not representable. However, forgetful functors from algebraic categories often are — this is closely related to having a left adjoint (Proposition 4.1.11)."
+      data-incorrect="This is false. Most functors to Set are not representable. For example, a constant functor sending every object to a fixed two-element set is not representable. Representability is a strong condition that says the functor is entirely 'controlled' by a single object. The Yoneda lemma does not say every functor is representable — it says something about natural transformations from hom-functors.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">7. The contravariant hom-functor $H_A = \mathscr{A}(-, A)$ acts on morphisms by...</p>
+    <ul class="quiz-options">
+      <li data-correct="true">Pre-composition: given $g\colon B' \to B$, send $p\colon B \to A$ to $p \circ g\colon B' \to A$</li>
+      <li data-correct="false">Post-composition: given $g\colon B' \to B$, send $p\colon B \to A$ to $g \circ p$</li>
+      <li data-correct="false">It does not act on morphisms — it only assigns sets</li>
+      <li data-correct="false">It reverses morphisms: $g \mapsto g^{-1}$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The contravariant hom-functor H_A acts by pre-composition. A morphism g: B' → B is used to 'extend' a path p: B → A to a path p ∘ g: B' → A. Note the direction reversal: g goes B' → B, but the induced function goes A(B, A) → A(B', A)."
+      data-incorrect="The contravariant hom-functor H_A = A(-, A) acts by pre-composition. Given g: B' → B and p: B → A, we get p ∘ g: B' → A. This is the dual of post-composition. The direction reversal (g goes B' → B but the induced function goes from A(B,A) to A(B',A)) is what makes it contravariant.">
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Reading Assignment</h2>
+  <!-- ============================================================ -->
+
+  <div class="remark">
+    <strong>Primary source</strong>
+    <p>Read from Leinster's book:</p>
+    <ul>
+      <li><strong>Section 4.1</strong> (pp. 83-93):
+        <ul>
+          <li>The chapter opens with a beautiful discussion of how each object "sees" its category differently — the examples of $\mathbb{Z}$ seeing elements of groups, $\mathbb{R}$ seeing curves in topological spaces, etc.</li>
+          <li>Definition 4.1.1 — the hom-functor $H^A$</li>
+          <li>Definition 4.1.3 — representable functor</li>
+          <li>Examples 4.1.4-4.1.8 — the key examples of representability</li>
+          <li>Proposition 4.1.11 — every functor with a left adjoint is representable</li>
+          <li>Definitions 4.1.16-4.1.17 — the contravariant version</li>
+          <li>Definition 4.1.22 — the functor $\text{Hom}_\mathscr{A}$</li>
+          <li>Definition 4.1.25 — generalized elements</li>
+        </ul>
+      </li>
+    </ul>
+    <p><strong>Pay special attention to:</strong> the example of $U\colon \mathbf{Grp} \to \mathbf{Set}$ represented by $\mathbb{Z}$. Make sure you understand well why $\mathbf{Grp}(\mathbb{Z}, G) \cong U(G)$. This example illuminates the entire section.</p>
+    <p><strong>You can skim:</strong> the examples on bilinear maps and tensor products (Example 4.1.9), and the technical details of the proof of Lemma 4.1.10, if you are not yet familiar with adjunctions.</p>
+  </div>
+
+  <div class="ask-reminder">
+    Something unclear? Ask your tutor — type your question in the chat and we will work through it together. Representable functors are the bridge to the Yoneda Lemma, so it is worth taking the time to understand this lesson well.
+  </div>
+
+  <div class="nav-links">
+    <a href="0008-constructions-with-sets.html">&larr; Lesson 8: Interlude on Sets</a>
+    <a href="../../index.html">Home</a>
+    <a href="0010-yoneda-lemma.html">Lesson 10: The Yoneda Lemma &rarr;</a>
+  </div>
+
+  <style>
+    table { border-collapse: collapse; margin: 0.5rem 0; font-family: var(--sans); font-size: 0.9rem; }
+    td, th { padding: 0.4rem 0.8rem; vertical-align: top; border: 1px solid var(--border); }
+    th { background: var(--accent-light); text-align: left; }
+    td:first-child { white-space: nowrap; }
+  </style>
+</body>
+</html>

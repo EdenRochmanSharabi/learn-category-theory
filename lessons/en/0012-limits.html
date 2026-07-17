@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 12 — Limits</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});"></script>
+  <script defer src="../../assets/quiz.js"></script>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <a href="../../index.html" class="top-nav-home">Learn Category Theory</a>
+    <span class="top-nav-lesson">Lesson 12 of 16</span>
+    <a href="../../reference/glossary.html" class="top-nav-glossary">Glossary</a>
+    <a href="../0012-limits.html" class="top-nav-lang">ES</a>
+  </nav>
+
+  <style>
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.2rem;
+      min-height: 48px;
+      background: var(--bg, #fefefe);
+      border-bottom: 1px solid var(--border, #d0d0d0);
+      font-family: var(--sans, 'Helvetica Neue', 'Arial', sans-serif);
+      font-size: 0.9rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .top-nav a {
+      color: var(--accent, #2c5aa0);
+      text-decoration: none;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      padding: 0 0.3rem;
+    }
+    .top-nav a:hover {
+      text-decoration: underline;
+    }
+    .top-nav-home {
+      font-weight: 600;
+    }
+    .top-nav-lesson {
+      color: var(--text, #1a1a1a);
+      font-size: 0.85rem;
+      opacity: 0.7;
+    }
+  </style>
+
+  <h1>Lesson 12: Limits — The Universal "Best Summary"</h1>
+  <p class="lesson-meta">
+    Leinster, <em>Basic Category Theory</em> — Section 5.1<br>
+    Reference: <a href="../../reference/glossary.html">Glossary</a>
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Why Limits?</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Throughout this course we have seen various universal constructions: <strong>products</strong>, <strong>equalizers</strong>, <strong>pullbacks</strong>, <strong>terminal objects</strong>. Each one has its own definition, its own diagrams, its own universal property. But if you look carefully, they all follow the <em>same pattern</em>:
+  </p>
+  <ol>
+    <li>You start with some initial data (objects and arrows in some configuration).</li>
+    <li>You construct a new object with arrows toward the initial data.</li>
+    <li>That new object is the "best" of all those that could serve, in the sense that any other candidate factors through it uniquely.</li>
+  </ol>
+
+  <p>
+    The natural question is: <strong>can we unify all these constructions into a single definition?</strong> The answer is yes, and the concept is called a <strong>limit</strong>. A limit is the generalization that covers products, equalizers, pullbacks, terminal objects, and much more, all at once.
+  </p>
+
+  <div class="remark">
+    <strong>Programming/AI analogy — The universal "reduce"</strong>
+    <p>If you know the <code>reduce</code> function in programming (or <code>fold</code> in functional programming), a limit is something similar but much more general. You have a "diagram" of connected data (like a graph of objects and relations), and the limit is the object that <strong>best summarizes</strong> the entire diagram. It is the most general operation for "combining" multiple sources of information into one.</p>
+    <ul>
+      <li><strong>Products</strong> = tuples, the most basic way to combine: <code>(a, b)</code></li>
+      <li><strong>Equalizers</strong> = filters / <code>WHERE</code> clauses in SQL: selecting elements where two functions agree</li>
+      <li><strong>Pullbacks</strong> = <code>JOIN</code> in SQL: combining two tables using a common column</li>
+      <li><strong>Terminal objects</strong> = the <code>unit</code> type / <code>()</code>: a trivial value, the "empty summary"</li>
+    </ul>
+    <p>A limit is the most general version of "combining data from multiple sources in the best possible way".</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Diagrams — The Shape of Your Data</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Before defining limits, we need to make precise what "some initial data arranged in some configuration" means. The answer is the concept of a <strong>diagram</strong>.
+  </p>
+
+  <p>
+    The idea is simple: a diagram is a "snapshot" of some objects and arrows inside a category. But what shape does that snapshot have? The shape is described by a small category $\mathbf{I}$, called the <strong>indexing category</strong>. The diagram itself is a functor that "fills in" that shape with concrete objects and arrows.
+  </p>
+
+  <div class="definition">
+    <strong>Definition 5.1.18 (Diagram)</strong>
+    <p>Let $\mathscr{A}$ be a category and $\mathbf{I}$ a small category. A <strong>diagram</strong> in $\mathscr{A}$ of <strong>shape $\mathbf{I}$</strong> is a functor</p>
+    $$D \colon \mathbf{I} \to \mathscr{A}.$$
+  </div>
+
+  <p>
+    <strong>What does this mean concretely?</strong> The category $\mathbf{I}$ describes the "template" or "schema" of the diagram: how many objects there are, how many arrows, how they connect. The functor $D$ fills that template with actual objects and arrows from $\mathscr{A}$.
+  </p>
+
+  <div class="example">
+    <strong>Example — Shapes you already know</strong>
+    <p>Each type of limit we have seen corresponds to a particular shape of $\mathbf{I}$:</p>
+    <ul>
+      <li><strong>Products:</strong> $\mathbf{I} = \mathbf{T}$ is the discrete category with two objects (no arrows except identities). A functor $D \colon \mathbf{T} \to \mathscr{A}$ simply picks two objects $X$ and $Y$ in $\mathscr{A}$. There are no arrows to preserve.</li>
+      <li><strong>Equalizers:</strong> $\mathbf{I} = \mathbf{E}$ is the category with two objects and two parallel arrows between them: $\bullet \rightrightarrows \bullet$. A functor $D \colon \mathbf{E} \to \mathscr{A}$ picks two objects $X$, $Y$ and two arrows $s, t \colon X \to Y$.</li>
+      <li><strong>Pullbacks:</strong> $\mathbf{I} = \mathbf{P}$ is the category with a "corner" shape: three objects and two arrows pointing to a common one. A functor $D \colon \mathbf{P} \to \mathscr{A}$ picks objects $X$, $Y$, $Z$ and arrows $s \colon X \to Z$, $t \colon Y \to Z$.</li>
+      <li><strong>Terminal objects:</strong> $\mathbf{I} = \mathbf{0}$ is the empty category (no objects). A functor $D \colon \mathbf{0} \to \mathscr{A}$ picks nothing — it is the "empty diagram".</li>
+    </ul>
+  </div>
+
+  <div class="remark">
+    <strong>Programming analogy — Schema vs. data</strong>
+    <p>Think of $\mathbf{I}$ as a <strong>schema</strong> (database schema) and $D$ as an <strong>instance</strong> (concrete data following that schema). The schema says "there are two tables connected by a foreign key"; the instance says "the Users table has these records and the Orders table has these others, connected like this". The diagram $D \colon \mathbf{I} \to \mathscr{A}$ is exactly that: $\mathbf{I}$ is the schema and $D$ fills it with real data.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Cones — Candidates for the Best Summary</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Now that we know what a diagram is, we can ask: what does it mean to "summarize" a diagram in a single object? The answer is the concept of a <strong>cone</strong>.
+  </p>
+
+  <p>
+    Imagine you have a diagram $D \colon \mathbf{I} \to \mathscr{A}$ — several objects connected by arrows. A cone is an object $A$ that "sees" the entire diagram: it has an arrow to each object of the diagram, and all those arrows are compatible with the arrows of the diagram.
+  </p>
+
+  <div class="definition">
+    <strong>Definition 5.1.19(a) (Cone)</strong>
+    <p>Let $D \colon \mathbf{I} \to \mathscr{A}$ be a diagram. A <strong>cone</strong> on $D$ consists of:</p>
+    <ul>
+      <li>An object $A \in \mathscr{A}$ (called the <strong>vertex</strong> of the cone), together with</li>
+      <li>A family of maps $\bigl(A \xrightarrow{f_I} D(I)\bigr)_{I \in \mathbf{I}}$</li>
+    </ul>
+    <p>such that for every map $u \colon I \to J$ in $\mathbf{I}$, the triangle</p>
+    $$D(u) \circ f_I = f_J$$
+    <p>commutes. (Here we write $D(u)$ for the map $D(I) \to D(J)$ assigned by the functor $D$.)</p>
+  </div>
+
+  <p>
+    <strong>What does the commutativity condition say?</strong> That it does not matter how you "travel" from the vertex $A$ to an object of the diagram — whether you go directly or first go to another object of the diagram and then follow a diagram arrow, you arrive at the same place. All routes are consistent.
+  </p>
+
+  <!-- SVG: A cone over a diagram -->
+  <div class="diagram">
+    <svg width="380" height="280" viewBox="0 0 380 280" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+        <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2c5aa0"/>
+        </marker>
+      </defs>
+
+      <!-- Vertex A -->
+      <text x="190" y="30" font-family="serif" font-style="italic" font-size="20" text-anchor="middle">A</text>
+
+      <!-- Diagram objects -->
+      <text x="60" y="190" font-family="serif" font-style="italic" font-size="17" text-anchor="middle">D(I)</text>
+      <text x="190" y="260" font-family="serif" font-style="italic" font-size="17" text-anchor="middle">D(K)</text>
+      <text x="320" y="190" font-family="serif" font-style="italic" font-size="17" text-anchor="middle">D(J)</text>
+
+      <!-- Cone legs from A (blue) -->
+      <line x1="180" y1="40" x2="75" y2="170" stroke="#2c5aa0" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+      <text x="110" y="95" font-family="serif" font-style="italic" font-size="14" fill="#2c5aa0">f&#x2099;</text>
+
+      <line x1="190" y1="42" x2="190" y2="238" stroke="#2c5aa0" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+      <text x="200" y="145" font-family="serif" font-style="italic" font-size="14" fill="#2c5aa0">f&#x2096;</text>
+
+      <line x1="200" y1="40" x2="305" y2="170" stroke="#2c5aa0" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+      <text x="270" y="95" font-family="serif" font-style="italic" font-size="14" fill="#2c5aa0">f&#x2c7c;</text>
+
+      <!-- Diagram arrows (black) -->
+      <line x1="85" y1="195" x2="170" y2="245" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+      <line x1="300" y1="195" x2="215" y2="245" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+
+      <!-- Diagram "cloud" label -->
+      <text x="190" y="275" font-family="sans-serif" font-size="12" fill="#888" text-anchor="middle">diagram D</text>
+
+      <!-- Dashed ellipse around diagram -->
+      <ellipse cx="190" cy="215" rx="170" ry="65" fill="none" stroke="#ccc" stroke-width="1" stroke-dasharray="5,4"/>
+    </svg>
+  </div>
+
+  <p>
+    The image shows the cone: the vertex $A$ is at the top, with blue arrows going down to each object of the diagram. The black arrows are those of the diagram itself. The cone condition says that each triangle formed by two blue arrows and one black arrow commutes.
+  </p>
+
+  <div class="example">
+    <strong>Concrete example — A cone on a product diagram</strong>
+    <p>Let $\mathbf{I} = \mathbf{T}$ be the discrete category with two objects, and let $D \colon \mathbf{T} \to \mathbf{Set}$ be the diagram that picks the sets $X = \{1, 2, 3\}$ and $Y = \{a, b\}$. A cone on this diagram is a set $A$ with functions $f_1 \colon A \to X$ and $f_2 \colon A \to Y$. There is no commutativity condition (because $\mathbf{T}$ has no non-trivial arrows).</p>
+    <p>For example, $A = \{p, q\}$ with $f_1(p) = 1$, $f_1(q) = 3$, $f_2(p) = a$, $f_2(q) = b$ is a cone. But also $A = \{w\}$ with $f_1(w) = 2$, $f_2(w) = a$ is a cone. There are many possible cones — the limit will be the "best" of all.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Limits — The Best Cone</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Among all possible cones on a diagram, which one is the "best"? The one with the universal property: any other cone factors through it uniquely. This is the <strong>limit</strong>.
+  </p>
+
+  <div class="definition">
+    <strong>Definition 5.1.19(b) (Limit)</strong>
+    <p>Let $D \colon \mathbf{I} \to \mathscr{A}$ be a diagram. A <strong>limit</strong> of $D$ is a cone $\bigl(L \xrightarrow{p_I} D(I)\bigr)_{I \in \mathbf{I}}$ such that for any cone $\bigl(A \xrightarrow{f_I} D(I)\bigr)_{I \in \mathbf{I}}$ on $D$, there exists a <strong>unique</strong> map $\bar{f} \colon A \to L$ satisfying</p>
+    $$p_I \circ \bar{f} = f_I \quad \text{for all } I \in \mathbf{I}.$$
+    <p>The maps $p_I$ are called the <strong>projections</strong> of the limit.</p>
+  </div>
+
+  <p>
+    In other words: the limit $L$ is a <em>terminal</em> cone — every other cone "passes through" it. It is the most efficient summary of the diagram: it contains all the information needed to reconstruct any other cone.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy — Interface segregation</strong>
+    <p>Imagine you have several services that need to access different parts of a data system. Each service is a "cone" — it has its own partial view of the data. The limit is like the most compact possible <strong>unified API</strong>: any partial view (any cone) can be obtained by composing with the limit's projections. It is the minimum access point that serves <em>all</em> consumers.</p>
+  </div>
+
+  <p>
+    As with all universal properties, the limit is unique up to isomorphism. If two limits $L$ and $L'$ exist for the same diagram, then $L \cong L'$ (there is a unique compatible isomorphism between them). This justifies speaking of <em>the</em> limit.
+  </p>
+
+  <p>
+    When it exists, we write $\varprojlim D$ or $\lim D$ for the limit of the diagram $D$.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Products Are Limits</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Let us see how the product of two objects is a special case of limit. Let $\mathbf{I} = \mathbf{T}$, the discrete category with two objects (no arrows except identities). A diagram $D \colon \mathbf{T} \to \mathscr{A}$ picks two objects $X = D(1)$ and $Y = D(2)$.
+  </p>
+
+  <p>
+    <strong>What is a cone?</strong> An object $A$ with arrows $f_1 \colon A \to X$ and $f_2 \colon A \to Y$. There are no commutativity conditions because $\mathbf{T}$ has no non-trivial arrows.
+  </p>
+
+  <p>
+    <strong>What is the limit?</strong> A cone $(P, p_1, p_2)$ such that for any other cone $(A, f_1, f_2)$ there exists a unique $\bar{f} \colon A \to P$ with $p_1 \circ \bar{f} = f_1$ and $p_2 \circ \bar{f} = f_2$. This is exactly Definition 5.1.1 of the product $X \times Y$.
+  </p>
+
+  <!-- SVG: Universal property of a product -->
+  <div class="diagram">
+    <svg width="300" height="230" viewBox="0 0 300 230" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+        <marker id="arr2-dash" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#888"/>
+        </marker>
+      </defs>
+
+      <!-- A at top -->
+      <text x="150" y="25" font-family="serif" font-style="italic" font-size="19" text-anchor="middle">A</text>
+
+      <!-- P in middle -->
+      <text x="150" y="120" font-family="serif" font-style="italic" font-size="19" text-anchor="middle">P</text>
+
+      <!-- X bottom left, Y bottom right -->
+      <text x="40" y="210" font-family="serif" font-style="italic" font-size="19" text-anchor="middle">X</text>
+      <text x="260" y="210" font-family="serif" font-style="italic" font-size="19" text-anchor="middle">Y</text>
+
+      <!-- f_1: A -> X -->
+      <line x1="138" y1="32" x2="55" y2="192" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <text x="78" y="100" font-family="serif" font-style="italic" font-size="14">f&#x2081;</text>
+
+      <!-- f_2: A -> Y -->
+      <line x1="162" y1="32" x2="245" y2="192" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <text x="218" y="100" font-family="serif" font-style="italic" font-size="14">f&#x2082;</text>
+
+      <!-- f-bar: A -> P (dashed) -->
+      <line x1="150" y1="35" x2="150" y2="100" stroke="#888" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#arr2-dash)"/>
+      <text x="162" y="70" font-family="serif" font-style="italic" font-size="13" fill="#888">&#x0192;</text>
+
+      <!-- p_1: P -> X -->
+      <line x1="140" y1="128" x2="55" y2="192" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <text x="82" y="168" font-family="serif" font-style="italic" font-size="14">p&#x2081;</text>
+
+      <!-- p_2: P -> Y -->
+      <line x1="160" y1="128" x2="245" y2="192" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <text x="215" y="168" font-family="serif" font-style="italic" font-size="14">p&#x2082;</text>
+    </svg>
+  </div>
+
+  <p>
+    In $\mathbf{Set}$, the product is the Cartesian product: $P = X \times Y = \{(x, y) \mid x \in X, y \in Y\}$, with $p_1(x,y) = x$ and $p_2(x,y) = y$. The unique arrow $\bar{f} \colon A \to X \times Y$ is given by $\bar{f}(a) = (f_1(a), f_2(a))$.
+  </p>
+
+  <div class="example">
+    <strong>Concrete example — Product of sets with actual numbers</strong>
+    <p>Let $X = \{1, 2\}$ and $Y = \{a, b, c\}$. The product is $X \times Y = \{(1,a), (1,b), (1,c), (2,a), (2,b), (2,c)\}$.</p>
+    <p>Suppose $A = \{p, q, r\}$ with $f_1(p) = 1$, $f_1(q) = 2$, $f_1(r) = 1$ and $f_2(p) = c$, $f_2(q) = a$, $f_2(r) = b$. The unique arrow $\bar{f} \colon A \to X \times Y$ is:</p>
+    $$\bar{f}(p) = (1, c), \quad \bar{f}(q) = (2, a), \quad \bar{f}(r) = (1, b)$$
+    <p>Check: $p_1(\bar{f}(p)) = p_1(1, c) = 1 = f_1(p)$. It works for all elements.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Equalizers Are Limits</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Now let $\mathbf{I} = \mathbf{E}$, the category with two objects $0, 1$ and two arrows $s, t \colon 0 \to 1$ (plus identities). A diagram $D \colon \mathbf{E} \to \mathscr{A}$ picks objects $X = D(0)$ and $Y = D(1)$ and arrows $s, t \colon X \to Y$.
+  </p>
+
+  <p>
+    <strong>What is a cone?</strong> An object $A$ with arrows $f_0 \colon A \to X$ and $f_1 \colon A \to Y$ such that the triangles commute:
+  </p>
+  $$s \circ f_0 = f_1 \quad \text{and} \quad t \circ f_0 = f_1$$
+  <p>
+    This forces $s \circ f_0 = t \circ f_0$, meaning $f_0$ is a "fork": its composition with $s$ and with $t$ gives the same result. Note that $f_1$ is determined by $f_0$ (since $f_1 = s \circ f_0$), so a cone really consists only of $f_0 \colon A \to X$ such that $s \circ f_0 = t \circ f_0$.
+  </p>
+
+  <p>
+    <strong>What is the limit?</strong> A cone $(E, i)$ with $i \colon E \to X$ such that $s \circ i = t \circ i$, and that is universal: for any other fork $f \colon A \to X$, there exists a unique $\bar{f} \colon A \to E$ with $i \circ \bar{f} = f$. This is exactly Definition 5.1.11 of the equalizer.
+  </p>
+
+  <div class="example">
+    <strong>Concrete example — Equalizer as a WHERE clause</strong>
+    <p>Let $X = \{1, 2, 3, 4, 5\}$, $Y = \{0, 1\}$, and define:</p>
+    $$s(n) = \begin{cases} 1 & \text{if } n \text{ is even} \\ 0 & \text{if } n \text{ is odd} \end{cases} \qquad t(n) = \begin{cases} 1 & \text{if } n > 3 \\ 0 & \text{if } n \leq 3 \end{cases}$$
+    <p>The equalizer is $E = \{n \in X \mid s(n) = t(n)\}$. Let us check:</p>
+    <ul>
+      <li>$n=1$: $s(1) = 0$, $t(1) = 0$. Equal. $1 \in E$.</li>
+      <li>$n=2$: $s(2) = 1$, $t(2) = 0$. Different. $2 \notin E$.</li>
+      <li>$n=3$: $s(3) = 0$, $t(3) = 0$. Equal. $3 \in E$.</li>
+      <li>$n=4$: $s(4) = 1$, $t(4) = 1$. Equal. $4 \in E$.</li>
+      <li>$n=5$: $s(5) = 0$, $t(5) = 1$. Different. $5 \notin E$.</li>
+    </ul>
+    <p>So $E = \{1, 3, 4\}$, with the inclusion $i \colon E \hookrightarrow X$.</p>
+    <p>In SQL, this would be: <code>SELECT n FROM X WHERE s(n) = t(n)</code>. The equalizer <em>is</em> a WHERE clause.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Pullbacks Are Limits</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Let $\mathbf{I} = \mathbf{P}$, the category with three objects and two arrows pointing to a common object:
+  </p>
+
+  <div class="diagram">
+    <!-- SVG: Pullback square -->
+    <svg width="300" height="260" viewBox="0 0 300 260" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+        <marker id="arr3-dash" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#888"/>
+        </marker>
+      </defs>
+
+      <!-- A at very top -->
+      <text x="40" y="20" font-family="serif" font-style="italic" font-size="17" text-anchor="middle">A</text>
+
+      <!-- Pullback square -->
+      <text x="60" y="100" font-family="serif" font-style="italic" font-size="17" text-anchor="middle">P</text>
+      <text x="240" y="100" font-family="serif" font-style="italic" font-size="17" text-anchor="middle">Y</text>
+      <text x="60" y="230" font-family="serif" font-style="italic" font-size="17" text-anchor="middle">X</text>
+      <text x="240" y="230" font-family="serif" font-style="italic" font-size="17" text-anchor="middle">Z</text>
+
+      <!-- P -> Y (p2) -->
+      <line x1="80" y1="93" x2="220" y2="93" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <text x="150" y="86" font-family="serif" font-style="italic" font-size="14" text-anchor="middle">p&#x2082;</text>
+
+      <!-- P -> X (p1) -->
+      <line x1="58" y1="110" x2="58" y2="210" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <text x="44" y="160" font-family="serif" font-style="italic" font-size="14">p&#x2081;</text>
+
+      <!-- Y -> Z (t) -->
+      <line x1="240" y1="110" x2="240" y2="210" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <text x="250" y="160" font-family="serif" font-style="italic" font-size="14">t</text>
+
+      <!-- X -> Z (s) -->
+      <line x1="80" y1="225" x2="220" y2="225" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <text x="150" y="244" font-family="serif" font-style="italic" font-size="14" text-anchor="middle">s</text>
+
+      <!-- A -> P (dashed) -->
+      <line x1="48" y1="28" x2="55" y2="82" stroke="#888" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#arr3-dash)"/>
+      <text x="36" y="58" font-family="serif" font-style="italic" font-size="13" fill="#888">&#x0192;</text>
+
+      <!-- A -> Y (f2, curved) -->
+      <path d="M 52 22 Q 150 15 228 85" fill="none" stroke="#2c5aa0" stroke-width="1.2" marker-end="url(#arr-blue)"/>
+      <text x="150" y="35" font-family="serif" font-style="italic" font-size="13" fill="#2c5aa0">f&#x2082;</text>
+
+      <!-- A -> X (f1) -->
+      <line x1="38" y1="28" x2="52" y2="210" stroke="#2c5aa0" stroke-width="1.2" marker-end="url(#arr-blue)"/>
+      <text x="22" y="120" font-family="serif" font-style="italic" font-size="13" fill="#2c5aa0">f&#x2081;</text>
+    </svg>
+  </div>
+
+  <p>
+    A diagram $D \colon \mathbf{P} \to \mathscr{A}$ picks objects $X$, $Y$, $Z$ and arrows $s \colon X \to Z$, $t \colon Y \to Z$. The limit of this diagram is the pullback: an object $P$ with arrows $p_1 \colon P \to X$ and $p_2 \colon P \to Y$ such that $s \circ p_1 = t \circ p_2$, and that is universal.
+  </p>
+
+  <div class="example">
+    <strong>Concrete example — Pullback as a SQL JOIN</strong>
+    <p>Let $X = \{\text{Alice}, \text{Bob}, \text{Carol}\}$ (employees), $Y = \{\text{eng}, \text{sales}\}$ (departments), and $Z = \{\text{NY}, \text{SF}\}$ (cities). Define:</p>
+    $$s(\text{Alice}) = \text{NY}, \quad s(\text{Bob}) = \text{SF}, \quad s(\text{Carol}) = \text{NY}$$
+    $$t(\text{eng}) = \text{SF}, \quad t(\text{sales}) = \text{NY}$$
+    <p>The pullback is:</p>
+    $$P = \{(x, y) \in X \times Y \mid s(x) = t(y)\}$$
+    $$= \{(\text{Alice}, \text{sales}), (\text{Bob}, \text{eng}), (\text{Carol}, \text{sales})\}$$
+    <p>This is exactly a <code>JOIN</code>: combining employees with departments where the city matches.</p>
+    <p>In SQL: <code>SELECT * FROM Employees e JOIN Departments d ON e.city = d.city</code>.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Terminal Objects Are Limits</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    The simplest case: let $\mathbf{I} = \mathbf{0}$, the empty category. A diagram $D \colon \mathbf{0} \to \mathscr{A}$ picks nothing (there are no objects or arrows to pick).
+  </p>
+
+  <p>
+    <strong>What is a cone?</strong> An object $A$ with an empty family of arrows. So a cone is simply an object $A$ — with no additional condition. <em>Every</em> object of $\mathscr{A}$ is a cone on the empty diagram.
+  </p>
+
+  <p>
+    <strong>What is the limit?</strong> An object $L$ such that for any object $A$, there exists a unique arrow $A \to L$. This is exactly a terminal object.
+  </p>
+
+  <p>
+    So a terminal object is the limit of the empty diagram: the "best summary of nothing". It is the only object that "sees" everything (because everything has a unique arrow to it), but does not need to see anything specific.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>The Unification Table</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Here is the summary of how each construction is a special case of limit:
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Indexing category $\mathbf{I}$</th><th>Shape</th><th>Limit = ...</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>$\mathbf{0}$ (empty)</td><td>nothing</td><td>Terminal object</td></tr>
+      <tr><td>$\mathbf{T}$ (two discrete objects)</td><td>$\bullet \quad \bullet$</td><td>Product $X \times Y$</td></tr>
+      <tr><td>$\mathbf{E}$ (two parallel arrows)</td><td>$\bullet \rightrightarrows \bullet$</td><td>Equalizer</td></tr>
+      <tr><td>$\mathbf{P}$ (corner)</td><td>$\bullet \to \bullet \leftarrow \bullet$</td><td>Pullback</td></tr>
+      <tr><td>any $\mathbf{I}$</td><td>any shape</td><td>General limit</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    <strong>This is the big idea:</strong> you do not need four separate definitions. A single concept — limit — generates them all. If someone gives you a new diagram shape $\mathbf{I}$ you have never seen, you automatically know what its limit is: the universal cone over diagrams of that shape.
+  </p>
+
+  <div class="remark">
+    <strong>Why this matters for thinking</strong>
+    <p>The unification is not merely aesthetic — it changes how you think. Instead of proving properties separately for products, equalizers, and pullbacks, you can prove them <em>once</em> for limits in general. Theorems about limits automatically apply to all the special cases. It is like proving something for "all groups" instead of proving it separately for $\mathbb{Z}$, $S_3$, $\text{GL}_n$, etc.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Existence of Limits</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Not every diagram in every category has a limit. For example, in the discrete category with two objects $X \bullet \quad \bullet Y$ (with no arrows between them), the product $X \times Y$ does not exist because there is no third object that could serve as the product.
+  </p>
+
+  <p>
+    When a category has limits for <em>all</em> diagrams of a certain shape, we say it "has limits of that shape":
+  </p>
+
+  <ul>
+    <li>$\mathscr{A}$ <strong>has binary products</strong> if the limit exists for every diagram of shape $\mathbf{T}$.</li>
+    <li>$\mathscr{A}$ <strong>has equalizers</strong> if the limit exists for every diagram of shape $\mathbf{E}$.</li>
+    <li>$\mathscr{A}$ <strong>has pullbacks</strong> if the limit exists for every diagram of shape $\mathbf{P}$.</li>
+  </ul>
+
+  <p>
+    And when a category has limits for <em>all</em> diagrams (of any finite shape), we say it <strong>has all finite limits</strong>. The category $\mathbf{Set}$ has all finite limits. The same is true of $\mathbf{Grp}$, $\mathbf{Top}$, $\mathbf{Vect}_k$, and many other "well-behaved" categories.
+  </p>
+
+  <div class="remark">
+    <strong>A powerful shortcut</strong>
+    <p>There is a remarkable result (which we will see later): a category has all finite limits if and only if it has a terminal object, binary products, and equalizers. That is, with just those three basic pieces you can construct any finite limit. Pullbacks, for example, can be built using products and equalizers. It is like a "minimal toolkit" for building any limit.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>A Worked Example — Limit of a More Complex Diagram</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    To see that limits are not limited to the four familiar cases, let us consider a diagram of a different shape. Let $\mathbf{I}$ be the category with three objects $0, 1, 2$ and one arrow $0 \to 1$ and one arrow $0 \to 2$ (plus identities). A diagram $D \colon \mathbf{I} \to \mathbf{Set}$ picks sets $A = D(0)$, $B = D(1)$, $C = D(2)$ and functions $f \colon A \to B$, $g \colon A \to C$.
+  </p>
+
+  <p>
+    <strong>What is a cone?</strong> A set $V$ with functions $h_0 \colon V \to A$, $h_1 \colon V \to B$, $h_2 \colon V \to C$ such that $f \circ h_0 = h_1$ and $g \circ h_0 = h_2$. Note that $h_1$ and $h_2$ are determined by $h_0$, so a cone is really just a function $h_0 \colon V \to A$.
+  </p>
+
+  <p>
+    <strong>What is the limit?</strong> The limit is $L = A$, with $p_0 = 1_A$, $p_1 = f$, $p_2 = g$. For any cone $(V, h_0)$, the unique factorization is $\bar{h} = h_0 \colon V \to A$. In this case, the limit "sees" that $A$ already contains all the information of the diagram — $B$ and $C$ are "consequences" of $A$ via $f$ and $g$.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Summary — The Limit Pattern</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Let us review the complete pattern:
+  </p>
+  <ol>
+    <li><strong>Choose a shape</strong> $\mathbf{I}$ — the indexing category describing the structure of the diagram.</li>
+    <li><strong>Fill in the shape</strong> with a functor $D \colon \mathbf{I} \to \mathscr{A}$ — this gives the concrete objects and arrows.</li>
+    <li><strong>Look for cones</strong> — objects that "see" the entire diagram in a compatible way.</li>
+    <li><strong>Find the best cone</strong> — the one that is terminal among all cones. This is the limit.</li>
+  </ol>
+
+  <p>
+    Whenever you see a construction that produces a "universal" object from a diagram, it is very likely a limit (or its dual, a colimit).
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Check Your Understanding</h2>
+  <!-- ============================================================ -->
+
+  <div class="quiz">
+    <p class="quiz-question">1. A diagram $D \colon \mathbf{I} \to \mathscr{A}$ is formally...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">A subset of objects of $\mathscr{A}$</li>
+      <li data-correct="true">A functor from a small category $\mathbf{I}$ to $\mathscr{A}$</li>
+      <li data-correct="false">A natural transformation between two functors</li>
+      <li data-correct="false">A commutative square in $\mathscr{A}$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! A diagram is a functor D: I -> A where I is a small 'indexing' category that describes the shape. The functor fills in that shape with actual objects and arrows of A."
+      data-incorrect="A diagram is a functor D: I -> A. The indexing category I describes the 'shape' (how many objects and arrows, how they connect), and the functor D fills that shape with concrete objects and arrows in A. It is not merely a subset or a natural transformation.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. A cone on a diagram $D$ consists of a vertex object $A$ and maps $f_I \colon A \to D(I)$. What condition must these maps satisfy?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Each $f_I$ must be an isomorphism</li>
+      <li data-correct="false">Each $f_I$ must be injective</li>
+      <li data-correct="true">For every arrow $u \colon I \to J$ in $\mathbf{I}$, we need $D(u) \circ f_I = f_J$</li>
+      <li data-correct="false">No condition — any collection of maps works</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The cone condition says that the maps are compatible with the arrows in the diagram: going from A to D(I) and then following D(u) to D(J) is the same as going directly from A to D(J). All paths through the diagram give the same result."
+      data-incorrect="The cone condition is a compatibility requirement: for every arrow u: I -> J in the indexing category, the triangle D(u) . f_I = f_J must commute. The maps don't need to be isomorphisms or injective — they just need to be consistent with the diagram's internal arrows.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. The limit of the empty diagram (where $\mathbf{I} = \mathbf{0}$) is...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">The initial object</li>
+      <li data-correct="true">The terminal object</li>
+      <li data-correct="false">The empty set</li>
+      <li data-correct="false">It does not exist</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! When the diagram is empty, a cone is just an object (no conditions). The universal cone is an object L such that every object has a unique map TO L — that is exactly a terminal object. In Set, this is any one-element set."
+      data-incorrect="When I is empty, a cone on the empty diagram is simply an object A (there are no maps to specify and no conditions to check). The limit is the 'best' such object: one that every other object maps to uniquely. That is the terminal object, not the initial object. (The initial object is the COLIMIT of the empty diagram.)">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">4. In $\mathbf{Set}$, the pullback of $X \xrightarrow{s} Z \xleftarrow{t} Y$ is...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$X \cup Y$</li>
+      <li data-correct="true">$\{(x, y) \in X \times Y \mid s(x) = t(y)\}$</li>
+      <li data-correct="false">$X \times Y \times Z$</li>
+      <li data-correct="false">$X \cap Y$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The pullback selects those pairs (x, y) whose images under s and t agree — like a JOIN in SQL matching on a common key. The projections are p_1(x,y) = x and p_2(x,y) = y."
+      data-incorrect="The pullback of s: X -> Z and t: Y -> Z is the set of pairs (x,y) in X x Y where s(x) = t(y). It is a SUBSET of the full product X x Y, selected by the matching condition. Think of it as a SQL JOIN: combine X and Y where the values in Z match.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">5. A category $\mathscr{A}$ "has all finite limits" if...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Every morphism in $\mathscr{A}$ has a kernel</li>
+      <li data-correct="false">$\mathscr{A}$ has finitely many objects</li>
+      <li data-correct="true">For every finite category $\mathbf{I}$ and every diagram $D \colon \mathbf{I} \to \mathscr{A}$, the limit of $D$ exists</li>
+      <li data-correct="false">$\mathscr{A}$ has a terminal object</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! Having all finite limits means that no matter what finite indexing category I you choose, and no matter what diagram D: I -> A you form, the limit always exists. This is a strong property: Set, Grp, Top, and Vect all have it."
+      data-incorrect="'Has all finite limits' means: for EVERY finite indexing category I and EVERY diagram D: I -> A, the limit exists in A. Having a terminal object is necessary but not sufficient — you also need products, equalizers, and everything else. Having finitely many objects is an unrelated property of the category itself.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">6. Which of these is the best programming analogy for a pullback?</p>
+    <ul class="quiz-options">
+      <li data-correct="false"><code>map</code> — applying a function to each element</li>
+      <li data-correct="false"><code>filter</code> — selecting elements satisfying a predicate</li>
+      <li data-correct="true"><code>JOIN</code> — combining two tables on a common key</li>
+      <li data-correct="false"><code>sort</code> — ordering elements</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! A pullback combines X and Y by matching their images in Z, exactly like a SQL JOIN combines two tables by matching on a shared column. The pullback is P = {(x,y) | s(x) = t(y)}, which is SELECT * FROM X JOIN Y ON s(x) = t(y)."
+      data-incorrect="A pullback P = {(x,y) in X x Y | s(x) = t(y)} combines two sets by matching their images in a common target — this is exactly what a SQL JOIN does. The filter analogy is closer to an equalizer (WHERE clause), and map corresponds to a functor.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">7. True or false: A limit, when it exists, is unique up to isomorphism.</p>
+    <ul class="quiz-options">
+      <li data-correct="true">True — this follows from the universal property</li>
+      <li data-correct="false">False — there can be many non-isomorphic limits</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! This is the standard argument for all universal constructions: if L and L' are both limits of the same diagram, the universal property gives unique maps L -> L' and L' -> L, and by uniqueness these compose to identities. So L and L' are isomorphic via a unique isomorphism."
+      data-incorrect="Limits ARE unique up to isomorphism. If L and L' are both limits of the same diagram D, then L is a cone so there's a unique map L -> L', and L' is a cone so there's a unique map L' -> L. By uniqueness, these compose to identities, giving an isomorphism L = L'. This is the same argument used for products, terminal objects, etc.">
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Reading Assignment</h2>
+  <!-- ============================================================ -->
+
+  <div class="remark">
+    <strong>Primary source</strong>
+    <p>Read from Leinster's book:</p>
+    <ul>
+      <li><strong>Section 5.1</strong> (pp. 107-126):
+        <ul>
+          <li>Definitions 5.1.1, 5.1.7 — Products (binary and general)</li>
+          <li>Definition 5.1.11 — Equalizers</li>
+          <li>Definition 5.1.16 — Pullbacks</li>
+          <li>Definitions 5.1.18, 5.1.19 — Diagrams, cones, and limits (the general definition)</li>
+          <li>Examples 5.1.3, 5.1.6, 5.1.12, 5.1.17 — Concrete examples in $\mathbf{Set}$</li>
+        </ul>
+      </li>
+    </ul>
+    <p><strong>Pay special attention to:</strong> how each individual construction (product, equalizer, pullback, terminal object) is a special case of limit. Leinster builds the general definition step by step, starting from the special cases — it is a masterful example of how to discover an abstract definition from concrete patterns.</p>
+    <p><strong>What you can skim:</strong> the examples involving topology (5.1.4, 5.1.13), if they are not familiar to you. The ideas apply equally well in $\mathbf{Set}$.</p>
+  </div>
+
+  <div class="ask-reminder">
+    Something unclear? Ask your tutor — write your question in the chat and we will work through it together. Limits are one of the most powerful ideas in category theory; understanding them well here will give you tools for everything that comes next.
+  </div>
+
+  <div class="nav-links">
+    <a href="0011-yoneda-consequences.html">&larr; Lesson 11: Consequences of Yoneda</a>
+    <a href="../../index.html">Home</a>
+    <a href="0013-colimits.html">Lesson 13: Colimits &rarr;</a>
+  </div>
+
+  <style>
+    table { border-collapse: collapse; margin: 0.5rem 0; font-family: var(--sans); font-size: 0.9rem; }
+    td, th { padding: 0.4rem 0.8rem; vertical-align: top; border: 1px solid var(--border); }
+    th { background: var(--accent-light); text-align: left; }
+    td:first-child { white-space: nowrap; }
+  </style>
+</body>
+</html>

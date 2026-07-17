@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 2 — Categories Are Everywhere</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});"></script>
+  <script defer src="../../assets/quiz.js"></script>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <a href="../../index.html" class="top-nav-home">Learn Category Theory</a>
+    <span class="top-nav-lesson">Lesson 2 of 16</span>
+    <a href="../../reference/glossary.html" class="top-nav-glossary">Glossary</a>
+    <a href="../0002-categories-are-everywhere.html" class="top-nav-lang">ES</a>
+  </nav>
+
+  <style>
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.2rem;
+      min-height: 48px;
+      background: var(--bg, #fefefe);
+      border-bottom: 1px solid var(--border, #d0d0d0);
+      font-family: var(--sans, 'Helvetica Neue', 'Arial', sans-serif);
+      font-size: 0.9rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .top-nav a {
+      color: var(--accent, #2c5aa0);
+      text-decoration: none;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      padding: 0 0.3rem;
+    }
+    .top-nav a:hover {
+      text-decoration: underline;
+    }
+    .top-nav-home {
+      font-weight: 600;
+    }
+    .top-nav-lesson {
+      color: var(--text, #1a1a1a);
+      font-size: 0.85rem;
+      opacity: 0.7;
+    }
+  </style>
+
+  <h1>Lesson 2: Categories Are Everywhere</h1>
+  <p class="lesson-meta">
+    Leinster, <em>Basic Category Theory</em> — Section 1.1, Examples 1.1.8, Constructions 1.1.9&ndash;1.1.11<br>
+    Reference: <a href="../../reference/glossary.html">Glossary</a>
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Opening: Beyond "Big" Categories</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    In Lesson 1 we saw three "big" categories: <strong>Set</strong> (sets and functions), <strong>Vect</strong>$_\mathbb{R}$ (vector spaces and linear maps), and <strong>Grp</strong> (groups and homomorphisms). They all had the same flavour: a huge collection of mathematical objects carrying some kind of structure, together with the transformations that preserve it.
+  </p>
+  <p>
+    It is easy to walk away thinking that categories are simply "large collections of things with structure-preserving arrows." But that would miss the deeper point.
+  </p>
+  <p>
+    <strong>The surprise of this lesson:</strong> categories can be <em>tiny</em> &mdash; with zero, one, two, three objects. And the most familiar structures in mathematics &mdash; groups, orders, monoids &mdash; <em>are</em> categories in disguise. The category axioms (associative composition + identity) capture something truly fundamental, far more general than it first appears.
+  </p>
+
+  <blockquote>
+    "The objects of a category need not be remotely like sets. The maps in a category need not be remotely like functions."
+    <br>&mdash; Leinster, p. 13
+  </blockquote>
+
+  <!-- ============================================================ -->
+  <h2>1. Small Categories as Diagrams</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Let us start with the extreme case: categories with very few objects. These categories can be drawn completely as small graphs (dots and arrows). By convention, <strong>we do not draw identity morphisms</strong> &mdash; we know they are always there, so we leave them out to keep diagrams clean.
+  </p>
+
+  <!-- ---------- The empty category ---------- -->
+  <h3>The empty category <strong>0</strong></h3>
+
+  <p>
+    The simplest category that exists: <strong>no objects and no morphisms</strong>. Nothing at all.
+  </p>
+  <p>
+    Is this really a category? Let us check the axioms:
+  </p>
+  <ul>
+    <li><strong>Composition:</strong> there is nothing to compose, so the rule is satisfied trivially (vacuously true &mdash; when there are no cases to check, the rule holds automatically).</li>
+    <li><strong>Identities:</strong> there are no objects, so there are no identities to provide. ✓</li>
+    <li><strong>Associativity:</strong> there are no morphisms to compose, so it is trivially true. ✓</li>
+  </ul>
+  <p>
+    It is like the empty set $\emptyset$: it has no elements, but it is a perfectly valid set. In fact, the category <strong>0</strong> is "the empty set of categories."
+  </p>
+
+  <div class="diagram">
+    <svg width="120" height="60" viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg">
+      <text x="60" y="35" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#999">(empty)</text>
+    </svg>
+  </div>
+
+  <!-- ---------- The one-object category ---------- -->
+  <h3>The one-object category <strong>1</strong></h3>
+
+  <p>
+    One object, and <strong>a single morphism</strong>: the identity on that object. Nothing else.
+  </p>
+
+  <div class="diagram">
+    <svg width="80" height="60" viewBox="0 0 80 60" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="40" cy="30" r="5" fill="#1a1a1a"/>
+    </svg>
+  </div>
+
+  <p>
+    The dot is the sole object. We do not draw the identity (we know it is there). This category is the categorical analogue of a set with a single element: $\{*\}$.
+  </p>
+
+  <!-- ---------- The arrow category ---------- -->
+  <h3>The arrow category <strong>2</strong></h3>
+
+  <p>
+    Two objects $A$ and $B$, and <strong>one morphism</strong> $f: A \to B$ (in addition to the identities $1_A$ and $1_B$).
+  </p>
+
+  <div class="diagram">
+    <svg width="180" height="60" viewBox="0 0 180 60" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr-2cat" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+      </defs>
+      <circle cx="40" cy="30" r="5" fill="#1a1a1a"/>
+      <circle cx="140" cy="30" r="5" fill="#1a1a1a"/>
+      <line x1="50" y1="30" x2="128" y2="30" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr-2cat)"/>
+      <text x="40" y="55" font-family="serif" font-style="italic" font-size="16" text-anchor="middle">A</text>
+      <text x="140" y="55" font-family="serif" font-style="italic" font-size="16" text-anchor="middle">B</text>
+      <text x="90" y="22" font-family="serif" font-style="italic" font-size="14" text-anchor="middle">f</text>
+    </svg>
+  </div>
+
+  <div class="remark">
+    <strong>Key Point &mdash; Abstract objects</strong>
+    <p>It is important to understand that $A$ and $B$ <strong>are not sets</strong>. They have no "elements" inside them. They are abstract objects &mdash; dots in a diagram. And $f$ is not a "function" sending elements of $A$ to elements of $B$; it is simply an arrow from $A$ to $B$. We do not know (nor do we care) what is "inside" $A$ or $B$.</p>
+    <p>In programming, this is like declaring <code>interface A {}</code> and <code>interface B {}</code> without specifying any methods or fields. All we know is that a morphism exists from one to the other.</p>
+  </div>
+
+  <p>
+    How many morphisms are there in total in <strong>2</strong>? Three: $1_A$, $1_B$, and $f$. The only possible compositions are:
+  </p>
+  <ul>
+    <li>$f \circ 1_A = f$ (identity law)</li>
+    <li>$1_B \circ f = f$ (identity law)</li>
+    <li>$1_A \circ 1_A = 1_A$, $1_B \circ 1_B = 1_B$ (identity composed with itself)</li>
+  </ul>
+  <p>No combination gives us anything new.</p>
+
+  <!-- ---------- The triangle category ---------- -->
+  <h3>A triangle category</h3>
+
+  <p>
+    Three objects $A$, $B$, $C$, with morphisms $f: A \to B$, $g: B \to C$, and the composite $g \circ f: A \to C$. The diagram forms a triangle:
+  </p>
+
+  <div class="diagram">
+    <svg width="220" height="200" viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr-tri" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+      </defs>
+      <!-- Vertices -->
+      <circle cx="30" cy="30" r="5" fill="#1a1a1a"/>
+      <circle cx="190" cy="30" r="5" fill="#1a1a1a"/>
+      <circle cx="190" cy="170" r="5" fill="#1a1a1a"/>
+      <!-- Labels -->
+      <text x="15" y="25" font-family="serif" font-style="italic" font-size="18">A</text>
+      <text x="200" y="25" font-family="serif" font-style="italic" font-size="18">B</text>
+      <text x="200" y="175" font-family="serif" font-style="italic" font-size="18">C</text>
+      <!-- A -> B -->
+      <line x1="40" y1="28" x2="178" y2="28" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr-tri)"/>
+      <text x="110" y="20" font-family="serif" font-style="italic" font-size="15" text-anchor="middle">f</text>
+      <!-- B -> C -->
+      <line x1="190" y1="42" x2="190" y2="158" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr-tri)"/>
+      <text x="205" y="100" font-family="serif" font-style="italic" font-size="15">g</text>
+      <!-- A -> C (diagonal) -->
+      <line x1="38" y1="38" x2="180" y2="162" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr-tri)"/>
+      <text x="95" y="115" font-family="serif" font-style="italic" font-size="15">g ∘ f</text>
+    </svg>
+  </div>
+
+  <p>
+    This diagram <strong>commutes</strong>: the direct path $A \to C$ (via $g \circ f$) gives the same result as the path $A \to B \to C$ (composing $f$ then $g$). This holds <em>by definition</em>, since $g \circ f$ is the composite.
+  </p>
+
+  <!-- ---------- A commutative square ---------- -->
+  <h3>A commutative square category</h3>
+
+  <p>
+    Four objects with morphisms forming a commutative square, where there are two paths from $A$ to $D$ and both yield the same composite:
+  </p>
+
+  <div class="diagram">
+    <svg width="220" height="180" viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr-sq" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+      </defs>
+      <!-- Corners -->
+      <text x="20" y="30" font-family="serif" font-style="italic" font-size="18">A</text>
+      <text x="175" y="30" font-family="serif" font-style="italic" font-size="18">B</text>
+      <text x="20" y="160" font-family="serif" font-style="italic" font-size="18">C</text>
+      <text x="175" y="160" font-family="serif" font-style="italic" font-size="18">D</text>
+      <!-- Arrows -->
+      <line x1="40" y1="24" x2="168" y2="24" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr-sq)"/>
+      <line x1="30" y1="40" x2="30" y2="138" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr-sq)"/>
+      <line x1="185" y1="40" x2="185" y2="138" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr-sq)"/>
+      <line x1="40" y1="152" x2="168" y2="152" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr-sq)"/>
+      <!-- Labels -->
+      <text x="105" y="16" font-family="serif" font-style="italic" font-size="15" text-anchor="middle">f</text>
+      <text x="14" y="92" font-family="serif" font-style="italic" font-size="15" text-anchor="middle">h</text>
+      <text x="200" y="92" font-family="serif" font-style="italic" font-size="15">k</text>
+      <text x="105" y="170" font-family="serif" font-style="italic" font-size="15" text-anchor="middle">j</text>
+    </svg>
+  </div>
+
+  <p>If the square commutes, this means $k \circ f = j \circ h$ &mdash; going across the top then down the right is the same as going down the left then across the bottom.</p>
+
+  <p>
+    The full category has 4 objects and, in addition to the 4 identities and 4 edge morphisms, it also includes the composites $k \circ f$ (= $j \circ h$) from $A$ to $D$. So in total it has <strong>9 morphisms</strong>: 4 identities + 4 edge arrows + 1 diagonal composite.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>2. Discrete Categories &mdash; Sets in Disguise</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    A <strong>discrete category</strong> is a category whose only morphisms are identities. There are no arrows between distinct objects &mdash; every object is completely isolated.
+  </p>
+
+  <div class="diagram">
+    <svg width="240" height="60" viewBox="0 0 240 60" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="40" cy="30" r="5" fill="#1a1a1a"/>
+      <circle cx="100" cy="30" r="5" fill="#1a1a1a"/>
+      <circle cx="160" cy="30" r="5" fill="#1a1a1a"/>
+      <circle cx="220" cy="30" r="5" fill="#1a1a1a"/>
+      <text x="40" y="55" font-family="serif" font-style="italic" font-size="14" text-anchor="middle">A</text>
+      <text x="100" y="55" font-family="serif" font-style="italic" font-size="14" text-anchor="middle">B</text>
+      <text x="160" y="55" font-family="serif" font-style="italic" font-size="14" text-anchor="middle">C</text>
+      <text x="220" y="55" font-family="serif" font-style="italic" font-size="14" text-anchor="middle">D</text>
+    </svg>
+  </div>
+
+  <p>
+    Four dots, no arrows (the identities are there, but we do not draw them). This is essentially <strong>a set</strong> &mdash; a collection of things with no relationships among them.
+  </p>
+
+  <div class="remark">
+    <strong>Insight</strong>
+    <p>Every discrete category is "simply a set viewed as a category." Conversely, every set can be viewed as a discrete category. This tells us that sets are a special case of categories &mdash; the "most boring" categories possible, where there are no interesting relationships between the objects.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>3. A Group IS a Category</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    This is <strong>the most important idea of this lesson</strong>. Let us go step by step.
+  </p>
+
+  <h3>Motivation: What if we take the axioms literally?</h3>
+
+  <p>
+    The axioms of a category say: objects, morphisms between them, associative composition, identities. In Lesson 1 the objects were "big" (sets, vector spaces). But nothing in the axioms <em>requires</em> there to be many objects.
+  </p>
+  <p>
+    <strong>Question:</strong> what happens if a category has <em>exactly one object</em>?
+  </p>
+
+  <h3>One object, many morphisms</h3>
+
+  <p>
+    Call the single object $\star$. Since there is only one object, all morphisms go from $\star$ to $\star$ &mdash; they are "loops," arrows that leave $\star$ and return to $\star$:
+  </p>
+
+  <div class="diagram">
+    <svg width="160" height="120" viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr-loop" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+      </defs>
+      <circle cx="80" cy="60" r="6" fill="#1a1a1a"/>
+      <text x="80" y="90" font-family="serif" font-style="italic" font-size="16" text-anchor="middle">★</text>
+      <!-- Loop 1 (top-left) -->
+      <path d="M 74,54 C 50,20 30,50 74,60" fill="none" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr-loop)"/>
+      <!-- Loop 2 (top) -->
+      <path d="M 80,54 C 65,10 95,10 80,54" fill="none" stroke="#2c5aa0" stroke-width="1.2"/>
+      <circle cx="80" cy="54" r="2" fill="#2c5aa0"/>
+      <!-- Loop 3 (top-right) -->
+      <path d="M 86,54 C 110,20 130,50 86,60" fill="none" stroke="#c62828" stroke-width="1.2" marker-end="url(#arr-loop)"/>
+      <text x="24" y="30" font-family="serif" font-style="italic" font-size="12">a</text>
+      <text x="80" y="8" font-family="serif" font-style="italic" font-size="12" fill="#2c5aa0" text-anchor="middle">e</text>
+      <text x="136" y="30" font-family="serif" font-style="italic" font-size="12" fill="#c62828">b</text>
+    </svg>
+  </div>
+
+  <p>Now let us see what the category structure tells us:</p>
+  <ul>
+    <li>There is <strong>a single hom-set</strong>: $\mathscr{A}(\star, \star)$ = all morphisms from $\star$ to itself. Call this collection $M$.</li>
+    <li><strong>Composition</strong> takes two morphisms from $M$ and produces another in $M$:
+      $$M \times M \to M, \quad (g, f) \mapsto g \circ f$$
+      This is a <em>binary operation</em> on $M$.</li>
+    <li>There is an <strong>identity</strong> $1_\star \in M$.</li>
+    <li>Composition is <strong>associative</strong>.</li>
+    <li>The identity satisfies $f \circ 1_\star = f = 1_\star \circ f$.</li>
+  </ul>
+
+  <p>
+    Stop. Read that again. A set $M$ with an associative binary operation and an identity element... that is exactly a <strong>monoid</strong>.
+  </p>
+
+  <h3>Background: What is a monoid?</h3>
+
+  <div class="definition">
+    <strong>Definition &mdash; Monoid</strong>
+    <p>A <strong>monoid</strong> is a set $M$ together with:</p>
+    <ul>
+      <li>A binary operation $\cdot\,: M \times M \to M$</li>
+      <li>An identity element $e \in M$</li>
+    </ul>
+    <p>satisfying:</p>
+    <ul>
+      <li><strong>Associativity:</strong> $(a \cdot b) \cdot c = a \cdot (b \cdot c)$ for all $a, b, c \in M$</li>
+      <li><strong>Identity law:</strong> $e \cdot a = a \cdot e = a$ for all $a \in M$</li>
+    </ul>
+  </div>
+
+  <p>
+    It is like a group, but <strong>without requiring inverses</strong>. Some examples:
+  </p>
+
+  <div class="example">
+    <strong>Examples of monoids</strong>
+    <ul>
+      <li>$(\mathbb{N}, +, 0)$: the natural numbers $\{0, 1, 2, 3, \ldots\}$ with addition. Associative: $(2 + 3) + 4 = 2 + (3 + 4) = 9$. Identity: $0 + n = n$. But <strong>it is not a group</strong>: the number $3$ has no inverse in $\mathbb{N}$ (there is no natural number that, when added to $3$, gives $0$, because $-3 \notin \mathbb{N}$).</li>
+      <li>$(\mathbb{N}, \times, 1)$: the naturals with multiplication. Associative. Identity: $1 \times n = n$. Not a group: $2$ has no inverse ($1/2 \notin \mathbb{N}$).</li>
+      <li>$(\text{strings}, \text{concatenation}, \text{""})$: strings with concatenation. Associative: <code>("ab" + "cd") + "ef" = "ab" + ("cd" + "ef") = "abcdef"</code>. Identity: the empty string <code>""</code>. Not a group: you cannot "un-concatenate."</li>
+    </ul>
+  </div>
+
+  <p>
+    A <strong>group</strong> is a monoid where, in addition, <em>every element has an inverse</em>: for each $a$ there exists $a^{-1}$ with $a \cdot a^{-1} = a^{-1} \cdot a = e$.
+  </p>
+
+  <h3>The punchline: monoid = one-object category</h3>
+
+  <div class="theorem">
+    <strong>Key Correspondence</strong>
+    <p>A <strong>monoid</strong> is the same thing as a <strong>category with exactly one object</strong>.</p>
+  </div>
+
+  <p>The correspondence is:</p>
+
+  <table>
+    <thead>
+      <tr><th>Category with one object $\star$</th><th>Monoid $(M, \cdot, e)$</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Morphisms $\star \to \star$</td><td>Elements of $M$</td></tr>
+      <tr><td>Composition $\circ$</td><td>Operation $\cdot$</td></tr>
+      <tr><td>Identity $1_\star$</td><td>Identity element $e$</td></tr>
+      <tr><td>Associativity of $\circ$</td><td>Associativity of $\cdot$</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    And if, in addition, <strong>every morphism is an isomorphism</strong> (that is, every morphism has an inverse), then the monoid is a <strong>group</strong>:
+  </p>
+
+  <div class="theorem">
+    <strong>Key Correspondence</strong>
+    <p>A <strong>group</strong> is the same thing as a <strong>category with exactly one object where every morphism is an isomorphism</strong>.</p>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Category with one object $\star$, all morphisms invertible</th><th>Group $(G, \cdot, e)$</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Morphisms $\star \to \star$</td><td>Elements of $G$</td></tr>
+      <tr><td>Composition $\circ$</td><td>Group operation $\cdot$</td></tr>
+      <tr><td>Identity morphism $1_\star$</td><td>Identity element $e$</td></tr>
+      <tr><td>Every morphism invertible</td><td>Every element has an inverse</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Concrete example: $\mathbb{Z}/3\mathbb{Z}$ as a category</h3>
+
+  <p>
+    Take the group $\mathbb{Z}/3\mathbb{Z} = \{0, 1, 2\}$ with addition modulo 3. (Reminder: "modulo 3" means we count cyclically: $0, 1, 2, 0, 1, 2, \ldots$ So $2 + 1 = 0$, $2 + 2 = 1$, and so on.)
+  </p>
+
+  <p>Viewed as a category:</p>
+  <ul>
+    <li><strong>One object:</strong> $\star$</li>
+    <li><strong>Three morphisms:</strong> $0, 1, 2$ (these are the "elements" of the group, but now we view them as arrows $\star \to \star$)</li>
+    <li><strong>Composition:</strong> addition modulo 3. For example:
+      <ul>
+        <li>$1 \circ 1 = 2$ (because $1 + 1 = 2$)</li>
+        <li>$1 \circ 2 = 0$ (because $1 + 2 = 3 \equiv 0 \pmod{3}$)</li>
+        <li>$2 \circ 2 = 1$ (because $2 + 2 = 4 \equiv 1 \pmod{3}$)</li>
+      </ul>
+    </li>
+    <li><strong>Identity:</strong> the morphism $0$ (because $0 + a = a$ for all $a$)</li>
+    <li><strong>Inverses:</strong> the inverse of $1$ is $2$ (because $1 + 2 = 0$), the inverse of $2$ is $1$, the inverse of $0$ is $0$. All morphisms are invertible &mdash; as required for a group.</li>
+  </ul>
+
+  <div class="diagram">
+    <svg width="200" height="130" viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr-z3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+      </defs>
+      <circle cx="100" cy="70" r="7" fill="#1a1a1a"/>
+      <text x="100" y="110" font-family="serif" font-style="italic" font-size="16" text-anchor="middle">★</text>
+      <!-- Loop: "0" (identity, small) -->
+      <path d="M 100,63 C 85,30 115,30 100,63" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="100" y="25" font-family="serif" font-size="13" text-anchor="middle" fill="#999">0</text>
+      <!-- Loop: "1" (left) -->
+      <path d="M 93,66 C 50,40 40,80 93,72" fill="none" stroke="#2c5aa0" stroke-width="1.3" marker-end="url(#arr-z3)"/>
+      <text x="32" y="58" font-family="serif" font-size="13" fill="#2c5aa0">1</text>
+      <!-- Loop: "2" (right) -->
+      <path d="M 107,66 C 150,40 160,80 107,72" fill="none" stroke="#c62828" stroke-width="1.3" marker-end="url(#arr-z3)"/>
+      <text x="162" y="58" font-family="serif" font-size="13" fill="#c62828">2</text>
+    </svg>
+  </div>
+
+  <p>
+    Morphism <span style="color:#2c5aa0">$1$</span> composed with itself gives <span style="color:#c62828">$2$</span>. Composed once more it gives <span style="color:#999">$0$</span> (the identity). It is a three-step cycle that returns to the beginning.
+  </p>
+
+  <h3>Why this matters</h3>
+
+  <div class="remark">
+    <strong>This is not a trick &mdash; it is a deep insight</strong>
+    <p>The idea that "a group IS a category" <strong>is not a play on words or a notational trick</strong>. It is a deep observation that reveals the following:</p>
+    <p>The category axioms &mdash; associative composition + identity &mdash; are <strong>so general</strong> that one of the most important structures in all of mathematics (groups) turns out to be a special case. If you had learned categories first, you would see groups as "a particular kind of category" rather than the other way around.</p>
+    <p>This perspective tells us what is <strong>essential</strong> about a group (composition, identity, inverses) and what is <strong>accidental</strong> (having "elements," those elements being numbers or permutations, etc.). What is essential is the compositional structure &mdash; exactly what the category captures.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>4. Monoids as Categories</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    The previous section applies equally to monoids (which are like groups but without inverses). A monoid is a category with a single object &mdash; period. We do not need the morphisms to be invertible.
+  </p>
+
+  <div class="example">
+    <strong>Example &mdash; $(\mathbb{N}, +, 0)$ as a category</strong>
+    <ul>
+      <li><strong>One object:</strong> $\star$</li>
+      <li><strong>Morphisms:</strong> $0, 1, 2, 3, \ldots$ (infinitely many morphisms, one for each natural number)</li>
+      <li><strong>Composition:</strong> addition. $3 \circ 5 = 8$. $0 \circ n = n$.</li>
+      <li><strong>Identity:</strong> $0$</li>
+    </ul>
+    <p>But here <strong>almost no morphism is invertible</strong>. The morphism $3$ has no inverse (there is no natural number $n$ with $3 + n = 0$). The only invertible morphism is $0$ (which is the identity). This is a monoid, not a group.</p>
+  </div>
+
+  <div class="remark">
+    <strong>Programming connection &mdash; String concatenation</strong>
+    <p>The string monoid $(\text{strings}, +, \text{""})$ can also be viewed as a one-object category:</p>
+    <ul>
+      <li><strong>One object:</strong> think of it as "the type <code>String</code>"</li>
+      <li><strong>Morphisms:</strong> every string is a morphism. <code>"hello"</code>, <code>"world"</code>, <code>"abc"</code>, <code>""</code> &mdash; all are arrows from the object to itself.</li>
+      <li><strong>Composition:</strong> concatenation. <code>"hello" ∘ "world" = "helloworld"</code>.</li>
+      <li><strong>Identity:</strong> <code>""</code> (the empty string).</li>
+    </ul>
+    <p>In Haskell and Scala, the <code>Monoid</code> type class is exactly this. If you use <code>reduce</code> or <code>fold</code> in a data pipeline, you are using the monoid structure &mdash; which you now know is a one-object category.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>5. Preorders as Categories</h2>
+  <!-- ============================================================ -->
+
+  <h3>Background: What is a preorder?</h3>
+
+  <div class="definition">
+    <strong>Definition &mdash; Preorder</strong>
+    <p>A <strong>preorder</strong> on a set $S$ is a relation $\leq$ that is:</p>
+    <ul>
+      <li><strong>Reflexive:</strong> $a \leq a$ for all $a \in S$</li>
+      <li><strong>Transitive:</strong> if $a \leq b$ and $b \leq c$, then $a \leq c$</li>
+    </ul>
+  </div>
+
+  <p>
+    In other words: every element is related to itself, and the relation "propagates" along chains. It is not necessary for any two elements to be comparable (it may be that neither $a \leq b$ nor $b \leq a$).
+  </p>
+
+  <div class="example">
+    <strong>Examples of preorders</strong>
+    <ul>
+      <li><strong>$(\mathbb{R}, \leq)$</strong>: the real numbers with the usual ordering. $2 \leq 5$: yes. $5 \leq 2$: no. Any two numbers are comparable (this is a <em>total order</em>).</li>
+      <li><strong>Subsets of $\{1, 2\}$, ordered by $\subseteq$</strong>: the subsets are $\emptyset$, $\{1\}$, $\{2\}$, $\{1,2\}$. We have $\emptyset \subseteq \{1\}$ (yes), $\{1\} \subseteq \{2\}$ (no). Not all pairs are comparable &mdash; this is a <em>partial order</em>.</li>
+      <li><strong>Divisibility in $\mathbb{N}$</strong>: we write $a \mid b$ if $a$ divides $b$ (that is, $b = ka$ for some $k$). Example: $3 \mid 12$ (because $12 = 4 \times 3$), but $3 \nmid 7$. Reflexive: $a \mid a$ (because $a = 1 \times a$). Transitive: if $a \mid b$ and $b \mid c$, then $a \mid c$. ✓</li>
+    </ul>
+  </div>
+
+  <h3>How to make it a category</h3>
+
+  <p>
+    Given a preorder $(S, \leq)$, we construct a category as follows:
+  </p>
+  <ul>
+    <li><strong>Objects:</strong> the elements of $S$</li>
+    <li><strong>Morphisms:</strong> between $a$ and $b$, there is <strong>exactly one morphism</strong> if $a \leq b$, and <strong>no morphism</strong> if $a \not\leq b$.</li>
+  </ul>
+
+  <p>
+    Is this a category? Let us verify:
+  </p>
+  <ul>
+    <li><strong>Identity:</strong> we need a morphism $a \to a$ for every $a$. Is there one? Yes, because $a \leq a$ (reflexivity). ✓</li>
+    <li><strong>Composition:</strong> if there is a morphism $a \to b$ (meaning $a \leq b$) and a morphism $b \to c$ (meaning $b \leq c$), we need a morphism $a \to c$ (meaning $a \leq c$). Is there one? Yes, by transitivity. ✓</li>
+    <li><strong>Associativity:</strong> between $a$ and $c$ there is <em>at most one</em> morphism. So if two composites exist (such as $(h \circ g) \circ f$ and $h \circ (g \circ f)$), both are the <em>unique</em> morphism from $a$ to $d$, and therefore they are equal. Associativity is automatic. ✓</li>
+  </ul>
+
+  <div class="remark">
+    <strong>Key Insight &mdash; At most one morphism</strong>
+    <p>In a category coming from a preorder, between any two objects there is <strong>at most one morphism</strong>. This contrasts with categories like <strong>Set</strong> (where there are very many functions between two sets) or one-object categories (where there can be infinitely many morphisms from the object to itself). The property "at most one morphism between each pair" is the hallmark of preorders.</p>
+  </div>
+
+  <h3>Concrete example: subsets of $\{1, 2\}$</h3>
+
+  <p>
+    The subsets of $\{1, 2\}$ are: $\emptyset$, $\{1\}$, $\{2\}$, $\{1,2\}$. Ordered by inclusion $\subseteq$:
+  </p>
+
+  <div class="diagram">
+    <svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr-hasse" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+      </defs>
+      <!-- Nodes -->
+      <text x="100" y="25" font-family="serif" font-size="14" text-anchor="middle">{1, 2}</text>
+      <text x="40" y="105" font-family="serif" font-size="14" text-anchor="middle">{1}</text>
+      <text x="160" y="105" font-family="serif" font-size="14" text-anchor="middle">{2}</text>
+      <text x="100" y="185" font-family="serif" font-size="14" text-anchor="middle">∅</text>
+      <!-- Arrows: ∅ → {1} -->
+      <line x1="95" y1="175" x2="50" y2="115" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr-hasse)"/>
+      <!-- Arrows: ∅ → {2} -->
+      <line x1="108" y1="175" x2="152" y2="115" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr-hasse)"/>
+      <!-- Arrows: {1} → {1,2} -->
+      <line x1="50" y1="90" x2="90" y2="32" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr-hasse)"/>
+      <!-- Arrows: {2} → {1,2} -->
+      <line x1="152" y1="90" x2="112" y2="32" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr-hasse)"/>
+    </svg>
+  </div>
+
+  <p>
+    This is a <strong>Hasse diagram</strong>. The arrows go from "smaller" to "larger" according to $\subseteq$. Relationships that can be deduced by transitivity (such as $\emptyset \subseteq \{1,2\}$) are not drawn because they are redundant &mdash; they are obtained by composing arrows.
+  </p>
+
+  <p>
+    The morphisms in the full category are:
+  </p>
+  <ul>
+    <li>4 identities (one for each subset)</li>
+    <li>$\emptyset \to \{1\}$, $\emptyset \to \{2\}$, $\{1\} \to \{1,2\}$, $\{2\} \to \{1,2\}$ (direct inclusion)</li>
+    <li>$\emptyset \to \{1,2\}$ (by transitivity)</li>
+    <li><strong>There is no</strong> morphism $\{1\} \to \{2\}$ or $\{2\} \to \{1\}$ (because $\{1\} \not\subseteq \{2\}$ and vice versa)</li>
+  </ul>
+
+  <h3>Partial orders (posets)</h3>
+
+  <p>
+    A <strong>partial order</strong> (or <em>poset</em>) is a preorder with one additional condition:
+  </p>
+
+  <div class="definition">
+    <strong>Definition &mdash; Partial order (poset)</strong>
+    <p>A preorder $(S, \leq)$ is a <strong>partial order</strong> if it is <strong>antisymmetric</strong>:</p>
+    $$\text{If } a \leq b \text{ and } b \leq a, \text{ then } a = b.$$
+  </div>
+
+  <p>
+    In category-theoretic terms: if there is a morphism $a \to b$ <em>and</em> a morphism $b \to a$, then $a = b$. In other words, if two objects are isomorphic in the category, then they are equal. (Recall that an isomorphism requires arrows in both directions.)
+  </p>
+  <p>
+    All the examples we saw ($\mathbb{R}$ with $\leq$, subsets with $\subseteq$, divisibility) are in fact partial orders, not just preorders.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>6. The Opposite Category</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    There is a simple but surprisingly powerful construction: given any category, we can "reverse all the arrows."
+  </p>
+
+  <div class="definition">
+    <strong>Construction 1.1.9 &mdash; Opposite category</strong>
+    <p>Given a category $\mathscr{A}$, its <strong>opposite category</strong> $\mathscr{A}^{\text{op}}$ has:</p>
+    <ul>
+      <li><strong>Objects:</strong> the same objects as $\mathscr{A}$</li>
+      <li><strong>Morphisms:</strong> for each morphism $f: A \to B$ in $\mathscr{A}$, there is a morphism $f^{\text{op}}: B \to A$ in $\mathscr{A}^{\text{op}}$</li>
+      <li><strong>Composition:</strong> $f^{\text{op}} \circ g^{\text{op}} = (g \circ f)^{\text{op}}$ (note the reversal!)</li>
+      <li><strong>Identity:</strong> $(1_A)^{\text{op}} = 1_A$</li>
+    </ul>
+  </div>
+
+  <p>
+    The same objects, the same arrows, but each arrow points in the opposite direction. It is like looking at the category in a mirror.
+  </p>
+
+  <div class="example">
+    <strong>Example &mdash; Opposite of a preorder</strong>
+    <p>If we take $(\mathbb{R}, \leq)$ as a category (a morphism from $a$ to $b$ when $a \leq b$), the opposite category corresponds to $(\mathbb{R}, \geq)$: a morphism from $a$ to $b$ when $a \geq b$.</p>
+    <p>That is: the opposite of "less than or equal to" is "greater than or equal to." Reversing the arrows reverses the order.</p>
+  </div>
+
+  <div class="example">
+    <strong>Example &mdash; Opposite of the arrow category</strong>
+    <p>The category <strong>2</strong> has a morphism $f: A \to B$. Its opposite $\mathbf{2}^{\text{op}}$ has a morphism $f^{\text{op}}: B \to A$. It is still a category with two objects and one non-trivial arrow &mdash; in fact, $\mathbf{2}^{\text{op}} \cong \mathbf{2}$ (it is "the same" category, just with the names swapped).</p>
+  </div>
+
+  <h3>The principle of duality</h3>
+
+  <div class="remark">
+    <strong>Remark 1.1.10 &mdash; Duality</strong>
+    <p>The existence of the opposite category gives us a powerful principle: <strong>every result about categories has a "dual"</strong>, obtained by reversing all the arrows. If you prove a theorem in a category $\mathscr{A}$, you automatically get a "mirror" theorem in $\mathscr{A}^{\text{op}}$.</p>
+    <p>This is like getting two theorems for the price of one. Later we will see many examples: for every concept (such as "product") there is a dual concept ("coproduct"), and you do not need new machinery to study it.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>7. Summary Table</h2>
+  <!-- ============================================================ -->
+
+  <p>Here is the complete picture of the examples we have seen:</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Structure</th>
+        <th>Objects</th>
+        <th>Morphisms</th>
+        <th># Objects</th>
+        <th># Morphisms<br>between any pair</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Category (general)</td>
+        <td>Anything</td>
+        <td>Anything</td>
+        <td>Any</td>
+        <td>Any number</td>
+      </tr>
+      <tr>
+        <td>Monoid</td>
+        <td>(one object)</td>
+        <td>Elements of the monoid</td>
+        <td>1</td>
+        <td>Many (from $\star$ to $\star$)</td>
+      </tr>
+      <tr>
+        <td>Group</td>
+        <td>(one object)</td>
+        <td>Elements of the group</td>
+        <td>1</td>
+        <td>Many (all invertible)</td>
+      </tr>
+      <tr>
+        <td>Preorder</td>
+        <td>Elements of the set</td>
+        <td>At most 1 per pair</td>
+        <td>Many</td>
+        <td>0 or 1</td>
+      </tr>
+      <tr>
+        <td>Discrete category</td>
+        <td>Elements of a set</td>
+        <td>Only identities</td>
+        <td>Many</td>
+        <td>0 or 1 (only self)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    Notice the two extremes: <strong>monoids/groups</strong> have a single object but potentially infinitely many morphisms; <strong>preorders</strong> have many objects but at most one morphism between each pair. General categories can have many of both. Discrete categories are the minimal case: many objects, no non-trivial morphisms.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>8. Where This Is Going: A Preview of Functors</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Now that we know categories can be groups, monoids, preorders, and so on, a natural question arises: what is a <strong>functor</strong> (a map between categories) in each of these cases?
+  </p>
+
+  <p>
+    A functor $F: \mathscr{A} \to \mathscr{B}$ is, informally, a "translation" that sends objects to objects and morphisms to morphisms, preserving composition and identity. (We will define it precisely in Lesson 3.)
+  </p>
+
+  <p>But we can already anticipate:</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>If $\mathscr{A}$ and $\mathscr{B}$ are...</th>
+        <th>A functor $F: \mathscr{A} \to \mathscr{B}$ is...</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Groups (1-object categories, all morphisms invertible)</td>
+        <td>A <strong>group homomorphism</strong></td>
+      </tr>
+      <tr>
+        <td>Monoids (1-object categories)</td>
+        <td>A <strong>monoid homomorphism</strong></td>
+      </tr>
+      <tr>
+        <td>Preorders (at most 1 morphism per pair)</td>
+        <td>An <strong>order-preserving map</strong> ($a \leq b \Rightarrow F(a) \leq F(b)$)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    <strong>This is the power of abstraction.</strong> Instead of defining "group homomorphism," "monoid homomorphism," and "order-preserving map" as three separate concepts, category theory says: <em>they are all functors</em>. A single concept unifies all three. And any theorem about functors applies simultaneously to all of these cases.
+  </p>
+
+  <div class="remark">
+    <strong>Programming connection</strong>
+    <p>If you are familiar with the concept of <code>Functor</code> in Haskell or Scala (with the method <code>fmap</code> or <code>map</code>), it is no coincidence that it has the same name. A <code>Functor</code> in functional programming is exactly a functor from a category to itself &mdash; we will see this in detail in Lesson 3.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Check Your Understanding</h2>
+  <!-- ============================================================ -->
+
+  <div class="quiz">
+    <p class="quiz-question">1. A category with one object where every morphism is an isomorphism is the same thing as...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">A preorder</li>
+      <li data-correct="false">A monoid</li>
+      <li data-correct="true">A group</li>
+      <li data-correct="false">A discrete category</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! One object = monoid. One object + all morphisms invertible = group. The group operation is composition, the group identity is the identity morphism, and group inverses are morphism inverses."
+      data-incorrect="Think about it: one object means all morphisms form a monoid (set with associative operation + identity). If additionally every morphism has an inverse, every 'element' has an inverse — that's a group.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. In the preorder category of subsets of $\{1, 2\}$ ordered by $\subseteq$, how many morphisms are there from $\{1\}$ to $\{1, 2\}$?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">0</li>
+      <li data-correct="true">1</li>
+      <li data-correct="false">2</li>
+      <li data-correct="false">Infinitely many</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! Since {1} ⊆ {1, 2}, there is exactly one morphism. In a preorder category, between any two objects there is either 0 or 1 morphism — never more."
+      data-incorrect="In a preorder category, the rule is: there is exactly 1 morphism from a to b if a ≤ b, and 0 morphisms otherwise. Since {1} ⊆ {1, 2}, there is exactly 1 morphism.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. In the monoid $(\mathbb{N}, +, 0)$ viewed as a one-object category, what is the composite of morphism 3 and morphism 5?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">15</li>
+      <li data-correct="true">8</li>
+      <li data-correct="false">2</li>
+      <li data-correct="false">The composite is undefined</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! Composition in this category IS the monoid operation, which is addition. So 3 ∘ 5 = 3 + 5 = 8."
+      data-incorrect="Remember: the monoid is (N, +, 0), so the operation is addition. Composition of morphisms = the monoid operation = addition. So 3 ∘ 5 = 3 + 5 = 8.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">4. What is the opposite of the preorder $(\mathbb{R}, \leq)$?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$(\mathbb{R}, =)$</li>
+      <li data-correct="false">$(\mathbb{R}, &lt;)$</li>
+      <li data-correct="true">$(\mathbb{R}, \geq)$</li>
+      <li data-correct="false">The empty category</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The opposite category reverses all arrows. A morphism a → b (meaning a ≤ b) becomes a morphism b → a, which means b ≤ᵒᵖ a, i.e., a ≥ b. So the opposite of ≤ is ≥."
+      data-incorrect="The opposite category reverses all arrows. In the preorder (R, ≤), there's an arrow from a to b when a ≤ b. Reversing gives an arrow from b to a — which means b ≤ᵒᵖ a, or equivalently a ≥ b. So the opposite preorder is (R, ≥).">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">5. If a discrete category has 4 objects, how many morphisms does it have in total?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">0</li>
+      <li data-correct="true">4</li>
+      <li data-correct="false">16</li>
+      <li data-correct="false">It depends on the objects</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! A discrete category has ONLY identity morphisms — one per object. With 4 objects, that's exactly 4 morphisms."
+      data-incorrect="A discrete category has no morphisms between distinct objects — only identity morphisms. Each object has exactly one identity, so 4 objects give 4 morphisms total.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">6. A group $G$ has 6 elements. Viewed as a category, how many objects does it have?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">6</li>
+      <li data-correct="false">0</li>
+      <li data-correct="true">1</li>
+      <li data-correct="false">36</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! A group viewed as a category ALWAYS has exactly 1 object, regardless of how many elements the group has. The 6 elements become the 6 morphisms from the single object to itself."
+      data-incorrect="Remember: a group is a category with exactly ONE object. The elements of the group are not the objects — they are the morphisms! So 6 elements means 1 object and 6 morphisms.">
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Reading Assignment</h2>
+  <!-- ============================================================ -->
+
+  <div class="remark">
+    <strong>Primary source</strong>
+    <p>Read from Leinster's book:</p>
+    <ul>
+      <li><strong>Section 1.1, Examples 1.1.8</strong> (pp. 13&ndash;15): these are exactly the examples we covered in this lesson. Leinster presents them more concisely; our version has more motivation and detail. Read his presentation and compare.
+        <ul>
+          <li>(a) Small categories &mdash; <strong>0</strong>, <strong>1</strong>, <strong>2</strong>, and more</li>
+          <li>(b) Discrete categories</li>
+          <li>(c) Monoids and groups as categories</li>
+          <li>(d) A monoid example</li>
+          <li>(e) Preorders and posets as categories</li>
+        </ul>
+      </li>
+      <li><strong>Construction 1.1.9</strong> (p. 15): the opposite category $\mathscr{A}^{\text{op}}$</li>
+      <li><strong>Remark 1.1.10</strong> (p. 15): the principle of duality</li>
+      <li><strong>Construction 1.1.11</strong> (p. 16): the product category $\mathscr{A} \times \mathscr{B}$ (read it, but we will cover it later when we need it)</li>
+    </ul>
+    <p><strong>Meta-advice:</strong> When reading these examples, the key question is not "do I understand the definition?" but "can I verify the axioms myself?" For each example, try to check: what is composition? Is it associative? What is the identity? Does it satisfy the identity law?</p>
+  </div>
+
+  <div class="ask-reminder">
+    Something unclear? Ask your tutor &mdash; type your question in the chat and we will work through it together. There are no silly questions in category theory: it is a completely new language, and like any language, you learn it by asking.
+  </div>
+
+  <div class="nav-links">
+    <a href="0001-what-is-a-category.html">&larr; Lesson 1: What Is a Category?</a>
+    <a href="../../index.html">Home</a>
+    <a href="0003-functors.html">Lesson 3: Functors &rarr;</a>
+  </div>
+
+  <style>
+    table { border-collapse: collapse; margin: 0.5rem 0; font-family: var(--sans); font-size: 0.9rem; }
+    td, th { padding: 0.4rem 0.8rem; vertical-align: top; border: 1px solid var(--border); }
+    th { background: var(--accent-light); text-align: left; }
+    td:first-child { white-space: nowrap; }
+  </style>
+</body>
+</html>

@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 6 — Adjunctions via Units and Counits</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});"></script>
+  <script defer src="../../assets/quiz.js"></script>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <a href="../../index.html" class="top-nav-home">Learn Category Theory</a>
+    <span class="top-nav-lesson">Lesson 6 of 16</span>
+    <a href="../../reference/glossary.html" class="top-nav-glossary">Glossary</a>
+    <a href="../0006-adjunctions-units-counits.html" class="top-nav-lang">ES</a>
+  </nav>
+
+  <style>
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.2rem;
+      min-height: 48px;
+      background: var(--bg, #fefefe);
+      border-bottom: 1px solid var(--border, #d0d0d0);
+      font-family: var(--sans, 'Helvetica Neue', 'Arial', sans-serif);
+      font-size: 0.9rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .top-nav a {
+      color: var(--accent, #2c5aa0);
+      text-decoration: none;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      padding: 0 0.3rem;
+    }
+    .top-nav a:hover {
+      text-decoration: underline;
+    }
+    .top-nav-home {
+      font-weight: 600;
+    }
+    .top-nav-lesson {
+      color: var(--text, #1a1a1a);
+      font-size: 0.85rem;
+      opacity: 0.7;
+    }
+  </style>
+
+  <h1>Lesson 6: Adjunctions via Units and Counits</h1>
+  <p class="lesson-meta">
+    Leinster, <em>Basic Category Theory</em> — Section 2.2<br>
+    Reference: <a href="../../reference/glossary.html">Glossary</a>
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Why Units and Counits?</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    In Lesson 5 we defined <strong>adjunctions</strong>: a pair of functors $F: \mathscr{A} \to \mathscr{B}$ and $G: \mathscr{B} \to \mathscr{A}$ with a natural bijection
+  </p>
+  $$\mathscr{B}(F(A), B) \cong \mathscr{A}(A, G(B))$$
+  <p>
+    for every $A \in \mathscr{A}$ and $B \in \mathscr{B}$. That definition is powerful but somewhat abstract: it tells us that a correspondence between morphisms exists, but it does not tell us <em>how it works concretely</em>.
+  </p>
+
+  <p>
+    <strong>The key question is:</strong> can we describe an adjunction without talking about <em>all</em> morphisms $F(A) \to B$ and $A \to G(B)$? Is there a more compact and concrete way?
+  </p>
+
+  <p>
+    The answer is <strong>yes</strong>. It turns out that all the information of the adjunction is encoded in just two special natural transformations:
+  </p>
+  <ul>
+    <li>The <strong>unit</strong> $\eta: 1_\mathscr{A} \to GF$, which tells us how to "enter" the free world.</li>
+    <li>The <strong>counit</strong> $\varepsilon: FG \to 1_\mathscr{B}$, which tells us how to "exit" the free world.</li>
+  </ul>
+
+  <p>
+    These two transformations, together with two equations (the <strong>triangle identities</strong>), completely characterize the adjunction. It is like having an "executive summary" of the entire natural bijection.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy -- Why this matters</strong>
+    <p>Imagine you have a system with thousands of possible conversions between types. The original definition of adjunction says "all these conversions exist and are coherent". The unit and counit say: "actually, everything reduces to two fundamental operations: <code>wrap</code> (the unit) and <code>unwrap</code> (the counit). All other conversions can be built from these two". It is like discovering that a complex API has only two fundamental endpoints.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Extracting the Unit and Counit</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Where do the unit and counit come from? Let us extract them from the natural bijection of the adjunction, step by step.
+  </p>
+
+  <h3>The unit: what happens when $B = F(A)$?</h3>
+
+  <p>
+    The adjunction bijection says that for every $A$ and $B$:
+  </p>
+  $$\mathscr{B}(F(A), B) \cong \mathscr{A}(A, G(B))$$
+  <p>
+    Now, let us make a special choice: take $B = F(A)$. Then:
+  </p>
+  $$\mathscr{B}(F(A), F(A)) \cong \mathscr{A}(A, GF(A))$$
+  <p>
+    On the left-hand side we have all morphisms $F(A) \to F(A)$. One of them is special: the identity morphism $1_{F(A)}$. What does it correspond to under the bijection? A morphism
+  </p>
+  $$\eta_A: A \to GF(A)$$
+  <p>
+    which is the <strong>transpose</strong> of the identity. We write $\eta_A = \overline{1_{F(A)}}$.
+  </p>
+
+  <div class="example">
+    <strong>Concrete example -- The unit of the free-forgetful adjunction for vector spaces</strong>
+    <p>Consider the adjunction $F \dashv U$ where $F: \mathbf{Set} \to \mathbf{Vect}_k$ is the free vector space functor and $U: \mathbf{Vect}_k \to \mathbf{Set}$ is the forgetful functor.</p>
+    <p>Given a set $S = \{a, b, c\}$, the free vector space is $F(S) = \{r_1 a + r_2 b + r_3 c : r_i \in k\}$. The underlying set $UF(S)$ is this space viewed as a set.</p>
+    <p>The component of the unit at $S$ is:</p>
+    $$\eta_S: S \to UF(S), \quad s \mapsto s$$
+    <p>It is the function that takes an element $s \in S$ and "inserts" it into the free vector space as a basis vector: $a \mapsto 1 \cdot a + 0 \cdot b + 0 \cdot c$. It is the <strong>canonical inclusion</strong> of the set into its free vector space.</p>
+    <p><strong>Intuition:</strong> the unit "wraps" raw data (an element of the set) inside the free structure (the vector space). It is like a <em>constructor</em>: it takes a simple value and places it inside a richer container.</p>
+  </div>
+
+  <h3>The counit: what happens when $A = G(B)$?</h3>
+
+  <p>
+    Now let us make the dual choice: take $A = G(B)$. Then:
+  </p>
+  $$\mathscr{B}(FG(B), B) \cong \mathscr{A}(G(B), G(B))$$
+  <p>
+    On the right-hand side we have the identity $1_{G(B)}$. Its transpose on the left-hand side is a morphism
+  </p>
+  $$\varepsilon_B: FG(B) \to B$$
+  <p>
+    which we write $\varepsilon_B = \widetilde{1_{G(B)}}$.
+  </p>
+
+  <div class="example">
+    <strong>Concrete example -- The counit of the free-forgetful adjunction</strong>
+    <p>For the same adjunction $F \dashv U$ between $\mathbf{Set}$ and $\mathbf{Vect}_k$:</p>
+    <p>Given a vector space $V$ (for example $V = \mathbb{R}^2$), the underlying set is $U(V) = \mathbb{R}^2$ (as a set). Then $FU(V)$ is the free vector space over the set $\mathbb{R}^2$ -- a huge space with one basis vector for every point of $\mathbb{R}^2$, of uncountable dimension.</p>
+    <p>The counit is the linear map:</p>
+    $$\varepsilon_V: FU(V) \to V, \quad \sum_{v \in U(V)} \lambda_v \cdot v \;\mapsto\; \sum_{v \in U(V)} \lambda_v \cdot v$$
+    <p>which takes a <em>formal</em> linear combination $\sum \lambda_v \cdot v$ and <strong>evaluates</strong> it as a <em>real</em> linear combination in $V$. The counit "collapses" the free structure, computing the actual value of a formal expression.</p>
+    <p><strong>Intuition:</strong> the counit "unwraps" or "evaluates". It is like a <em>destructor</em> or <code>unwrap</code>: it takes something wrapped in extra structure and reduces it to its actual value.</p>
+  </div>
+
+  <div class="remark">
+    <strong>Programming analogy -- wrap and unwrap</strong>
+    <p>In many programming languages, you have pairs of operations that behave exactly like the unit and the counit:</p>
+    <ul>
+      <li><code>Optional.of(x)</code> (unit: wrap a value in Optional) and <code>optional.get()</code> (counit: unwrap the Optional to obtain the value).</li>
+      <li><code>Promise.resolve(x)</code> (unit: create an already-resolved Promise) and <code>await promise</code> (counit: "evaluate" the Promise to obtain the result).</li>
+      <li><code>[x]</code> (unit: put a value into a singleton list) and <code>flatten</code>/<code>join</code> (counit: collapse nested lists).</li>
+    </ul>
+    <p>The unit takes a value and places it inside a "container". The counit takes something doubly wrapped and reduces it to a single layer.</p>
+  </div>
+
+  <p>
+    The naturality of the adjunction bijection guarantees that the families $(\eta_A)_{A \in \mathscr{A}}$ and $(\varepsilon_B)_{B \in \mathscr{B}}$ are natural transformations:
+  </p>
+  $$\eta: 1_\mathscr{A} \to GF, \qquad \varepsilon: FG \to 1_\mathscr{B}$$
+
+  <!-- ============================================================ -->
+  <h2>The Triangle Identities</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    The unit and the counit are not independent: they are connected by two crucial equations called the <strong>triangle identities</strong>, also known as the <strong>zigzag identities</strong>.
+  </p>
+
+  <p>
+    <strong>Why "triangle"?</strong> Because when we draw them as diagrams, they form triangles. And why "zigzag"? Because when we draw them as string diagrams, the condition says that we can "straighten out" a zigzag.
+  </p>
+
+  <div class="lemma">
+    <strong>Lemma 2.2.2 (Triangle identities)</strong>
+    <p>Given an adjunction $F \dashv G$ with unit $\eta$ and counit $\varepsilon$, the following diagrams commute:</p>
+    $$\varepsilon F \circ F\eta = 1_F \qquad \text{and} \qquad G\varepsilon \circ \eta G = 1_G$$
+    <p>That is, for every $A \in \mathscr{A}$ and $B \in \mathscr{B}$:</p>
+    $$\varepsilon_{F(A)} \circ F(\eta_A) = 1_{F(A)} \qquad \text{and} \qquad G(\varepsilon_B) \circ \eta_{G(B)} = 1_{G(B)}$$
+  </div>
+
+  <h3>The triangle diagrams</h3>
+
+  <p>
+    These identities are expressed as commutative triangle diagrams. Here are the two triangles:
+  </p>
+
+  <div class="diagram">
+    <svg width="620" height="200" viewBox="0 0 620 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+      </defs>
+
+      <!-- Triangle 1 -->
+      <text x="20" y="45" font-family="serif" font-style="italic" font-size="16">F</text>
+      <text x="138" y="45" font-family="serif" font-style="italic" font-size="14">FGF</text>
+      <text x="70" y="180" font-family="serif" font-style="italic" font-size="16">F</text>
+
+      <!-- Top arrow: F -> FGF labeled Fη -->
+      <line x1="35" y1="38" x2="130" y2="38" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+      <text x="75" y="28" font-family="serif" font-style="italic" font-size="13" text-anchor="middle">F&#951;</text>
+
+      <!-- Right arrow: FGF -> F labeled εF -->
+      <line x1="158" y1="55" x2="95" y2="160" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+      <text x="140" y="115" font-family="serif" font-style="italic" font-size="13">&#949;F</text>
+
+      <!-- Left arrow: F -> F labeled 1_F (diagonal) -->
+      <line x1="32" y1="55" x2="68" y2="160" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+      <text x="28" y="115" font-family="serif" font-style="italic" font-size="13">1<tspan font-size="9" dy="3">F</tspan></text>
+
+      <!-- Separator -->
+      <text x="270" y="105" font-family="sans-serif" font-size="20" fill="#888">and</text>
+
+      <!-- Triangle 2 -->
+      <text x="360" y="45" font-family="serif" font-style="italic" font-size="16">G</text>
+      <text x="470" y="45" font-family="serif" font-style="italic" font-size="14">GFG</text>
+      <text x="410" y="180" font-family="serif" font-style="italic" font-size="16">G</text>
+
+      <!-- Top arrow: G -> GFG labeled ηG -->
+      <line x1="378" y1="38" x2="463" y2="38" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+      <text x="418" y="28" font-family="serif" font-style="italic" font-size="13" text-anchor="middle">&#951;G</text>
+
+      <!-- Right arrow: GFG -> G labeled Gε -->
+      <line x1="498" y1="55" x2="435" y2="160" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+      <text x="480" y="115" font-family="serif" font-style="italic" font-size="13">G&#949;</text>
+
+      <!-- Left arrow: G -> G labeled 1_G -->
+      <line x1="372" y1="55" x2="408" y2="160" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+      <text x="368" y="115" font-family="serif" font-style="italic" font-size="13">1<tspan font-size="9" dy="3">G</tspan></text>
+    </svg>
+  </div>
+
+  <p>
+    In the first triangle, we start with $F$, go to $FGF$ by applying $F\eta$ (that is, applying the unit "inside" $F$), and then return to $F$ by applying $\varepsilon F$ (that is, applying the counit "outside" $F$). The result is the identity: the round trip changes nothing.
+  </p>
+  <p>
+    The second triangle is the dual: we start with $G$, go to $GFG$ by applying $\eta G$, and return to $G$ by applying $G\varepsilon$. Again, the round trip is the identity.
+  </p>
+
+  <h3>The component-wise version</h3>
+
+  <p>
+    Sometimes it is clearer to write the triangle identities component by component. For each object $A \in \mathscr{A}$, the first triangle says:
+  </p>
+
+  <div class="diagram">
+    <svg width="380" height="180" viewBox="0 0 380 180" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+      </defs>
+
+      <text x="20" y="40" font-family="serif" font-style="italic" font-size="15">F(A)</text>
+      <text x="200" y="40" font-family="serif" font-style="italic" font-size="15">FGF(A)</text>
+      <text x="120" y="165" font-family="serif" font-style="italic" font-size="15">F(A)</text>
+
+      <!-- Top arrow -->
+      <line x1="62" y1="33" x2="193" y2="33" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <text x="125" y="23" font-family="serif" font-style="italic" font-size="13" text-anchor="middle">F(&#951;<tspan font-size="9" dy="2">A</tspan><tspan dy="-2">)</tspan></text>
+
+      <!-- Right arrow -->
+      <line x1="248" y1="50" x2="168" y2="145" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <text x="222" y="108" font-family="serif" font-style="italic" font-size="13">&#949;<tspan font-size="9" dy="2">F(A)</tspan></text>
+
+      <!-- Left arrow -->
+      <line x1="38" y1="50" x2="122" y2="145" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <text x="50" y="108" font-family="serif" font-style="italic" font-size="13">1<tspan font-size="9" dy="2">F(A)</tspan></text>
+    </svg>
+  </div>
+
+  <p>
+    <strong>What does this say in words?</strong> Take an object $A$. First, the unit $\eta_A$ sends it to $GF(A)$ ("wraps" it). Then $F$ applies this process: $F(\eta_A): F(A) \to FGF(A)$. Finally, the counit $\varepsilon_{F(A)}: FGF(A) \to F(A)$ "unwraps" it. The total result: $\varepsilon_{F(A)} \circ F(\eta_A) = 1_{F(A)}$. Wrapping and then unwrapping gives the identity.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy -- Round-trip laws</strong>
+    <p>The triangle identities are like the "round-trip laws" in programming:</p>
+    <pre>unwrap(wrap(x)) == x    // First triangle identity
+wrap(unwrap(y)) == y    // Second triangle identity (for already-wrapped values)</pre>
+    <p>If you put a value into an <code>Optional</code> and then take it out, you recover the original value. This is exactly the first triangle identity. The second says something similar but from the perspective of $G$.</p>
+    <p>More precisely, in Haskell the unit is <code>return :: a -> m a</code> and the counit (for adjunctions that generate monads) manifests as <code>join :: m (m a) -> m a</code>. The triangle identities say that <code>join . return = id</code> and <code>join . fmap return = id</code>.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>String Diagrams for the Triangle Identities</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    There is a particularly intuitive way to visualize the triangle identities using <strong>string diagrams</strong>. In these diagrams, functors are represented as strings and natural transformations as nodes. Vertical composition corresponds to connecting strings from top to bottom, and horizontal composition to placing them side by side.
+  </p>
+
+  <p>
+    The unit $\eta$ and the counit $\varepsilon$ are drawn as follows:
+  </p>
+
+  <div class="diagram">
+    <svg width="420" height="160" viewBox="0 0 420 160" xmlns="http://www.w3.org/2000/svg">
+      <!-- Unit η -->
+      <text x="80" y="15" font-family="sans-serif" font-size="12" fill="#888" text-anchor="middle">Unit &#951;</text>
+
+      <!-- Top: single line (identity 1_A) -->
+      <!-- Bottom: two lines splitting (F and G) -->
+      <circle cx="80" cy="70" r="16" fill="#e8f0fe" stroke="#2c5aa0" stroke-width="1.5"/>
+      <text x="80" y="75" font-family="serif" font-style="italic" font-size="14" text-anchor="middle" fill="#2c5aa0">&#951;</text>
+
+      <!-- Single line going up (no line needed, represents 1_A) -->
+
+      <!-- Two lines going down -->
+      <line x1="68" y1="85" x2="50" y2="145" stroke="#1a1a1a" stroke-width="2"/>
+      <line x1="92" y1="85" x2="110" y2="145" stroke="#1a1a1a" stroke-width="2"/>
+      <text x="42" y="155" font-family="serif" font-style="italic" font-size="13">F</text>
+      <text x="108" y="155" font-family="serif" font-style="italic" font-size="13">G</text>
+
+      <!-- Separator -->
+      <text x="210" y="85" font-family="sans-serif" font-size="16" fill="#888">and</text>
+
+      <!-- Counit ε -->
+      <text x="330" y="15" font-family="sans-serif" font-size="12" fill="#888" text-anchor="middle">Counit &#949;</text>
+
+      <!-- Two lines going up (G and F) -->
+      <line x1="310" y1="25" x2="318" y2="55" stroke="#1a1a1a" stroke-width="2"/>
+      <line x1="350" y1="25" x2="342" y2="55" stroke="#1a1a1a" stroke-width="2"/>
+      <text x="298" y="22" font-family="serif" font-style="italic" font-size="13">G</text>
+      <text x="350" y="22" font-family="serif" font-style="italic" font-size="13">F</text>
+
+      <circle cx="330" cy="70" r="16" fill="#fef3e8" stroke="#c07020" stroke-width="1.5"/>
+      <text x="330" y="75" font-family="serif" font-style="italic" font-size="14" text-anchor="middle" fill="#c07020">&#949;</text>
+
+      <!-- Single line going down (represents 1_B) -->
+    </svg>
+  </div>
+
+  <p>
+    The unit $\eta$ looks like a "cup" (a point where a string splits into two: $F$ and $G$). The counit $\varepsilon$ looks like a "cap" (a point where two strings $G$ and $F$ merge into one).
+  </p>
+
+  <p>
+    The triangle identities say that if we combine a cup with a cap in the shape of a zigzag, we can "straighten the string":
+  </p>
+
+  <div class="diagram">
+    <svg width="580" height="200" viewBox="0 0 580 200" xmlns="http://www.w3.org/2000/svg">
+      <!-- First identity: εF ∘ Fη = 1_F -->
+      <!-- Left side: zigzag -->
+      <text x="105" y="15" font-family="sans-serif" font-size="12" fill="#888" text-anchor="middle">First triangle identity</text>
+
+      <!-- F string coming down, bending right into η, then ε -->
+      <text x="40" y="35" font-family="serif" font-style="italic" font-size="13">F</text>
+      <line x1="45" y1="38" x2="45" y2="80" stroke="#1a1a1a" stroke-width="2"/>
+
+      <!-- η node -->
+      <circle cx="45" cy="95" r="13" fill="#e8f0fe" stroke="#2c5aa0" stroke-width="1.5"/>
+      <text x="45" y="100" font-family="serif" font-style="italic" font-size="12" text-anchor="middle" fill="#2c5aa0">&#951;</text>
+
+      <!-- Two lines from η going down -->
+      <line x1="35" y1="107" x2="25" y2="130" stroke="#1a1a1a" stroke-width="2"/>
+      <line x1="55" y1="107" x2="80" y2="115" stroke="#1a1a1a" stroke-width="2"/>
+
+      <!-- G line bends into ε -->
+      <line x1="80" y1="115" x2="80" y2="120" stroke="#1a1a1a" stroke-width="2"/>
+
+      <!-- ε node -->
+      <circle cx="62" cy="135" r="13" fill="#fef3e8" stroke="#c07020" stroke-width="1.5"/>
+      <text x="62" y="140" font-family="serif" font-style="italic" font-size="12" text-anchor="middle" fill="#c07020">&#949;</text>
+
+      <!-- F line continuing down from ε -->
+      <line x1="25" y1="130" x2="42" y2="125" stroke="#1a1a1a" stroke-width="2"/>
+      <line x1="62" y1="148" x2="62" y2="185" stroke="#1a1a1a" stroke-width="2"/>
+      <text x="55" y="195" font-family="serif" font-style="italic" font-size="13">F</text>
+
+      <!-- Equals sign -->
+      <text x="145" y="110" font-family="sans-serif" font-size="22" fill="#333">=</text>
+
+      <!-- Right side: straight line -->
+      <text x="195" y="35" font-family="serif" font-style="italic" font-size="13">F</text>
+      <line x1="200" y1="38" x2="200" y2="185" stroke="#1a1a1a" stroke-width="2"/>
+      <text x="193" y="195" font-family="serif" font-style="italic" font-size="13">F</text>
+
+      <!-- Second identity: Gε ∘ ηG = 1_G -->
+      <text x="430" y="15" font-family="sans-serif" font-size="12" fill="#888" text-anchor="middle">Second triangle identity</text>
+
+      <text x="355" y="35" font-family="serif" font-style="italic" font-size="13">G</text>
+      <line x1="360" y1="38" x2="360" y2="80" stroke="#1a1a1a" stroke-width="2"/>
+
+      <!-- η node on right -->
+      <circle cx="380" cy="95" r="13" fill="#e8f0fe" stroke="#2c5aa0" stroke-width="1.5"/>
+      <text x="380" y="100" font-family="serif" font-style="italic" font-size="12" text-anchor="middle" fill="#2c5aa0">&#951;</text>
+
+      <line x1="360" y1="80" x2="370" y2="83" stroke="#1a1a1a" stroke-width="2"/>
+      <line x1="390" y1="107" x2="400" y2="130" stroke="#1a1a1a" stroke-width="2"/>
+
+      <!-- ε node -->
+      <circle cx="380" cy="140" r="13" fill="#fef3e8" stroke="#c07020" stroke-width="1.5"/>
+      <text x="380" y="145" font-family="serif" font-style="italic" font-size="12" text-anchor="middle" fill="#c07020">&#949;</text>
+
+      <line x1="380" y1="153" x2="380" y2="185" stroke="#1a1a1a" stroke-width="2"/>
+      <text x="373" y="195" font-family="serif" font-style="italic" font-size="13">G</text>
+
+      <!-- Equals sign -->
+      <text x="455" y="110" font-family="sans-serif" font-size="22" fill="#333">=</text>
+
+      <!-- Right side: straight line -->
+      <text x="500" y="35" font-family="serif" font-style="italic" font-size="13">G</text>
+      <line x1="505" y1="38" x2="505" y2="185" stroke="#1a1a1a" stroke-width="2"/>
+      <text x="498" y="195" font-family="serif" font-style="italic" font-size="13">G</text>
+    </svg>
+  </div>
+
+  <p>
+    <strong>The zigzag metaphor:</strong> on the left side of each equation, the string makes a zigzag (goes up and down, or down and up). The equation says that we can "pull the string" to straighten it out. This is why they are also called the <strong>zigzag identities</strong>: they are the condition that zigzags can be undone.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Recovering the Adjunction from Unit and Counit</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    The remarkable fact is that the unit and the counit, together with the triangle identities, <em>completely determine</em> the adjunction. That is, from $\eta$ and $\varepsilon$ we can reconstruct the entire natural bijection.
+  </p>
+
+  <div class="lemma">
+    <strong>Lemma 2.2.4 (Recovering transposes)</strong>
+    <p>Let $F \dashv G$ be an adjunction with unit $\eta$ and counit $\varepsilon$. Then for any $g: F(A) \to B$ and any $f: A \to G(B)$:</p>
+    $$\bar{g} = G(g) \circ \eta_A \qquad \text{and} \qquad \tilde{f} = \varepsilon_B \circ F(f)$$
+    <p>where $\bar{g}$ denotes the transpose of $g$ (from $\mathscr{B}$ to $\mathscr{A}$) and $\tilde{f}$ denotes the transpose of $f$ (from $\mathscr{A}$ to $\mathscr{B}$).</p>
+  </div>
+
+  <p>
+    <strong>What does this say?</strong> To transpose a morphism $g: F(A) \to B$, we do not need to invoke the abstract bijection. We only need: (1) apply $G$ to obtain $G(g): GF(A) \to G(B)$, and (2) precompose with the unit: $G(g) \circ \eta_A: A \to G(B)$. All the information is in $\eta$.
+  </p>
+  <p>
+    Dually, to transpose $f: A \to G(B)$: (1) apply $F$ to obtain $F(f): F(A) \to FG(B)$, and (2) postcompose with the counit: $\varepsilon_B \circ F(f): F(A) \to B$. All the information is in $\varepsilon$.
+  </p>
+
+  <div class="example">
+    <strong>Numerical example -- Transposing using the unit</strong>
+    <p>In the adjunction $F \dashv U$ for vector spaces, suppose we have a linear map $g: F(\{a,b\}) \to \mathbb{R}^3$ defined by $g(a) = (1,0,2)$ and $g(b) = (0,1,-1)$ (extended linearly).</p>
+    <p>To compute the transpose $\bar{g}: \{a,b\} \to U(\mathbb{R}^3)$, we use the formula $\bar{g} = U(g) \circ \eta_{\{a,b\}}$:</p>
+    <ul>
+      <li>$\bar{g}(a) = U(g)(\eta(a)) = U(g)(a) = g(a) = (1,0,2)$</li>
+      <li>$\bar{g}(b) = U(g)(\eta(b)) = U(g)(b) = g(b) = (0,1,-1)$</li>
+    </ul>
+    <p>We simply evaluate the linear map on the basis vectors. The transpose is the function "restrict $g$ to the set of generators". This makes sense: a linear map from a free space is completely determined by what it does on the basis.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Theorem 2.2.5 — The Equivalence</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    We now arrive at the central result of this section:
+  </p>
+
+  <div class="theorem">
+    <strong>Theorem 2.2.5 (Adjunctions via units and counits)</strong>
+    <p>Let $\mathscr{A}$ and $\mathscr{B}$ be categories and $F: \mathscr{A} \to \mathscr{B}$, $G: \mathscr{B} \to \mathscr{A}$ functors. There is a bijective correspondence between:</p>
+    <ol style="list-style-type: lower-alpha;">
+      <li><strong>Adjunctions</strong> between $F$ and $G$ (with $F$ on the left and $G$ on the right); that is, natural bijections $\mathscr{B}(F(A), B) \cong \mathscr{A}(A, G(B))$.</li>
+      <li><strong>Pairs</strong> $(\eta, \varepsilon)$ of natural transformations $\eta: 1_\mathscr{A} \to GF$ and $\varepsilon: FG \to 1_\mathscr{B}$ satisfying the <strong>triangle identities</strong>:
+        $$\varepsilon F \circ F\eta = 1_F \qquad \text{and} \qquad G\varepsilon \circ \eta G = 1_G$$
+      </li>
+    </ol>
+  </div>
+
+  <p>
+    <strong>Why is this theorem important?</strong> Because it gives us two equivalent ways to think about adjunctions:
+  </p>
+  <ul>
+    <li><strong>Form (a):</strong> an infinite family of bijections (one for each pair $(A, B)$) satisfying naturality conditions. This is useful for <em>using</em> adjunctions in practice.</li>
+    <li><strong>Form (b):</strong> just two natural transformations ($\eta$ and $\varepsilon$) satisfying two equations. This is useful for <em>constructing</em> and <em>verifying</em> adjunctions, and for the general theory.</li>
+  </ul>
+
+  <p>
+    <strong>Proof idea:</strong> We have already seen the direction (a) $\Rightarrow$ (b): given an adjunction, we extract $\eta$ and $\varepsilon$ as transposes of identities, and the triangle identities are verified. For (b) $\Rightarrow$ (a), given $\eta$ and $\varepsilon$ with the triangle identities, we define the bijection using Lemma 2.2.4: the transpose of $g: F(A) \to B$ is $\bar{g} = G(g) \circ \eta_A$, and the transpose of $f: A \to G(B)$ is $\tilde{f} = \varepsilon_B \circ F(f)$. The triangle identities guarantee that these two operations are mutually inverse.
+  </p>
+
+  <div class="remark">
+    <strong>Corollary 2.2.6</strong>
+    <p>Given functors $F: \mathscr{A} \to \mathscr{B}$ and $G: \mathscr{B} \to \mathscr{A}$, we have $F \dashv G$ <strong>if and only if</strong> there exist natural transformations $\eta: 1_\mathscr{A} \to GF$ and $\varepsilon: FG \to 1_\mathscr{B}$ satisfying the triangle identities.</p>
+    <p>This is the most compact way to define an adjunction: you only need to exhibit two natural transformations and verify two equations.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Example: Adjunctions Between Ordered Sets</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    For preorders, the triangle identities take an especially simple form.
+  </p>
+
+  <div class="example">
+    <strong>Example 2.2.7 -- Galois connections</strong>
+    <p>Let $(A, \leq)$ and $(B, \leq)$ be ordered sets. An adjunction between them consists of order-preserving functions $f: A \to B$ and $g: B \to A$ such that:</p>
+    $$\forall a \in A,\; \forall b \in B: \quad f(a) \leq b \iff a \leq g(b)$$
+    <p>The unit says: $a \leq g(f(a))$ for all $a \in A$ (that is, $\eta_a: a \leq gf(a)$).</p>
+    <p>The counit says: $f(g(b)) \leq b$ for all $b \in B$ (that is, $\varepsilon_b: fg(b) \leq b$).</p>
+    <p>The triangle identities are automatically satisfied because in an ordered set there is at most one morphism between each pair of objects.</p>
+    <p><strong>Concrete example:</strong> let $A = B = \mathbb{R}$ with the usual order. The functions $f(x) = \lceil x \rceil$ (ceiling, round up to the nearest integer restricted to $\mathbb{Z} \hookrightarrow \mathbb{R}$) and the inclusion $g: \mathbb{Z} \hookrightarrow \mathbb{R}$ form an adjunction: $\lceil x \rceil \leq n \iff x \leq n$ for $x \in \mathbb{R}$ and $n \in \mathbb{Z}$.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Summary: The Three Perspectives</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    We now have two equivalent ways of thinking about adjunctions (the third comes in Lesson 7):
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Perspective</th><th>Data</th><th>Useful for...</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Hom-set bijection (Def. 2.1.1)</td><td>Natural bijection $\mathscr{B}(FA,B) \cong \mathscr{A}(A,GB)$</td><td>Computing transposes in practice</td></tr>
+      <tr><td>Unit + counit (Thm. 2.2.5)</td><td>$\eta: 1 \to GF$, $\varepsilon: FG \to 1$ with triangle id.</td><td>Constructing adjunctions, general theory</td></tr>
+      <tr><td>Universal arrows (Sec. 2.3)</td><td>Coming in Lesson 7...</td><td>Recognizing adjunctions in examples</td></tr>
+    </tbody>
+  </table>
+
+  <div class="remark">
+    <strong>Mental model</strong>
+    <p>Think of the unit as the operation of "packaging" raw data into a free structure, and the counit as "unpackaging" or "evaluating" that structure. The triangle identities say that packaging and unpackaging are coherent operations: performing one after the other returns you to the starting point. This is the principle of "round-trip consistency" that appears in serialization/deserialization, encoding/decoding, and many other programming contexts.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Check Your Understanding</h2>
+  <!-- ============================================================ -->
+
+  <div class="quiz">
+    <p class="quiz-question">1. The unit of an adjunction $F \dashv G$ is a natural transformation...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$\eta: F \to G$</li>
+      <li data-correct="false">$\eta: GF \to 1_\mathscr{A}$</li>
+      <li data-correct="true">$\eta: 1_\mathscr{A} \to GF$</li>
+      <li data-correct="false">$\eta: FG \to 1_\mathscr{B}$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct. The unit goes from the identity to the composite GF. For each object A, the component is a morphism eta_A: A -> GF(A) that 'inserts' A into the free structure GF."
+      data-incorrect="The unit goes from the identity functor to the composite GF: eta: 1_A -> GF. It is the natural transformation that 'inserts' each object A into GF(A). The counit, on the other hand, goes from FG to the identity: epsilon: FG -> 1_B.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. In the free-forgetful adjunction $F \dashv U$ between $\mathbf{Set}$ and $\mathbf{Vect}_k$, the unit $\eta_S: S \to UF(S)$...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Sends each element of $S$ to the zero vector</li>
+      <li data-correct="true">Sends each element $s \in S$ to itself, viewed as a basis vector in the free vector space $F(S)$</li>
+      <li data-correct="false">Is the function that forgets the vector space structure</li>
+      <li data-correct="false">Sends each subset of $S$ to its linear span</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct. The unit 'inserts' each element of the set into the free vector space as a basis vector. It is the canonical inclusion: each s becomes 1*s + 0*(other basis vectors). It is the prototype of 'wrapping' a value into a richer structure."
+      data-incorrect="The unit of the free-forgetful adjunction inserts each element s of the set S into the free vector space F(S) as a basis vector. It does not collapse anything to zero or forget structure -- on the contrary, it adds structure. It is like a constructor: it takes a simple value and wraps it in an algebraic container.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. The triangle identities say that...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$\eta \circ \varepsilon = 1$ and $\varepsilon \circ \eta = 1$ (that is, $\eta$ and $\varepsilon$ are inverses)</li>
+      <li data-correct="true">$\varepsilon F \circ F\eta = 1_F$ and $G\varepsilon \circ \eta G = 1_G$</li>
+      <li data-correct="false">$F\varepsilon \circ \eta F = 1_F$ and $\varepsilon G \circ G\eta = 1_G$</li>
+      <li data-correct="false">$\eta$ and $\varepsilon$ are isomorphisms</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct. The triangle identities are epsilon_{F(A)} circ F(eta_A) = 1_{F(A)} and G(epsilon_B) circ eta_{G(B)} = 1_{G(B)}. Note that eta and epsilon are NOT inverses of each other (their domains and codomains are not compatible for that). Instead, they 'cancel' partially in these specific combinations."
+      data-incorrect="Be careful: eta and epsilon cannot be inverses of each other, because their domains and codomains are different (eta: 1 -> GF and epsilon: FG -> 1). The triangle identities are a more subtle type of cancellation: epsilon_F circ F(eta) = 1_F and G(epsilon) circ eta_G = 1_G. They are compositions of natural transformations where the functors F and G appear 'whiskered' (pre- or post-composed) with eta and epsilon.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">4. Given a morphism $g: F(A) \to B$, its transpose $\bar{g}: A \to G(B)$ can be computed as...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$\bar{g} = \eta_B \circ F(g)$</li>
+      <li data-correct="true">$\bar{g} = G(g) \circ \eta_A$</li>
+      <li data-correct="false">$\bar{g} = \varepsilon_B \circ F(g)$</li>
+      <li data-correct="false">$\bar{g} = G(g) \circ \varepsilon_A$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct. To transpose g: F(A) -> B, first apply G to obtain G(g): GF(A) -> G(B), then precompose with the unit: G(g) circ eta_A: A -> GF(A) -> G(B). The unit 'puts us in position' so that G can act."
+      data-incorrect="The correct formula is g-bar = G(g) circ eta_A. The idea: to go from A to G(B), first use the unit to go from A to GF(A), then apply G(g) to go from GF(A) to G(B). The transpose in the other direction uses the counit: f-tilde = epsilon_B circ F(f).">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">5. The counit $\varepsilon_V: FU(V) \to V$ of the free-forgetful adjunction for vector spaces...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Is always an isomorphism</li>
+      <li data-correct="false">Sends each vector to zero</li>
+      <li data-correct="true">Evaluates formal linear combinations: the formal sum $\sum \lambda_v \cdot v$ is mapped to its actual value $\sum \lambda_v \cdot v$ in $V$</li>
+      <li data-correct="false">Is the identity function on $V$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct. FU(V) is the free vector space over the underlying set of V, which is enormous (it has one basis vector for every point of V). The counit 'collapses' this structure: it takes a formal linear combination of vectors of V and computes its actual value in V. It is like going from a symbolic expression to its numerical evaluation."
+      data-incorrect="The counit evaluates formal linear combinations. The space FU(V) is the free vector space over the set U(V), where each element of V is treated as a formal symbol. The counit takes the formal expression and evaluates it: if you have 3*(1,0) + 2*(0,1) as a formal combination, the counit returns the vector (3,2) in V. It is not an isomorphism because FU(V) is much larger than V.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">6. According to Theorem 2.2.5, to verify that $F \dashv G$, it suffices to...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Show that $F$ and $G$ are inverses ($FG = 1$ and $GF = 1$)</li>
+      <li data-correct="false">Show that $GF$ is the identity</li>
+      <li data-correct="true">Exhibit natural transformations $\eta: 1 \to GF$ and $\varepsilon: FG \to 1$ satisfying the two triangle identities</li>
+      <li data-correct="false">Show that $F$ and $G$ preserve isomorphisms</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct. Theorem 2.2.5 says that an adjunction is equivalent to a pair (eta, epsilon) satisfying the triangle identities. You do not need to verify the hom-set bijection directly -- the two triangle equations are sufficient. This is much more practical: instead of verifying an infinite family of bijections, you only verify two equations."
+      data-incorrect="You do not need F and G to be inverses (that would be an equivalence of categories, which is much stronger). What you need is: (1) a natural transformation eta: 1 -> GF (the unit), (2) a natural transformation epsilon: FG -> 1 (the counit), and (3) that they satisfy the triangle identities. This is the content of Theorem 2.2.5.">
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Reading Assignment</h2>
+  <!-- ============================================================ -->
+
+  <div class="remark">
+    <strong>Primary source</strong>
+    <p>Read from Leinster's book:</p>
+    <ul>
+      <li><strong>Section 2.2</strong> (pp. 51-57):
+        <ul>
+          <li>The definition of unit and counit as transposes of identities</li>
+          <li>Lemma 2.2.2 -- the triangle identities and their proof</li>
+          <li>Lemma 2.2.4 -- how to recover transposes from $\eta$ and $\varepsilon$</li>
+          <li>Theorem 2.2.5 -- the equivalence between adjunctions and pairs $(\eta, \varepsilon)$</li>
+          <li>Example 2.2.7 -- adjunctions between ordered sets (Galois connections)</li>
+          <li>Remark 2.2.9 -- string diagrams for the triangle identities</li>
+        </ul>
+      </li>
+    </ul>
+    <p><strong>Pay special attention to:</strong> the proof of Theorem 2.2.5, where you can see how the triangle identities guarantee that the transposition functions are mutually inverse. Also, the string diagrams in Remark 2.2.9 make the triangle identities visual and intuitive.</p>
+  </div>
+
+  <div class="ask-reminder">
+    Something unclear? Ask your tutor -- type your question in the chat and we will work through it together. Units and counits are the main tool for working with adjunctions in practice; it is worth understanding the intuition of "wrapping" and "unwrapping" well.
+  </div>
+
+  <div class="nav-links">
+    <a href="0005-adjoints.html">&larr; Lesson 5: Adjoints</a>
+    <a href="../../index.html">Home</a>
+    <a href="0007-adjunctions-initial-objects.html">Lesson 7: Adjunctions via Initial Objects &rarr;</a>
+  </div>
+
+  <style>
+    table { border-collapse: collapse; margin: 0.5rem 0; font-family: var(--sans); font-size: 0.9rem; }
+    td, th { padding: 0.4rem 0.8rem; vertical-align: top; border: 1px solid var(--border); }
+    th { background: var(--accent-light); text-align: left; }
+  </style>
+</body>
+</html>

@@ -203,6 +203,21 @@ pre {
   text-align: center;
 }
 
+/* Language toggle in top nav */
+.top-nav-lang {
+  font-weight: 600;
+  font-size: 0.82rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  margin-left: 0.5rem;
+  transition: background 0.15s, color 0.15s;
+}
+.top-nav-lang:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
 /* Print styles */
 @media print {
   body { max-width: none; font-size: 12pt; }

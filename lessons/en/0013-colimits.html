@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 13 — Colimits</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});"></script>
+  <script defer src="../../assets/quiz.js"></script>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <a href="../../index.html" class="top-nav-home">Learn Category Theory</a>
+    <span class="top-nav-lesson">Lesson 13 of 16</span>
+    <a href="../../reference/glossary.html" class="top-nav-glossary">Glossary</a>
+    <a href="../0013-colimits.html" class="top-nav-lang">ES</a>
+  </nav>
+
+  <style>
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.2rem;
+      min-height: 48px;
+      background: var(--bg, #fefefe);
+      border-bottom: 1px solid var(--border, #d0d0d0);
+      font-family: var(--sans, 'Helvetica Neue', 'Arial', sans-serif);
+      font-size: 0.9rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .top-nav a {
+      color: var(--accent, #2c5aa0);
+      text-decoration: none;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      padding: 0 0.3rem;
+    }
+    .top-nav a:hover {
+      text-decoration: underline;
+    }
+    .top-nav-home {
+      font-weight: 600;
+    }
+    .top-nav-lesson {
+      color: var(--text, #1a1a1a);
+      font-size: 0.85rem;
+      opacity: 0.7;
+    }
+  </style>
+
+  <h1>Lesson 13: Colimits — Combining by Gluing</h1>
+  <p class="lesson-meta">
+    Leinster, <em>Basic Category Theory</em> — Section 5.2<br>
+    Reference: <a href="../../reference/glossary.html">Glossary</a>
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Why Colimits?</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    In Lesson 12, we studied <strong>limits</strong>: universal constructions that "combine by agreement". A product $X \times Y$ contains pairs $(x, y)$ where <em>both</em> components must agree. A pullback takes the intersection of two maps. An equalizer selects the elements where two functions coincide. Limits are fundamentally operations of <strong>restriction</strong> and <strong>agreement</strong>.
+  </p>
+
+  <p>
+    But there is another way to combine things: instead of requiring agreement, we simply <strong>glue</strong> everything together. Instead of intersecting, we take the <strong>union</strong>. Instead of restricting, we <strong>identify</strong>. This is the idea behind <strong>colimits</strong>.
+  </p>
+
+  <div class="remark">
+    <strong>The central metaphor: yin and yang of constructions</strong>
+    <p>Think of limits and colimits as two complementary ways of combining information:</p>
+    <table>
+      <thead>
+        <tr><th>Limits (Lesson 12)</th><th>Colimits (this lesson)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Combine <em>by agreement</em></td><td>Combine <em>by gluing</em></td></tr>
+        <tr><td>Intersections, restrictions</td><td>Unions, identifications</td></tr>
+        <tr><td>Products: $(x, y)$ — both data together</td><td>Coproducts: $x$ <em>or</em> $y$ — one or the other</td></tr>
+        <tr><td>Equalizers: where $f = g$</td><td>Coequalizers: force $f = g$</td></tr>
+        <tr><td>Pullbacks: intersection over something common</td><td>Pushouts: gluing along something common</td></tr>
+        <tr><td>Subset of the product</td><td>Quotient of the sum</td></tr>
+      </tbody>
+    </table>
+    <p>Limits "select" what already agrees. Colimits "force" agreement by identifying things.</p>
+  </div>
+
+  <div class="remark">
+    <strong>Programming/AI analogy</strong>
+    <p>If limits are like <code>JOIN</code> and <code>INTERSECT</code> operations in SQL (finding what matches), colimits are like <code>UNION</code> and <code>GROUP BY</code> (putting everything together, possibly identifying rows). Coproducts are tagged unions (<code>Either</code> in Haskell, <code>enum</code> variants in Rust). Coequalizers are quotients: like grouping equivalent rows. Pushouts are "merge conflict resolution" — gluing two things along a shared piece.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>From Cones to Cocones — Flipping the Arrows</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Recall from Lesson 12 that a limit is defined using <strong>cones</strong>: a cone over a diagram $D: \mathbf{I} \to \mathscr{A}$ is an object $A$ with arrows $f_I: A \to D(I)$ going <em>from</em> the vertex <em>to</em> the diagram. The limit is the "most efficient" cone (terminal among all cones).
+  </p>
+
+  <p>
+    To define a colimit, we simply <strong>reverse the direction of the arrows</strong>. Instead of arrows <em>from</em> the vertex to the diagram, we use arrows <em>from</em> the diagram <em>to</em> the vertex. This gives us a <strong>cocone</strong>.
+  </p>
+
+  <div class="definition">
+    <strong>Definition 5.2.1 (Cocone and colimit)</strong>
+    <p>Let $\mathscr{A}$ be a category, $\mathbf{I}$ a small category, and $D: \mathbf{I} \to \mathscr{A}$ a diagram.</p>
+    <p>(a) A <strong>cocone</strong> over $D$ is an object $A \in \mathscr{A}$ (the <strong>vertex</strong>) together with a family of maps</p>
+    $$(D(I) \xrightarrow{f_I} A)_{I \in \mathbf{I}}$$
+    <p>such that for each map $I \xrightarrow{u} J$ in $\mathbf{I}$, the following triangle commutes:</p>
+    $$f_J \circ Du = f_I$$
+    <p>(b) A <strong>colimit</strong> of $D$ is a cocone $(D(I) \xrightarrow{p_I} C)_{I \in \mathbf{I}}$ such that for any other cocone $(D(I) \xrightarrow{f_I} A)_{I \in \mathbf{I}}$, there exists a <strong>unique</strong> map $\bar{f}: C \to A$ with $\bar{f} \circ p_I = f_I$ for all $I \in \mathbf{I}$.</p>
+    <p>The maps $p_I$ are called <strong>coprojections</strong>. We write $C = \varinjlim D$.</p>
+  </div>
+
+  <p>
+    <strong>Compare with limits:</strong> in a cone, the arrows go $A \to D(I)$ (from the vertex to the diagram). In a cocone, they go $D(I) \to A$ (from the diagram to the vertex). In a limit, the universal cone is <em>terminal</em> (every cone factors <em>through</em> it). In a colimit, the universal cocone is <em>initial</em> (every cocone factors <em>from</em> it).
+  </p>
+
+  <!-- Cocone diagram -->
+  <div class="diagram">
+    <svg width="480" height="240" viewBox="0 0 480 240" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+        <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2c5aa0"/>
+        </marker>
+        <marker id="arr-dashed" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#888"/>
+        </marker>
+      </defs>
+
+      <!-- Title labels -->
+      <text x="130" y="18" font-family="sans-serif" font-size="13" fill="#666" text-anchor="middle">Cone (limit)</text>
+      <text x="370" y="18" font-family="sans-serif" font-size="13" fill="#666" text-anchor="middle">Cocone (colimit)</text>
+
+      <!-- CONE SIDE -->
+      <!-- Vertex A at top -->
+      <text x="125" y="60" font-family="serif" font-style="italic" font-size="18" text-anchor="middle">A</text>
+      <!-- Diagram objects -->
+      <text x="60" y="190" font-family="serif" font-style="italic" font-size="16" text-anchor="middle">D(I)</text>
+      <text x="195" y="190" font-family="serif" font-style="italic" font-size="16" text-anchor="middle">D(J)</text>
+      <!-- Arrow from diagram -->
+      <line x1="85" y1="180" x2="170" y2="180" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+      <text x="128" y="200" font-family="serif" font-style="italic" font-size="12" text-anchor="middle">Du</text>
+      <!-- Arrows A -> D(I), A -> D(J) -->
+      <line x1="115" y1="68" x2="70" y2="168" stroke="#2c5aa0" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+      <text x="78" y="118" font-family="serif" font-style="italic" font-size="13" fill="#2c5aa0">f<tspan font-size="9" dy="4">I</tspan></text>
+      <line x1="138" y1="68" x2="185" y2="168" stroke="#2c5aa0" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+      <text x="172" y="118" font-family="serif" font-style="italic" font-size="13" fill="#2c5aa0">f<tspan font-size="9" dy="4">J</tspan></text>
+
+      <!-- COCONE SIDE -->
+      <!-- Vertex A at bottom -->
+      <text x="370" y="210" font-family="serif" font-style="italic" font-size="18" text-anchor="middle">A</text>
+      <!-- Diagram objects -->
+      <text x="305" y="60" font-family="serif" font-style="italic" font-size="16" text-anchor="middle">D(I)</text>
+      <text x="440" y="60" font-family="serif" font-style="italic" font-size="16" text-anchor="middle">D(J)</text>
+      <!-- Arrow in diagram -->
+      <line x1="330" y1="52" x2="415" y2="52" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+      <text x="372" y="44" font-family="serif" font-style="italic" font-size="12" text-anchor="middle">Du</text>
+      <!-- Arrows D(I) -> A, D(J) -> A -->
+      <line x1="315" y1="68" x2="360" y2="190" stroke="#2c5aa0" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+      <text x="322" y="140" font-family="serif" font-style="italic" font-size="13" fill="#2c5aa0">f<tspan font-size="9" dy="4">I</tspan></text>
+      <line x1="430" y1="68" x2="382" y2="190" stroke="#2c5aa0" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+      <text x="418" y="140" font-family="serif" font-style="italic" font-size="13" fill="#2c5aa0">f<tspan font-size="9" dy="4">J</tspan></text>
+    </svg>
+  </div>
+
+  <p>
+    Notice how the diagram is "flipped": in the cone (left) the blue arrows go <em>down</em> from the vertex to the diagram; in the cocone (right) the blue arrows go <em>up</em> from the diagram to the vertex. The commutativity condition is also "flipped": in the cone it is $f_J = Du \circ f_I$ (first go down to $D(I)$, then follow $Du$); in the cocone it is $f_I = f_J \circ Du$ (first follow $Du$, then go up to the vertex), or equivalently $f_J \circ Du = f_I$.
+  </p>
+
+  <div class="remark">
+    <strong>The formal connection with duality</strong>
+    <p>Leinster's formal definition is elegant: a cocone over $D: \mathbf{I} \to \mathscr{A}$ is a cone over $D^{\text{op}}: \mathbf{I}^{\text{op}} \to \mathscr{A}^{\text{op}}$, and a colimit of $D$ is a limit of $D^{\text{op}}$. Everything we know about limits translates automatically to colimits by reversing arrows. This means we don't need to <em>prove</em> new theorems about colimits &mdash; every theorem about limits has a free dual.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Coproducts (Sums) — "This OR That"</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    The simplest case of a colimit is the <strong>coproduct</strong> (also called <strong>sum</strong>). Just as the product is a limit over a discrete diagram (no arrows between objects), the coproduct is a <em>colimit</em> over a discrete diagram.
+  </p>
+
+  <div class="definition">
+    <strong>Definition 5.2.2 (Coproduct)</strong>
+    <p>A <strong>coproduct</strong> (or <strong>sum</strong>) is a colimit over a discrete category. Given a family of objects $(X_i)_{i \in I}$, their coproduct (if it exists) is written $\sum_{i \in I} X_i$ or $\coprod_{i \in I} X_i$. In the binary case: $X_1 + X_2$.</p>
+    <p>Explicitly: $X_1 + X_2$ is an object with maps $p_1: X_1 \to X_1 + X_2$ and $p_2: X_2 \to X_1 + X_2$ (the <strong>coprojections</strong>) such that for any object $A$ with maps $f_1: X_1 \to A$ and $f_2: X_2 \to A$, there exists a <strong>unique</strong> $\bar{f}: X_1 + X_2 \to A$ with $\bar{f} \circ p_1 = f_1$ and $\bar{f} \circ p_2 = f_2$.</p>
+  </div>
+
+  <p>
+    <strong>Compare with the product:</strong> the product $X_1 \times X_2$ has <em>projections</em> $\pi_1: X_1 \times X_2 \to X_1$ and $\pi_2: X_1 \times X_2 \to X_2$ (arrows going <em>out</em> from the product to the factors). The coproduct $X_1 + X_2$ has <em>coprojections</em> $p_1: X_1 \to X_1 + X_2$ and $p_2: X_2 \to X_1 + X_2$ (arrows going <em>in</em> from the factors to the coproduct). Everything is reversed.
+  </p>
+
+  <!-- Coproduct universal property diagram -->
+  <div class="diagram">
+    <svg width="340" height="220" viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+        <marker id="arr2-dash" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#888"/>
+        </marker>
+      </defs>
+
+      <!-- Objects -->
+      <text x="30" y="45" font-family="serif" font-style="italic" font-size="18">X<tspan font-size="12" dy="4">1</tspan></text>
+      <text x="280" y="45" font-family="serif" font-style="italic" font-size="18">X<tspan font-size="12" dy="4">2</tspan></text>
+      <text x="140" y="115" font-family="serif" font-style="italic" font-size="16" text-anchor="middle">X<tspan font-size="11" dy="3">1</tspan><tspan dy="-3"> + X</tspan><tspan font-size="11" dy="3">2</tspan></text>
+      <text x="170" y="210" font-family="serif" font-style="italic" font-size="18" text-anchor="middle">A</text>
+
+      <!-- Coprojections: X1 -> X1+X2, X2 -> X1+X2 -->
+      <line x1="60" y1="42" x2="115" y2="98" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr2)"/>
+      <text x="72" y="78" font-family="serif" font-style="italic" font-size="13">p<tspan font-size="9" dy="3">1</tspan></text>
+      <line x1="280" y1="42" x2="195" y2="98" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr2)"/>
+      <text x="248" y="78" font-family="serif" font-style="italic" font-size="13">p<tspan font-size="9" dy="3">2</tspan></text>
+
+      <!-- f1: X1 -> A -->
+      <line x1="40" y1="55" x2="155" y2="192" stroke="#1a1a1a" stroke-width="1.1" marker-end="url(#arr2)"/>
+      <text x="75" y="145" font-family="serif" font-style="italic" font-size="13">f<tspan font-size="9" dy="3">1</tspan></text>
+
+      <!-- f2: X2 -> A -->
+      <line x1="285" y1="55" x2="185" y2="192" stroke="#1a1a1a" stroke-width="1.1" marker-end="url(#arr2)"/>
+      <text x="248" y="145" font-family="serif" font-style="italic" font-size="13">f<tspan font-size="9" dy="3">2</tspan></text>
+
+      <!-- Unique map: X1+X2 -> A (dashed) -->
+      <line x1="155" y1="122" x2="165" y2="188" stroke="#888" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr2-dash)"/>
+      <text x="170" y="160" font-family="serif" font-style="italic" font-size="13" fill="#888">f&#772;</text>
+    </svg>
+  </div>
+
+  <h3>Coproducts in Set: disjoint unions</h3>
+
+  <p>
+    In the category <strong>Set</strong>, the coproduct of two sets $X_1$ and $X_2$ is their <strong>disjoint union</strong> $X_1 + X_2$. But what does "disjoint union" mean exactly?
+  </p>
+
+  <div class="example">
+    <strong>Concrete example &mdash; Disjoint union of sets</strong>
+    <p>Let $X_1 = \{a, b, c\}$ and $X_2 = \{1, 2\}$. Their disjoint union is:</p>
+    $$X_1 + X_2 = \{(a, 1), (b, 1), (c, 1), (1, 2), (2, 2)\}$$
+    <p>Formally, we "tag" each element with its set of origin: elements of $X_1$ are tagged with $1$ and those of $X_2$ with $2$, so there is no confusion even if the sets share elements. The coprojections are the natural inclusions:</p>
+    $$p_1(a) = (a, 1), \quad p_1(b) = (b, 1), \quad p_1(c) = (c, 1)$$
+    $$p_2(1) = (1, 2), \quad p_2(2) = (2, 2)$$
+    <p>Each element of $X_1 + X_2$ comes from <em>exactly</em> one of the two sets. It is like mixing two decks of cards, each with a different back color &mdash; you can always tell which deck each card came from.</p>
+  </div>
+
+  <p>
+    <strong>Why does the universal property work?</strong> Given any functions $f_1: X_1 \to A$ and $f_2: X_2 \to A$, the function $\bar{f}: X_1 + X_2 \to A$ is defined as follows: if the element comes from $X_1$ (tagged with $1$), apply $f_1$; if it comes from $X_2$ (tagged with $2$), apply $f_2$. Since each element has exactly one tag, this function is unique. That is all.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy &mdash; Tagged unions / Either / enum</strong>
+    <p>The coproduct is exactly a <strong>tagged union</strong>. In Haskell: <code>Either a b = Left a | Right b</code>. In Rust: <code>enum Either&lt;A, B&gt; { Left(A), Right(B) }</code>. In TypeScript: <code>type Either&lt;A, B&gt; = { tag: 'left', value: A } | { tag: 'right', value: B }</code>.</p>
+    <p>The universal property says: to define a function <code>Either&lt;A, B&gt; -> C</code>, it suffices to give a function <code>A -> C</code> and another <code>B -> C</code>, and do pattern matching:</p>
+    <pre>def handle(x: Either[A, B], f1: A -> C, f2: B -> C) -> C:
+    match x:
+        case Left(a):  return f1(a)
+        case Right(b): return f2(b)</pre>
+    <p>This is exactly the universal property of the coproduct, expressed in code.</p>
+  </div>
+
+  <h3>Coproducts in other categories</h3>
+
+  <p>
+    <strong>In $\mathbf{Vect}_k$:</strong> the coproduct of two vector spaces $V$ and $W$ is the <strong>direct sum</strong> $V \oplus W$, with the inclusions $i_1(v) = (v, 0)$ and $i_2(w) = (0, w)$. Note something remarkable: in $\mathbf{Vect}_k$, the coproduct $V \oplus W$ is also the product. This does <em>not</em> happen in <strong>Set</strong> or in most categories.
+  </p>
+
+  <p>
+    <strong>In preorders:</strong> the coproduct of two elements $a$ and $b$ in an ordered set $(A, \leq)$ is their <strong>join</strong> (supremum, least upper bound) $a \vee b$: the smallest element $c$ such that $a \leq c$ and $b \leq c$. The coproduct of the empty family is the <strong>minimum element</strong> (if it exists), just as the product of the empty family is the terminal object.
+  </p>
+
+  <p>
+    <strong>Initial object:</strong> the coproduct of an <em>empty</em> family of objects is an <strong>initial object</strong>: an object $0$ such that for each object $A$, there exists exactly one map $0 \to A$. This is the dual of the terminal object. In <strong>Set</strong>, the initial object is $\emptyset$ (the empty set) &mdash; for any set $A$, there exists exactly one function $\emptyset \to A$ (the empty function).
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Coequalizers — Forcing Things to Be Equal</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    The second fundamental type of colimit is the <strong>coequalizer</strong>, dual to the equalizer. While the equalizer <em>selects</em> the points where two maps coincide, the coequalizer <em>forces</em> two maps to become equal &mdash; by identifying their values.
+  </p>
+
+  <div class="definition">
+    <strong>Definition 5.2.7 (Coequalizer)</strong>
+    <p>Given a pair of maps $X \xrightarrow[t]{s} Y$ (that is, two maps $s, t: X \to Y$), a <strong>coequalizer</strong> of $s$ and $t$ is a map $p: Y \to C$ such that $p \circ s = p \circ t$ and that is universal with this property: for any $f: Y \to A$ with $f \circ s = f \circ t$, there exists a unique $\bar{f}: C \to A$ with $\bar{f} \circ p = f$.</p>
+  </div>
+
+  <p>
+    Before seeing how the coequalizer works in <strong>Set</strong>, we need to understand <strong>equivalence relations</strong> and <strong>quotient sets</strong>. If you already know these concepts, you can skip ahead to the example; if not, here is an explanation from scratch.
+  </p>
+
+  <h3>Background: equivalence relations and quotient sets</h3>
+
+  <p>
+    A <strong>binary relation</strong> on a set $A$ is a subset $R \subseteq A \times A$. We write $a \sim a'$ to mean that $(a, a') \in R$ ("$a$ is related to $a'$").
+  </p>
+  <p>
+    A relation is an <strong>equivalence relation</strong> if it satisfies three properties:
+  </p>
+  <ul>
+    <li><strong>Reflexive:</strong> $a \sim a$ for all $a$.</li>
+    <li><strong>Symmetric:</strong> if $a \sim a'$, then $a' \sim a$.</li>
+    <li><strong>Transitive:</strong> if $a \sim a'$ and $a' \sim a''$, then $a \sim a''$.</li>
+  </ul>
+
+  <div class="example">
+    <strong>Concrete example &mdash; Equivalence modulo 3</strong>
+    <p>In $\mathbb{Z}$, define $a \sim b$ if $3$ divides $a - b$ (that is, $a$ and $b$ have the same remainder when divided by $3$). Then:</p>
+    <ul>
+      <li>$7 \sim 1$ because $7 - 1 = 6 = 3 \times 2$</li>
+      <li>$10 \sim 4$ because $10 - 4 = 6 = 3 \times 2$</li>
+      <li>$5 \not\sim 1$ because $5 - 1 = 4$, which is not divisible by $3$</li>
+    </ul>
+    <p>The <strong>equivalence classes</strong> are the groups of elements that are equivalent to each other:</p>
+    <ul>
+      <li>$[0] = \{\ldots, -6, -3, 0, 3, 6, 9, \ldots\}$ &mdash; all multiples of 3</li>
+      <li>$[1] = \{\ldots, -5, -2, 1, 4, 7, 10, \ldots\}$ &mdash; those with remainder 1</li>
+      <li>$[2] = \{\ldots, -4, -1, 2, 5, 8, 11, \ldots\}$ &mdash; those with remainder 2</li>
+    </ul>
+    <p>The <strong>quotient set</strong> $\mathbb{Z}/{\sim}$ is the set of equivalence classes: $\{[0], [1], [2]\}$. It has exactly 3 elements. The <strong>quotient map</strong> $p: \mathbb{Z} \to \mathbb{Z}/{\sim}$ sends each integer to its class: $p(7) = [1]$, $p(9) = [0]$, etc.</p>
+  </div>
+
+  <p>
+    A crucial fact: given <em>any</em> binary relation $R$ on a set $A$ (not necessarily an equivalence relation), there exists a <strong>smallest equivalence relation</strong> $\sim$ containing $R$. It is called the equivalence relation <strong>generated</strong> by $R$. Intuitively, we "close" $R$ under reflexivity, symmetry, and transitivity.
+  </p>
+
+  <h3>Coequalizers in Set: quotients</h3>
+
+  <div class="example">
+    <strong>Example 5.2.9 &mdash; Coequalizer in Set</strong>
+    <p>Given $X \xrightarrow[t]{s} Y$ in <strong>Set</strong>, the coequalizer is the quotient set $Y/{\sim}$ where $\sim$ is the equivalence relation on $Y$ generated by</p>
+    $$s(x) \sim t(x) \quad \text{for all } x \in X.$$
+    <p>In words: we take $Y$ and "identify" $s(x)$ with $t(x)$ for each $x \in X$. The coequalizer <em>forces</em> $s$ and $t$ to become equal by collapsing their values into the same class.</p>
+  </div>
+
+  <div class="example">
+    <strong>Numerical example</strong>
+    <p>Let $X = \{1, 2\}$, $Y = \{a, b, c, d\}$, and define:</p>
+    $$s(1) = a, \quad s(2) = b, \quad t(1) = c, \quad t(2) = d$$
+    <p>The coequalizer identifies $a \sim c$ and $b \sim d$. Thus, the classes are $\{a, c\}$ and $\{b, d\}$, and the quotient set is:</p>
+    $$Y/{\sim} = \{\{a, c\}, \{b, d\}\}$$
+    <p>The quotient map $p: Y \to Y/{\sim}$ sends $a \mapsto \{a,c\}$, $b \mapsto \{b,d\}$, $c \mapsto \{a,c\}$, $d \mapsto \{b,d\}$.</p>
+    <p>Verify: $p(s(1)) = p(a) = \{a,c\}$ and $p(t(1)) = p(c) = \{a,c\}$. Yes, $p \circ s = p \circ t$.</p>
+  </div>
+
+  <div class="remark">
+    <strong>Programming analogy &mdash; GROUP BY in SQL</strong>
+    <p>A coequalizer is like a <code>GROUP BY</code> in SQL. You have a table $Y$ of rows, and a condition that says "these rows should be considered equal" (the relation generated by $s(x) \sim t(x)$). The coequalizer groups the equivalent rows into classes and gives you a smaller table where each group is a single row.</p>
+    <p>It is also like a <code>UNION</code> that deduplicates: "treat $s(x)$ and $t(x)$ as the same thing".</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Pushouts — Gluing Along a Common Piece</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    The <strong>pushout</strong> is the dual of the pullback. While the pullback constructs a "fibered intersection" (pairs that agree over a common object), the pushout constructs a "gluing" (the union of two things with a shared piece identified).
+  </p>
+
+  <div class="definition">
+    <strong>Definition 5.2.11 (Pushout)</strong>
+    <p>A <strong>pushout</strong> is a colimit of a diagram of the form</p>
+    $$X \xrightarrow{s} Y \quad \text{and} \quad X \xrightarrow{t} Z$$
+    <p>(called a <strong>span</strong>). That is, it is a commutative square</p>
+    <p style="text-align:center;">that is universal among such squares. A pushout in $\mathscr{A}$ is a pullback in $\mathscr{A}^{\text{op}}$.</p>
+  </div>
+
+  <!-- Pushout square diagram -->
+  <div class="diagram">
+    <svg width="260" height="220" viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/>
+        </marker>
+      </defs>
+
+      <!-- Objects -->
+      <text x="30" y="42" font-family="serif" font-style="italic" font-size="18">X</text>
+      <text x="200" y="42" font-family="serif" font-style="italic" font-size="18">Y</text>
+      <text x="30" y="190" font-family="serif" font-style="italic" font-size="18">Z</text>
+      <text x="200" y="190" font-family="serif" font-style="italic" font-size="18">P</text>
+
+      <!-- Arrows -->
+      <line x1="50" y1="35" x2="192" y2="35" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr3)"/>
+      <text x="120" y="28" font-family="serif" font-style="italic" font-size="14" text-anchor="middle">s</text>
+
+      <line x1="37" y1="52" x2="37" y2="170" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr3)"/>
+      <text x="25" y="115" font-family="serif" font-style="italic" font-size="14">t</text>
+
+      <line x1="210" y1="52" x2="210" y2="170" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr3)"/>
+
+      <line x1="50" y1="183" x2="192" y2="183" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr3)"/>
+
+      <!-- Pushout corner mark -->
+      <rect x="195" y="168" width="14" height="14" fill="none" stroke="#2c5aa0" stroke-width="1.2"/>
+    </svg>
+  </div>
+
+  <p>
+    Explicitly: the pushout $P$ comes with maps $Y \to P$ and $Z \to P$ such that the square commutes, and it is universal &mdash; any other commutative square factors through $P$ uniquely.
+  </p>
+
+  <h3>Pushouts in Set: gluing</h3>
+
+  <div class="example">
+    <strong>Example 5.2.12 &mdash; Pushout in Set</strong>
+    <p>Given a span $Y \xleftarrow{s} X \xrightarrow{t} Z$ in <strong>Set</strong>, the pushout is:</p>
+    $$P = (Y + Z)/{\sim}$$
+    <p>where $\sim$ is the equivalence relation on the disjoint union $Y + Z$ generated by $s(x) \sim t(x)$ for all $x \in X$. That is: we take $Y$ and $Z$, place them side by side (disjoint union), and then "glue" each $s(x) \in Y$ to $t(x) \in Z$.</p>
+  </div>
+
+  <div class="example">
+    <strong>Example &mdash; The union as a pushout</strong>
+    <p>Let $Y$ and $Z$ be subsets of a set $A$. Take $X = Y \cap Z$ with the inclusions $s: Y \cap Z \hookrightarrow Y$ and $t: Y \cap Z \hookrightarrow Z$. Then the pushout is:</p>
+    $$(Y + Z)/{\sim} \;\cong\; Y \cup Z$$
+    <p>because the relation $\sim$ identifies each element $x \in Y \cap Z$ "seen in $Y$" with the same $x$ "seen in $Z$". The result is simply the union $Y \cup Z$.</p>
+    <p>For example: if $Y = \{1, 2, 3\}$ and $Z = \{2, 3, 4\}$ within $A = \{1,2,3,4\}$, then $Y \cap Z = \{2, 3\}$. The disjoint union $Y + Z$ has $3 + 3 = 6$ elements (with two copies of $2$ and two copies of $3$). But the pushout identifies the two copies of $2$ and the two copies of $3$, giving $Y \cup Z = \{1, 2, 3, 4\}$ with $4$ elements.</p>
+  </div>
+
+  <div class="remark">
+    <strong>Programming analogy &mdash; Merge conflict resolution</strong>
+    <p>A pushout is like doing <code>git merge</code>. You have two branches $Y$ and $Z$ that diverged from a common ancestor $X$. The pushout "glues" the changes from both branches, identifying the code that both inherited from the ancestor. If $Y$ modified line 42 and $Z$ did not, the pushout takes $Y$'s version. If both modified it in the same way, the pushout identifies those versions. The pushout is the "universal" (most economical) way to combine both branches.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>The General Colimit in Set</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Just as the general limit in <strong>Set</strong> is constructed as a <em>subset of the product</em> (Lesson 12), the general colimit is constructed as a <em>quotient of the sum</em>. The dual formula is elegant:
+  </p>
+
+  <div class="definition">
+    <strong>Example 5.2.16 &mdash; General formula for colimits in Set</strong>
+    <p>The colimit of a diagram $D: \mathbf{I} \to \mathbf{Set}$ is:</p>
+    $$\varinjlim D = \left(\sum_{I \in \mathbf{I}} D(I)\right)\bigg/{\sim}$$
+    <p>where $\sim$ is the equivalence relation on $\sum D(I)$ generated by:</p>
+    $$x \sim (Du)(x)$$
+    <p>for every map $I \xrightarrow{u} J$ in $\mathbf{I}$ and every $x \in D(I)$.</p>
+  </div>
+
+  <p>
+    In words: first we take the disjoint union of all the sets $D(I)$ in the diagram (the "sum"), and then we identify elements that are connected by the arrows of the diagram. If there is an arrow $u: I \to J$ and an element $x \in D(I)$, then $x$ and $(Du)(x) \in D(J)$ are considered "the same". The result is the colimit.
+  </p>
+
+  <div class="remark">
+    <strong>Limit vs. colimit: the perfect duality</strong>
+    <p>Notice the symmetry:</p>
+    <table>
+      <thead>
+        <tr><th>Limit in Set</th><th>Colimit in Set</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Subset of the product $\prod D(I)$</td><td>Quotient of the sum $\sum D(I) / {\sim}$</td></tr>
+        <tr><td>Take tuples $(x_I)$ that <em>agree</em></td><td>Take the union and <em>glue</em> what must coincide</td></tr>
+        <tr><td>Restrict</td><td>Identify</td></tr>
+      </tbody>
+    </table>
+    <p>A limit says: "put everything together and keep only what is consistent". A colimit says: "put everything together and <em>force</em> it to be consistent by identifying as needed".</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>The Duality Principle for Colimits</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    The formal relationship between limits and colimits is through <strong>opposite categories</strong>. If $D: \mathbf{I} \to \mathscr{A}$ is a diagram, then $D^{\text{op}}: \mathbf{I}^{\text{op}} \to \mathscr{A}^{\text{op}}$ is the diagram "with all arrows reversed". The connection is:
+  </p>
+
+  $$\text{colimit of } D \text{ in } \mathscr{A} = \text{limit of } D^{\text{op}} \text{ in } \mathscr{A}^{\text{op}}$$
+
+  <p>
+    This means that each type of colimit has a dual that is a type of limit:
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Colimit</th><th>Dual (limit)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Coproduct (sum)</td><td>Product</td></tr>
+      <tr><td>Coequalizer</td><td>Equalizer</td></tr>
+      <tr><td>Pushout</td><td>Pullback</td></tr>
+      <tr><td>Initial object</td><td>Terminal object</td></tr>
+      <tr><td>General colimit</td><td>General limit</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    And every theorem about limits has a free dual. For example, we know from Lesson 12 that if a category has all products and equalizers, then it has all limits (Proposition 5.1.26). The dual says: if a category has all coproducts and coequalizers, then it has all colimits.
+  </p>
+
+  <p>
+    Similarly, just as <strong>Set</strong>, <strong>Grp</strong>, <strong>Ring</strong>, <strong>Top</strong>, $\mathbf{Vect}_k$ have all limits, they also have all colimits &mdash; although the constructions are very different. (In fact, as we will see in Lesson 14, forgetful functors preserve limits but generally do <em>not</em> preserve colimits: the underlying set of a coproduct of groups is not the disjoint union of the underlying sets.)
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Summary: The Zoo of Colimits</h2>
+  <!-- ============================================================ -->
+
+  <table>
+    <thead>
+      <tr><th>Colimit</th><th>Diagram shape</th><th>In Set</th><th>Intuition</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Initial object</td>
+        <td>$\emptyset$ (empty)</td>
+        <td>$\emptyset$</td>
+        <td>"Nothing" &mdash; the starting point</td>
+      </tr>
+      <tr>
+        <td>Coproduct</td>
+        <td>$\bullet \quad \bullet$ (discrete)</td>
+        <td>Disjoint union $X + Y$</td>
+        <td>"This OR that" &mdash; tagged union</td>
+      </tr>
+      <tr>
+        <td>Coequalizer</td>
+        <td>$\bullet \rightrightarrows \bullet$</td>
+        <td>Quotient set $Y/{\sim}$</td>
+        <td>"Force equality" &mdash; GROUP BY</td>
+      </tr>
+      <tr>
+        <td>Pushout</td>
+        <td>$\bullet \leftarrow \bullet \rightarrow \bullet$</td>
+        <td>$(Y + Z)/{\sim}$</td>
+        <td>"Glue along common part" &mdash; git merge</td>
+      </tr>
+      <tr>
+        <td>General colimit</td>
+        <td>any $\mathbf{I}$</td>
+        <td>$(\sum D(I))/{\sim}$</td>
+        <td>"Unite everything and identify"</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ============================================================ -->
+  <h2>Check Your Understanding</h2>
+  <!-- ============================================================ -->
+
+  <div class="quiz">
+    <p class="quiz-question">1. In a cocone on a diagram $D$, the arrows go...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">From the vertex to the diagram objects: $A \to D(I)$</li>
+      <li data-correct="true">From the diagram objects to the vertex: $D(I) \to A$</li>
+      <li data-correct="false">Between diagram objects only: $D(I) \to D(J)$</li>
+      <li data-correct="false">There are no arrows in a cocone</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! In a cocone, the arrows go FROM the diagram TO the vertex. This is the opposite of a cone, where arrows go from the vertex to the diagram. The 'co-' prefix signals that we've reversed the direction."
+      data-incorrect="In a cone (used for limits), arrows go from the vertex to the diagram: A -> D(I). In a COcone (used for COlimits), the arrows are reversed: they go from the diagram to the vertex, D(I) -> A. The key to remembering: 'co' = flip the arrows.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. The coproduct of sets $\{a, b\}$ and $\{b, c\}$ in <strong>Set</strong> has how many elements?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">3 (because we take the union $\{a, b, c\}$)</li>
+      <li data-correct="true">4 (because it's the DISJOINT union: each element tagged by its source set)</li>
+      <li data-correct="false">2 (because we only keep shared elements)</li>
+      <li data-correct="false">6 (because we take the product)</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The coproduct is the DISJOINT union, not the ordinary union. Even though both sets contain 'b', the coproduct has two copies: (b, 1) from the first set and (b, 2) from the second set. So we get 2 + 2 = 4 elements: (a,1), (b,1), (b,2), (c,2)."
+      data-incorrect="The coproduct in Set is the DISJOINT union, which tags each element with its source. So the element 'b' appears twice: once tagged as coming from the first set, once from the second. This gives 2 + 2 = 4 elements. The ordinary union {a, b, c} is NOT the coproduct; it's actually a pushout (gluing along the shared element b).">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. Given $s, t: X \to Y$ in <strong>Set</strong>, the coequalizer of $s$ and $t$ is...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">The subset $\{y \in Y \mid s^{-1}(y) = t^{-1}(y)\}$</li>
+      <li data-correct="false">The set $\{x \in X \mid s(x) = t(x)\}$</li>
+      <li data-correct="true">The quotient $Y/{\sim}$ where $\sim$ identifies $s(x)$ with $t(x)$ for all $x \in X$</li>
+      <li data-correct="false">The product $X \times Y$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The coequalizer takes Y and FORCES s(x) = t(x) by identifying (gluing) them. This creates a quotient set. It's the dual of the equalizer, which SELECTS the elements where s and t already agree."
+      data-incorrect="The coequalizer FORCES s and t to become equal by identifying their outputs. Given s,t: X -> Y, we quotient Y by the equivalence relation generated by s(x) ~ t(x) for all x in X. Note: {x in X | s(x) = t(x)} is the equalizer (a limit, not a colimit). The coequalizer is the quotient Y/~, a colimit.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">4. Which is the correct duality?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Coproduct is dual to equalizer</li>
+      <li data-correct="false">Pushout is dual to coequalizer</li>
+      <li data-correct="true">Pushout is dual to pullback</li>
+      <li data-correct="false">Coequalizer is dual to product</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The duality pairs are: coproduct/product, coequalizer/equalizer, pushout/pullback, initial object/terminal object. Each colimit is the limit of the 'opposite' diagram in the opposite category."
+      data-incorrect="The duality pairs match colimits with limits of the same diagram shape: product <-> coproduct, equalizer <-> coequalizer, pullback <-> pushout, terminal object <-> initial object. A pushout is a colimit of a span-shaped diagram; its dual (a pullback) is a limit of a cospan-shaped diagram.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">5. In the programming analogy, coproducts correspond to...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Tuples / product types (<code>struct</code>, <code>(A, B)</code>)</li>
+      <li data-correct="true">Tagged unions / sum types (<code>Either</code>, <code>enum</code>)</li>
+      <li data-correct="false">Arrays / lists</li>
+      <li data-correct="false">Dictionaries / maps</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! A coproduct is 'this OR that' -- exactly a tagged union / sum type. Either&lt;A,B&gt; = Left(A) | Right(B) is the coproduct A + B. The universal property says: to consume an Either, provide one handler for each case (pattern matching). This is dual to products = tuples / structs, where you provide both pieces simultaneously."
+      data-incorrect="Products correspond to tuples/structs (you have A AND B). COproducts, being dual, correspond to tagged unions / sum types (you have A OR B). In Haskell: Either a b = Left a | Right b. In Rust: enum Either { Left(A), Right(B) }. The key: product = AND, coproduct = OR.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">6. The general colimit of a diagram $D: \mathbf{I} \to \mathbf{Set}$ is constructed as...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">A subset of the product $\prod_{I} D(I)$</li>
+      <li data-correct="true">A quotient of the disjoint union $\left(\sum_{I} D(I)\right)/{\sim}$</li>
+      <li data-correct="false">The intersection $\bigcap_{I} D(I)$</li>
+      <li data-correct="false">The ordinary union $\bigcup_{I} D(I)$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The colimit in Set is: take the disjoint union (sum) of all the sets, then quotient by the equivalence relation generated by x ~ (Du)(x) for each arrow u in the diagram. This is perfectly dual to the limit, which is a subset of the product."
+      data-incorrect="The limit is a subset of the product (restrict to consistent tuples). The COlimit, being dual, is a quotient of the SUM (take the disjoint union, then identify elements connected by arrows in the diagram). The duality is: product/sum and subset/quotient.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">7. If $Y$ and $Z$ are subsets of a set $A$, and we take the pushout of the span $Y \hookleftarrow Y \cap Z \hookrightarrow Z$, the result is...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$Y \cap Z$ (the intersection)</li>
+      <li data-correct="false">$Y \times Z$ (the product)</li>
+      <li data-correct="true">$Y \cup Z$ (the union)</li>
+      <li data-correct="false">$Y + Z$ (the disjoint union)</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The pushout takes Y and Z, forms their disjoint union Y + Z, then identifies each element of Y cap Z 'seen in Y' with the same element 'seen in Z'. The result is exactly the ordinary union Y cup Z. This is the prototypical example of 'gluing along a common piece'."
+      data-incorrect="The pushout of the inclusions Y <- Y cap Z -> Z glues Y and Z along their common part. Concretely: form Y + Z (disjoint union, so 'shared' elements appear twice) then identify the two copies of each element in Y cap Z. The result is exactly Y cup Z. This is why pushouts are 'gluing' operations: they produce unions by identifying the overlap.">
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Reading Assignment</h2>
+  <!-- ============================================================ -->
+
+  <div class="remark">
+    <strong>Primary source</strong>
+    <p>Read from Leinster's book:</p>
+    <ul>
+      <li><strong>Section 5.2</strong> (pp. 126&ndash;135):
+        <ul>
+          <li>Definition 5.2.1 &mdash; the formal definition of cocone and colimit, and how it is obtained by duality</li>
+          <li>Definition 5.2.2 and Examples 5.2.3&ndash;5.2.6 &mdash; coproducts (sums), including the disjoint union in <strong>Set</strong>, the direct sum in $\mathbf{Vect}_k$, and joins in preorders</li>
+          <li>Definition 5.2.7 and Remarks 5.2.8 &mdash; coequalizers, with the background on equivalence relations and quotient sets</li>
+          <li>Example 5.2.9 &mdash; coequalizers in <strong>Set</strong> as quotient sets</li>
+          <li>Definitions 5.2.11&ndash;5.2.12 &mdash; pushouts and their construction in <strong>Set</strong></li>
+          <li>Example 5.2.16 &mdash; the general formula for colimits in <strong>Set</strong></li>
+        </ul>
+      </li>
+    </ul>
+    <p><strong>Pay special attention to:</strong> the duality table between limits and colimits, and the "quotient of the sum" formula for colimits in <strong>Set</strong>. Understanding that formula is the key to understanding colimits concretely.</p>
+    <p><strong>What you can skim:</strong> the topological examples (the sphere as a colimit, the van Kampen theorem). They are beautiful but not essential for what follows. The examples in <strong>Ab</strong> and <strong>Ring</strong> can also be left for later.</p>
+  </div>
+
+  <div class="ask-reminder">
+    Something unclear? Ask your tutor &mdash; write your question in the chat and we will work through it together. Colimits can seem abstract at first, but once you see the intuition of "gluing instead of restricting", everything falls into place.
+  </div>
+
+  <div class="nav-links">
+    <a href="0012-limits.html">&larr; Lesson 12: Limits</a>
+    <a href="../../index.html">Home</a>
+    <a href="0014-functors-and-limits.html">Lesson 14: Functors and Limits &rarr;</a>
+  </div>
+
+  <style>
+    table { border-collapse: collapse; margin: 0.5rem 0; font-family: var(--sans); font-size: 0.9rem; }
+    td, th { padding: 0.4rem 0.8rem; vertical-align: top; border: 1px solid var(--border); }
+    th { background: var(--accent-light); text-align: left; }
+    td:first-child { white-space: nowrap; }
+  </style>
+</body>
+</html>

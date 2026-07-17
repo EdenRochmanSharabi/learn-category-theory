@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 5 — Adjoints: Definition and Examples</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});"></script>
+  <script defer src="../../assets/quiz.js"></script>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <a href="../../index.html" class="top-nav-home">Learn Category Theory</a>
+    <span class="top-nav-lesson">Lesson 5 of 16</span>
+    <a href="../../reference/glossary.html" class="top-nav-glossary">Glossary</a>
+    <a href="../0005-adjoints.html" class="top-nav-lang">ES</a>
+  </nav>
+
+  <style>
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.2rem;
+      min-height: 48px;
+      background: var(--bg, #fefefe);
+      border-bottom: 1px solid var(--border, #d0d0d0);
+      font-family: var(--sans, 'Helvetica Neue', 'Arial', sans-serif);
+      font-size: 0.9rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .top-nav a {
+      color: var(--accent, #2c5aa0);
+      text-decoration: none;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      padding: 0 0.3rem;
+    }
+    .top-nav a:hover {
+      text-decoration: underline;
+    }
+    .top-nav-home {
+      font-weight: 600;
+    }
+    .top-nav-lesson {
+      color: var(--text, #1a1a1a);
+      font-size: 0.85rem;
+      opacity: 0.7;
+    }
+  </style>
+
+  <h1>Lesson 5: Adjoints — Definition and Examples</h1>
+  <p class="lesson-meta">
+    Leinster, <em>Basic Category Theory</em> — Section 2.1<br>
+    Reference: <a href="../../reference/glossary.html">Glossary</a>
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Why adjunctions?</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    The motto of Saunders Mac Lane's book, <em>Categories for the Working Mathematician</em>, says:
+  </p>
+  <blockquote>
+    <em>Adjoint functors arise everywhere.</em>
+  </blockquote>
+  <p>
+    This is no exaggeration. Adjunctions are arguably the most important concept in all of category theory. They are more important than categories themselves, more important than functors, more important than natural transformations. All of those concepts were invented, in a sense, as scaffolding to get here.
+  </p>
+
+  <p>
+    Why are they so important? Because they capture an idea that appears again and again in mathematics and programming: the idea of the <strong>best possible approximation</strong>. Whenever you have two worlds with different levels of structure and you want to translate between them in the "most efficient" or "most economical" way, what you are describing is an adjunction.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy: serialize / deserialize</strong>
+    <p>
+      Think of a <code>serialize</code> / <code>deserialize</code> pair. You have rich objects in memory (with methods, state, references) and flat JSON strings. <code>serialize</code> takes an object and produces a string -- it loses information (the internal structure). <code>deserialize</code> takes a string and produces an object -- it adds structure. These two processes are not exact inverses (a round-trip can lose data!), but they are "as close as possible" to being so. That "best approximation" relationship is exactly an adjunction.
+    </p>
+    <p>
+      Another example: think of a <strong>compiler</strong> and a <strong>decompiler</strong>. The compiler goes from high-level source code to low-level machine code. The decompiler tries to do the reverse. They are not perfect inverses, but each one is the "best possible translation" in its direction.
+    </p>
+  </div>
+
+  <p>
+    In the previous lessons we built the necessary machinery: categories (Lesson 1), functors (Lesson 3), and natural transformations (Lesson 4). Now we are ready for the definition that ties everything together.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>The setup: two categories, two functors</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Imagine we have two categories $\mathscr{A}$ and $\mathscr{B}$. Think of $\mathscr{A}$ as a "simple" world (for example, sets) and $\mathscr{B}$ as a "rich" world (for example, groups). We have a functor $F: \mathscr{A} \to \mathscr{B}$ going from simple to rich (building structure) and a functor $G: \mathscr{B} \to \mathscr{A}$ going from rich to simple (forgetting structure):
+  </p>
+
+  <!-- SVG Diagram 1: The adjunction setup -->
+  <svg viewBox="0 0 520 200" style="max-width:520px; display:block; margin:1.5rem auto;" xmlns="http://www.w3.org/2000/svg" font-family="serif" font-size="18">
+    <!-- Category A -->
+    <ellipse cx="120" cy="100" rx="85" ry="70" fill="none" stroke="#2c5f8a" stroke-width="2"/>
+    <text x="120" y="35" text-anchor="middle" font-style="italic" font-size="22" fill="#2c5f8a">A</text>
+    <text x="120" y="180" text-anchor="middle" font-size="13" fill="#555">(simple world)</text>
+
+    <!-- Category B -->
+    <ellipse cx="400" cy="100" rx="85" ry="70" fill="none" stroke="#8a2c2c" stroke-width="2"/>
+    <text x="400" y="35" text-anchor="middle" font-style="italic" font-size="22" fill="#8a2c2c">B</text>
+    <text x="400" y="180" text-anchor="middle" font-size="13" fill="#555">(rich world)</text>
+
+    <!-- Arrow F: A -> B (top, going right) -->
+    <line x1="210" y1="72" x2="310" y2="72" stroke="#333" stroke-width="2" marker-end="url(#arrowhead5)"/>
+    <text x="260" y="62" text-anchor="middle" font-style="italic" font-size="18" fill="#333">F</text>
+    <text x="260" y="52" text-anchor="middle" font-size="11" fill="#666">(build)</text>
+
+    <!-- Arrow G: B -> A (bottom, going left) -->
+    <line x1="310" y1="128" x2="210" y2="128" stroke="#333" stroke-width="2" marker-end="url(#arrowhead5)"/>
+    <text x="260" y="148" text-anchor="middle" font-style="italic" font-size="18" fill="#333">G</text>
+    <text x="260" y="160" text-anchor="middle" font-size="11" fill="#666">(forget)</text>
+
+    <!-- Adjunction symbol -->
+    <text x="260" y="107" text-anchor="middle" font-size="20" fill="#888">&#x22A3;</text>
+
+    <defs>
+      <marker id="arrowhead5" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#333"/>
+      </marker>
+    </defs>
+  </svg>
+
+  <p>
+    The key question is: <strong>what relationship must $F$ and $G$ have to be a good pair of "translators"?</strong> We do not ask them to be inverses (that would be too strict -- a categorical equivalence). Instead, we ask for something more subtle: that the translations correspond in a natural way.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Definition 2.1.1: Adjunction</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Before giving the formal definition, let us build up the intuition. Suppose $F$ takes a set $S$ and produces a group $F(S)$ (the "free group" on $S$), and $G$ takes a group $H$ and returns its underlying set $G(H)$ (forgetting the group operation).
+  </p>
+
+  <p>
+    Now, what is the relationship between these two functors? It turns out there is a perfect correspondence:
+  </p>
+
+  <p style="text-align:center; font-size:1.05rem;">
+    <em>Group homomorphisms $F(S) \to H$ are in natural bijection with set functions $S \to G(H)$.</em>
+  </p>
+
+  <p>
+    In other words: giving a map in the rich world (a homomorphism from the free group) is exactly the same as giving a map in the simple world (a function from the original set). The two perspectives are interchangeable!
+  </p>
+
+  <div class="definition">
+    <strong>Definition 2.1.1 (Adjunction).</strong>
+    Let $\mathscr{A}$ and $\mathscr{B}$ be categories and let $F: \mathscr{A} \to \mathscr{B}$ and $G: \mathscr{B} \to \mathscr{A}$ be functors. We say that $F$ is a <strong>left adjoint</strong> of $G$, and that $G$ is a <strong>right adjoint</strong> of $F$, and write $F \dashv G$, if there exists a bijection
+    $$\mathscr{B}(F(A), B) \cong \mathscr{A}(A, G(B))$$
+    that is <strong>natural</strong> in $A \in \mathscr{A}$ and in $B \in \mathscr{B}$. An <strong>adjunction</strong> between $F$ and $G$ is a choice of such a natural isomorphism.
+  </div>
+
+  <p>
+    Let us unpack this definition piece by piece:
+  </p>
+  <ul>
+    <li>$\mathscr{B}(F(A), B)$ is the set of morphisms from $F(A)$ to $B$ in the category $\mathscr{B}$. That is, all the maps <em>in the rich world</em> coming out of $F(A)$.</li>
+    <li>$\mathscr{A}(A, G(B))$ is the set of morphisms from $A$ to $G(B)$ in the category $\mathscr{A}$. That is, all the maps <em>in the simple world</em> arriving at $G(B)$.</li>
+    <li>The symbol $\cong$ means there is a <strong>bijection</strong> between these two sets -- each morphism on one side corresponds to exactly one on the other.</li>
+    <li>"Natural in $A$ and $B$" means that the bijection behaves coherently when we change $A$ or $B$. It is not an arbitrary collection of bijections, but a <strong>systematic</strong> family.</li>
+  </ul>
+
+  <div class="remark">
+    <strong>Mnemonic: "F on the left, G on the right"</strong>
+    <p>In the expression $\mathscr{B}(F(A), B) \cong \mathscr{A}(A, G(B))$, the <strong>left adjoint</strong> $F$ appears on the <strong>left side</strong> of the first hom-set, and the <strong>right adjoint</strong> $G$ appears on the <strong>right side</strong> of the second. You can also remember: $F$ is to the left of the symbol $\dashv$ in $F \dashv G$.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>The transpose: the bijection in action</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Given a morphism $g: F(A) \to B$ in $\mathscr{B}$, we call its image under the bijection $\bar{g}: A \to G(B)$ its <strong>transpose</strong> (or "adjunct"). And conversely: given $f: A \to G(B)$, its transpose is $\tilde{f}: F(A) \to B$. Visually:
+  </p>
+
+  <!-- SVG Diagram 2: The bijection between hom-sets -->
+  <svg viewBox="0 0 560 210" style="max-width:560px; display:block; margin:1.5rem auto;" xmlns="http://www.w3.org/2000/svg" font-family="serif" font-size="16">
+    <!-- Left hom-set box -->
+    <rect x="20" y="30" width="220" height="140" rx="10" fill="#eef3f8" stroke="#2c5f8a" stroke-width="2"/>
+    <text x="130" y="22" text-anchor="middle" font-size="15" fill="#2c5f8a" font-weight="bold">B(F(A), B)</text>
+    <text x="130" y="55" text-anchor="middle" font-size="14" fill="#333">morphisms in the rich world</text>
+    <text x="130" y="85" text-anchor="middle" font-style="italic" font-size="17" fill="#333">g : F(A) → B</text>
+    <text x="130" y="115" text-anchor="middle" font-size="13" fill="#666">(homomorphisms from</text>
+    <text x="130" y="132" text-anchor="middle" font-size="13" fill="#666">the "free" object)</text>
+
+    <!-- Right hom-set box -->
+    <rect x="320" y="30" width="220" height="140" rx="10" fill="#f8eee6" stroke="#8a2c2c" stroke-width="2"/>
+    <text x="430" y="22" text-anchor="middle" font-size="15" fill="#8a2c2c" font-weight="bold">A(A, G(B))</text>
+    <text x="430" y="55" text-anchor="middle" font-size="14" fill="#333">morphisms in the simple world</text>
+    <text x="430" y="85" text-anchor="middle" font-style="italic" font-size="17" fill="#333">f : A → G(B)</text>
+    <text x="430" y="115" text-anchor="middle" font-size="13" fill="#666">(functions into the</text>
+    <text x="430" y="132" text-anchor="middle" font-size="13" fill="#666">underlying set)</text>
+
+    <!-- Double arrow (bijection) -->
+    <line x1="250" y1="88" x2="310" y2="88" stroke="#333" stroke-width="2" marker-end="url(#arrowhead5)"/>
+    <line x1="310" y1="102" x2="250" y2="102" stroke="#333" stroke-width="2" marker-end="url(#arrowhead5)"/>
+    <text x="280" y="80" text-anchor="middle" font-size="20" fill="#333">&#x2245;</text>
+
+    <!-- Labels -->
+    <text x="280" y="195" text-anchor="middle" font-size="14" fill="#555">Each morphism on one side has exactly one "transpose" on the other</text>
+  </svg>
+
+  <p>
+    Formally, if $\bar{g} = f$, then $\tilde{f} = g$. Moreover, $\bar{\tilde{f}} = f$ and $\tilde{\bar{g}} = g$. The two functions "bar" and "tilde" are inverses of each other.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>The naturality axiom</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    The definition requires the bijection to be <strong>natural</strong> in both variables. What does this mean concretely? The naturality axiom has two parts:
+  </p>
+
+  <p>
+    <strong>Naturality in $B$:</strong> If we have $g: F(A) \to B$ and $q: B \to B'$, then the transpose of the composition $q \circ g$ is $G(q) \circ \bar{g}$. In notation:
+  </p>
+  $$\overline{q \circ g} = G(q) \circ \bar{g}$$
+  <p>
+    This says: composing <em>after</em> in the rich world (with $q$) corresponds to composing <em>after</em> in the simple world (with $G(q)$).
+  </p>
+
+  <p>
+    <strong>Naturality in $A$:</strong> If we have $f: A \to G(B)$ and $p: A' \to A$, then the transpose of the composition $f \circ p$ is $\tilde{f} \circ F(p)$. In notation:
+  </p>
+  $$\widetilde{f \circ p} = \tilde{f} \circ F(p)$$
+  <p>
+    This says: composing <em>before</em> in the simple world (with $p$) corresponds to composing <em>before</em> in the rich world (with $F(p)$).
+  </p>
+
+  <div class="remark">
+    <strong>Why does naturality matter?</strong>
+    <p>
+      Without the naturality axiom, the bijection would be arbitrary -- it could be any random pairing between the two sets of morphisms. Naturality guarantees that the bijection is <strong>systematic and coherent</strong>. It is like the difference between a dictionary that translates phrases consistently versus one that gives random translations for each phrase.
+    </p>
+    <p>
+      In programming, naturality is like saying that an adapter between two APIs "commutes with composition": if you chain operations before or after applying the adapter, you get the same result.
+    </p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Detailed example: free vector spaces</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Let us see the definition in action with a concrete example. Let $k$ be a field (think of $\mathbb{R}$, the real numbers). Consider:
+  </p>
+  <ul>
+    <li>$\mathscr{A} = \mathbf{Set}$ -- the category of sets and functions.</li>
+    <li>$\mathscr{B} = \mathbf{Vect}_k$ -- the category of vector spaces over $k$ and linear transformations.</li>
+    <li>$F: \mathbf{Set} \to \mathbf{Vect}_k$ -- the <strong>free vector space</strong> functor.</li>
+    <li>$U: \mathbf{Vect}_k \to \mathbf{Set}$ -- the <strong>forgetful</strong> functor (which takes a vector space and returns its underlying set of vectors).</li>
+  </ul>
+
+  <p>
+    <strong>What is $F(S)$, the free vector space on a set $S$?</strong> Take a set, say $S = \{a, b, c\}$, and build the vector space whose basis is exactly $S$. That is, $F(S)$ consists of all formal linear combinations:
+  </p>
+  $$F(S) = \left\{ \lambda_a \cdot a + \lambda_b \cdot b + \lambda_c \cdot c \;\middle|\; \lambda_a, \lambda_b, \lambda_c \in k \right\}$$
+  <p>
+    If $S$ has 3 elements, $F(S)$ is a 3-dimensional vector space (i.e., $F(S) \cong k^3$). Each element of the set becomes a basis vector. The functor $F$ "freely generates" the vector space structure -- it adds the minimum necessary structure without imposing any extra relations among the elements.
+  </p>
+
+  <div class="remark">
+    <strong>Programming analogy: the free constructor</strong>
+    <p>
+      $F$ is like a constructor that creates an object with the minimum necessary properties. If in Python you have a type <code>Vector</code> and a list <code>["a", "b", "c"]</code>, the "free functor" would build <code>Vector(basis=["a", "b", "c"])</code> -- no additional constraints, no special relations among the elements. It is the "laziest" way to build a vector space from a set.
+    </p>
+  </div>
+
+  <p>
+    <strong>The adjunction bijection:</strong> Now let us see the bijection $F \dashv U$ in action. For any set $S$ and vector space $V$:
+  </p>
+  $$\mathbf{Vect}_k(F(S), V) \cong \mathbf{Set}(S, U(V))$$
+  <p>
+    In words: <strong>linear transformations from the free space $F(S)$ to $V$ are in bijection with set functions from $S$ to the underlying set of $V$</strong>.
+  </p>
+
+  <p>
+    Why? Let us think through a concrete example. Let $S = \{a, b\}$ and $V = \mathbb{R}^3$.
+  </p>
+  <ul>
+    <li><strong>Left side</strong>: a linear transformation $T: F(S) \to \mathbb{R}^3$. Since $F(S) \cong \mathbb{R}^2$ with basis $\{a, b\}$, a linear transformation is determined by $T(a)$ and $T(b)$, which are vectors in $\mathbb{R}^3$.</li>
+    <li><strong>Right side</strong>: a set function $f: \{a, b\} \to \mathbb{R}^3$. This is simply choosing two vectors: $f(a)$ and $f(b)$ in $\mathbb{R}^3$.</li>
+  </ul>
+  <p>
+    They are exactly the same data! A linear transformation from a free space is completely determined by what it does on the basis elements, which are exactly the elements of the original set. Giving a linear transformation $T: F(S) \to V$ is the same as giving a function $f: S \to U(V)$.
+  </p>
+
+  <div class="example">
+    <strong>Concrete example with numbers.</strong>
+    <p>Let $S = \{a, b\}$, $V = \mathbb{R}^2$. Define a function $f: S \to \mathbb{R}^2$ by:</p>
+    $$f(a) = \begin{pmatrix} 3 \\ 1 \end{pmatrix}, \quad f(b) = \begin{pmatrix} 0 \\ -2 \end{pmatrix}$$
+    <p>Its transpose $\tilde{f}: F(S) \to \mathbb{R}^2$ is the unique linear transformation such that:</p>
+    $$\tilde{f}(\lambda_1 a + \lambda_2 b) = \lambda_1 \begin{pmatrix} 3 \\ 1 \end{pmatrix} + \lambda_2 \begin{pmatrix} 0 \\ -2 \end{pmatrix}$$
+    <p>And conversely: given this linear transformation, its transpose $\bar{g}: S \to \mathbb{R}^2$ simply "restricts" to the basis elements: $\bar{g}(a) = g(a)$, $\bar{g}(b) = g(b)$.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Example: free groups</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Similarly, there is an adjunction:
+  </p>
+  $$F \dashv U: \quad \mathbf{Set} \rightleftarrows \mathbf{Grp}$$
+  <p>
+    where $U: \mathbf{Grp} \to \mathbf{Set}$ is the forgetful functor (takes a group and returns its underlying set of elements) and $F: \mathbf{Set} \to \mathbf{Grp}$ is the free group functor.
+  </p>
+
+  <p>
+    <strong>What is the free group $F(S)$?</strong> Given a set $S$, the free group $F(S)$ is the group formed by all the "words" you can write using the elements of $S$ and their inverses, where the group operation is concatenation. For example, if $S = \{a, b\}$, some elements of $F(S)$ are:
+  </p>
+  $$a, \quad b, \quad ab, \quad a^{-1}, \quad aba^{-1}b^{-2}, \quad e \text{ (the empty word = identity)}$$
+  <p>
+    The only simplification allowed is canceling an element with its inverse: $aa^{-1} = e$, $b^{-1}b = e$. There is <em>no other relation</em>. It is the "freest possible" group generated by the elements of $S$.
+  </p>
+
+  <p>
+    The adjunction bijection says:
+  </p>
+  $$\mathbf{Grp}(F(S), H) \cong \mathbf{Set}(S, U(H))$$
+  <p>
+    In words: <strong>a group homomorphism from the free group $F(S)$ to a group $H$ is determined by (and is the same as) a set function from $S$ to the underlying set of $H$</strong>.
+  </p>
+  <p>
+    Why? Because a homomorphism $\phi: F(S) \to H$ is completely determined by the images $\phi(s)$ for $s \in S$ -- since any word can be reconstructed from its letters and the group operation. And the images $\phi(s)$ are simply a function $S \to U(H)$.
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>The general pattern: free &#x22A3; forgetful</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    The two previous examples are instances of a vast pattern. Whenever you have a category of "structured objects" (groups, rings, vector spaces, topological spaces, etc.) and a forgetful functor $U$ that "throws away" that structure, there is (almost always) a free functor $F$ that is its left adjoint:
+  </p>
+  $$F \dashv U$$
+
+  <p>
+    More examples from the book:
+  </p>
+  <ul>
+    <li><strong>Abelianization:</strong> There is an adjunction $F \dashv U: \mathbf{Grp} \rightleftarrows \mathbf{Ab}$, where $U$ includes abelian groups into groups, and $F(G) = G_{\text{ab}} = G / [G,G]$ is the abelianization (the "best" abelian group obtained from $G$, by forcing all elements to commute). The bijection says: a homomorphism $G_{\text{ab}} \to A$ (with $A$ abelian) is the same as a homomorphism $G \to A$.</li>
+    <li><strong>Groups and monoids:</strong> The inclusion functor $U: \mathbf{Grp} \hookrightarrow \mathbf{Mon}$ (every group is a monoid) has both a left adjoint $F$ (which adds inverses) and a right adjoint $R$ (which extracts the invertible elements).</li>
+    <li><strong>Discrete/indiscrete topology:</strong> The forgetful functor $U: \mathbf{Top} \to \mathbf{Set}$ has a left adjoint $D$ (the discrete topology -- all subsets are open) and a right adjoint $I$ (the indiscrete topology -- only $\varnothing$ and the whole space are open): $D \dashv U \dashv I$.</li>
+  </ul>
+
+  <div class="remark">
+    <strong>What do all these examples have in common?</strong>
+    <p>
+      In every case, the left adjoint $F$ <strong>freely builds the minimum structure</strong>, and the right adjoint $G$ (or $U$) <strong>forgets the structure</strong>. The left adjoint always produces the "best solution from the left": the freest object, the most economical one, the one that imposes no unnecessary restrictions. That is why it is called "left" -- it approaches the problem "from the left."
+    </p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Example: product and exponential (currying)</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    This example is especially relevant for programmers. Fix a set $B$. Consider two functors $\mathbf{Set} \to \mathbf{Set}$:
+  </p>
+  <ul>
+    <li>$(-) \times B$: takes a set $A$ and produces $A \times B$ (the Cartesian product).</li>
+    <li>$(-)^B$: takes a set $C$ and produces $C^B$ (the set of functions from $B$ to $C$).</li>
+  </ul>
+  <p>
+    It turns out there is an adjunction:
+  </p>
+  $$(-) \times B \;\dashv\; (-)^B$$
+  <p>
+    The bijection says:
+  </p>
+  $$\mathbf{Set}(A \times B, C) \cong \mathbf{Set}(A, C^B)$$
+  <p>
+    In words: <strong>a function of two arguments $A \times B \to C$ is the same as a function of one argument $A \to C^B$ that returns a function</strong>.
+  </p>
+
+  <p>
+    This is exactly <strong>currying</strong>! In programming:
+  </p>
+  <ul>
+    <li>A function <code>f(a, b) -> c</code> is the same as a function <code>g(a) -> (b -> c)</code>.</li>
+    <li>In Python: <code>lambda a, b: a + b</code> is "the same as" <code>lambda a: lambda b: a + b</code>.</li>
+    <li>In Haskell, currying is automatic: <code>add :: Int -> Int -> Int</code> is <code>add :: Int -> (Int -> Int)</code>.</li>
+  </ul>
+
+  <p>
+    The fact that currying is an adjunction explains why it works so naturally and why it appears in so many contexts. It is not a programming trick -- it is a fundamental property of set theory (and more generally, of any <strong>Cartesian closed category</strong>).
+  </p>
+
+  <!-- ============================================================ -->
+  <h2>Initial and terminal objects as adjoints</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    Even simple concepts like initial and terminal objects are instances of adjunctions. Let $\mathbf{1}$ be the category with a single object and a single morphism (the identity). Then:
+  </p>
+  <ul>
+    <li>There is a unique functor $!: \mathscr{A} \to \mathbf{1}$ (which sends everything to the single object of $\mathbf{1}$).</li>
+    <li>A functor $\mathbf{1} \to \mathscr{A}$ is essentially an object of $\mathscr{A}$ (the object to which the single object of $\mathbf{1}$ is mapped).</li>
+    <li>A <strong>left adjoint</strong> of $!$ is an initial object of $\mathscr{A}$.</li>
+    <li>A <strong>right adjoint</strong> of $!$ is a terminal object of $\mathscr{A}$.</li>
+  </ul>
+
+  <div class="definition">
+    <strong>Definition 2.1.7 (Initial and terminal objects).</strong>
+    An object $I \in \mathscr{A}$ is <strong>initial</strong> if for every $A \in \mathscr{A}$, there exists exactly one morphism $I \to A$. An object $T \in \mathscr{A}$ is <strong>terminal</strong> if for every $A \in \mathscr{A}$, there exists exactly one morphism $A \to T$.
+  </div>
+
+  <p>Examples:</p>
+  <ul>
+    <li>In $\mathbf{Set}$: the empty set $\varnothing$ is initial (there is a unique function $\varnothing \to S$ for every $S$), and any one-element set $\{*\}$ is terminal.</li>
+    <li>In $\mathbf{Grp}$: the trivial group $\{e\}$ is both initial and terminal (it is called a <strong>zero object</strong>).</li>
+    <li>In $\mathbf{Ring}$: $\mathbb{Z}$ is initial (there is a unique ring homomorphism $\mathbb{Z} \to R$ for every ring $R$).</li>
+  </ul>
+
+  <!-- ============================================================ -->
+  <h2>The "best solution" interpretation</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    There is a very intuitive way to think about left adjoints: as <strong>the best possible solution to an approximation problem</strong>.
+  </p>
+
+  <p>
+    Think about the free group $F(S)$. The "problem" is: <em>given a set $S$, what is the group that best represents it?</em> There are many groups that "contain" $S$ in some form. But $F(S)$ is the "best" in a precise sense: any other group $H$ that receives a map from $S$ receives it <strong>through</strong> $F(S)$.
+  </p>
+
+  <p>
+    It is like a <strong>universal adapter</strong>. If you want to connect a set $S$ with any group $H$ (via a function $S \to U(H)$), the free group $F(S)$ is the central "hub" through which all connections pass. The map $S \to U(H)$ factors uniquely as $S \to U(F(S)) \to U(H)$, where the first map is the canonical inclusion and the second comes from the unique homomorphism $F(S) \to H$.
+  </p>
+
+  <div class="remark">
+    <strong>Analogy: universal interchange format</strong>
+    <p>
+      Think of JSON as an interchange format for structured data. If you have data in Python and want to send it to JavaScript, you could create a direct Python-to-JavaScript converter. But it is more practical to have an intermediate format: Python-to-JSON-to-JavaScript. JSON plays the role of the "free object" -- it is the most generic representation, without committing to any particular language. The free functor "serializes" to this universal format, and homomorphisms from the free object "deserialize" toward the concrete destination.
+    </p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Basic properties</h2>
+  <!-- ============================================================ -->
+
+  <div class="lemma">
+    <strong>Lemma 2.1.8 (Uniqueness of initial objects).</strong>
+    If $I$ and $I'$ are both initial objects of a category, then there exists a unique isomorphism $I \to I'$. In particular, $I \cong I'$.
+    <p><em>Proof:</em> Since $I$ is initial, there is a unique map $f: I \to I'$. Since $I'$ is initial, there is a unique map $f': I' \to I$. Now, $f' \circ f$ and $1_I$ are both maps $I \to I$, and since $I$ is initial, there is only one map $I \to I$. Therefore, $f' \circ f = 1_I$. Similarly, $f \circ f' = 1_{I'}$. Thus, $f$ is an isomorphism.</p>
+  </div>
+
+  <div class="remark">
+    <strong>Composition of adjunctions (Remark 2.1.11)</strong>
+    <p>
+      If $F \dashv G$ between $\mathscr{A}$ and $\mathscr{A}'$, and $F' \dashv G'$ between $\mathscr{A}'$ and $\mathscr{A}''$, then $F' \circ F \dashv G \circ G'$ between $\mathscr{A}$ and $\mathscr{A}''$. This is verified directly: $$\mathscr{A}''(F'(F(A)), A'') \cong \mathscr{A}'(F(A), G'(A'')) \cong \mathscr{A}(A, G(G'(A'')))$$
+      naturally in $A$ and $A''$. Adjunctions compose like links in a chain.
+    </p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Summary: what does an adjunction capture?</h2>
+  <!-- ============================================================ -->
+
+  <p>
+    An adjunction $F \dashv G$ says that $F$ and $G$ are the "best possible pair" of translators between two worlds. They are not exact inverses, but they satisfy something almost as good: there is a natural correspondence between the maps "through" $F$ and the maps "through" $G$.
+  </p>
+
+  <table>
+    <tr><th>Concept</th><th>Description</th><th>Example</th></tr>
+    <tr><td>Left adjoint $F$</td><td>Freely builds structure</td><td>Free group, free vector space</td></tr>
+    <tr><td>Right adjoint $G$</td><td>Forgets structure</td><td>Forgetful functor $U$</td></tr>
+    <tr><td>Bijection</td><td>$\mathscr{B}(F(A),B) \cong \mathscr{A}(A, G(B))$</td><td>Homomorphisms $\cong$ functions</td></tr>
+    <tr><td>Transpose</td><td>Passing a map from one side to the other</td><td>Extending linearly / restricting to basis</td></tr>
+    <tr><td>Naturality</td><td>The bijection is coherent</td><td>Composing before/after commutes</td></tr>
+  </table>
+
+  <!-- ============================================================ -->
+  <h2>Quizzes</h2>
+  <!-- ============================================================ -->
+
+  <div class="quiz">
+    <p class="quiz-question">1. In an adjunction $F \dashv G$ with $F: \mathscr{A} \to \mathscr{B}$ and $G: \mathscr{B} \to \mathscr{A}$, the fundamental bijection is...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$\mathscr{A}(F(A), B) \cong \mathscr{B}(A, G(B))$</li>
+      <li data-correct="true">$\mathscr{B}(F(A), B) \cong \mathscr{A}(A, G(B))$</li>
+      <li data-correct="false">$\mathscr{A}(A, F(B)) \cong \mathscr{B}(G(A), B)$</li>
+      <li data-correct="false">$\mathscr{B}(G(B), A) \cong \mathscr{A}(B, F(A))$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The bijection goes between B(F(A), B) and A(A, G(B)). The left adjoint F appears in the left position of the first hom-set, and the right adjoint G appears in the right position of the second."
+      data-incorrect="Not quite. Remember: in the bijection, F goes 'outward' in the target category B, and G goes 'inward' in the source category A. The correct form is B(F(A), B) ≅ A(A, G(B)), where F(A) and B live in B, and A and G(B) live in A.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. Let $F: \mathbf{Set} \to \mathbf{Vect}_\mathbb{R}$ be the free vector space functor and $U$ the forgetful functor. If $S = \{x, y, z\}$, what is the dimension of $F(S)$?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">1</li>
+      <li data-correct="false">2</li>
+      <li data-correct="true">3</li>
+      <li data-correct="false">Infinite</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The free vector space on a set of 3 elements has dimension 3. Each element of the set becomes a basis vector, so F({x,y,z}) ≅ R^3."
+      data-incorrect="The free vector space F(S) has the elements of S as its basis. If S has 3 elements, then F(S) has 3 basis vectors, and therefore dimension 3. Think: F(S) ≅ R^|S|.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. The adjunction $(-) \times B \dashv (-)^B$ in $\mathbf{Set}$ corresponds in programming to...</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Class inheritance</li>
+      <li data-correct="true">Currying: transforming a two-argument function into a function that returns a function</li>
+      <li data-correct="false">Pattern matching</li>
+      <li data-correct="false">Recursion</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The bijection Set(A × B, C) ≅ Set(A, C^B) says exactly that a function f(a,b) = c is the same as a function g(a) = (b ↦ c). That is currying. In Haskell, curry and uncurry are the two sides of this bijection."
+      data-incorrect="The bijection Set(A × B, C) ≅ Set(A, C^B) transforms a two-argument function (a,b) ↦ c into a one-argument function a ↦ (b ↦ c), which returns a function. This is exactly currying, a fundamental concept in functional programming.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">4. If $F \dashv G$ and $F' \dashv G'$ are composable adjunctions, what is the composite adjunction?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">$G \circ G' \dashv F' \circ F$</li>
+      <li data-correct="true">$F' \circ F \dashv G \circ G'$</li>
+      <li data-correct="false">$F \circ F' \dashv G' \circ G$</li>
+      <li data-correct="false">$F' \circ G \dashv G' \circ F$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The left adjoints compose in the same order (F' ∘ F), and the right adjoints compose in reverse order (G ∘ G'). This is because the right adjoint 'undoes' what the left adjoint did, step by step in reverse -- like peeling layers off an onion."
+      data-incorrect="When composing adjunctions F ⊣ G (between A and A') and F' ⊣ G' (between A' and A''), the left adjoints compose as F' ∘ F (first F, then F'), and the right adjoints compose in reverse order as G ∘ G' (first G', then G). This gives F' ∘ F ⊣ G ∘ G'.">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">5. Why does the forgetful functor $\mathbf{Field} \to \mathbf{Set}$ (from fields to sets) NOT have a left adjoint?</p>
+    <ul class="quiz-options">
+      <li data-correct="false">Because the category of fields is too large</li>
+      <li data-correct="false">Because there are no functors between $\mathbf{Field}$ and $\mathbf{Set}$</li>
+      <li data-correct="true">Because field theory is not an algebraic theory -- the operation $x \mapsto x^{-1}$ is not defined for all $x$ (only for $x \neq 0$)</li>
+      <li data-correct="false">Because every forgetful functor lacks a left adjoint</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! 'Free' left adjoints exist for algebraic theories, where operations are defined on the entire set and equations hold everywhere. Fields violate this: the multiplicative inverse operation $x^{-1}$ only makes sense when $x \neq 0$. This makes it impossible to construct a 'free field' on an arbitrary set."
+      data-incorrect="The key reason is that fields do not form an algebraic theory. In an algebraic theory (groups, rings, vector spaces...), operations are defined for all elements. But in a field, the operation $x \mapsto x^{-1}$ only exists for $x \neq 0$. This partiality prevents the construction of a 'free field.' Note: it is NOT true that every forgetful functor lacks a left adjoint -- most of them do have one!">
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">6. In the free group adjunction $F \dashv U: \mathbf{Set} \rightleftarrows \mathbf{Grp}$, the transpose of a function $f: S \to U(H)$ is...</p>
+    <ul class="quiz-options">
+      <li data-correct="true">The unique homomorphism $\tilde{f}: F(S) \to H$ that extends $f$, i.e., $\tilde{f}(s) = f(s)$ for all $s \in S$</li>
+      <li data-correct="false">An arbitrary function $U(F(S)) \to U(H)$</li>
+      <li data-correct="false">An isomorphism $F(S) \cong H$</li>
+      <li data-correct="false">The inverse function $H \to F(S)$</li>
+    </ul>
+    <div class="quiz-feedback"
+      data-correct="Correct! The transpose of f: S → U(H) is the unique group homomorphism that 'extends' f to the free group. Since F(S) is freely generated by S, once you know what happens to the generators (given by f), the homomorphism is completely determined. This is the essence of the universal property of the free group."
+      data-incorrect="The transpose takes a set function f: S → U(H) and produces the unique group homomorphism F(S) → H that agrees with f on the generators. It is not an arbitrary function, not an isomorphism, and not an inverse. It is the 'free extension' of f to the free group.">
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Reading Assignment</h2>
+  <!-- ============================================================ -->
+
+  <div class="remark">
+    <strong>Primary source</strong>
+    <p>Read from Leinster's book:</p>
+    <ul>
+      <li><strong>Section 2.1</strong> (pp. 41--50):
+        <ul>
+          <li>Definition 2.1.1 -- the definition of adjunction, with the transpose notation</li>
+          <li>Remarks 2.1.2 -- the naturality axiom and the ubiquity of adjoints</li>
+          <li>Examples 2.1.3 -- free &#x22A3; forgetful: free vector spaces, free groups, abelianization, groups and monoids</li>
+          <li>Example 2.1.5 -- discrete/indiscrete topology: $D \dashv U \dashv I$</li>
+          <li>Example 2.1.6 -- currying as an adjunction: $(-) \times B \dashv (-)^B$</li>
+          <li>Example 2.1.9 -- initial and terminal objects as adjunctions with the category $\mathbf{1}$</li>
+        </ul>
+      </li>
+    </ul>
+    <p><strong>Pay special attention to:</strong> the bijection in the free vector space case (pp. 43--44). Leinster verifies it explicitly, showing that the two "bar" functions are inverses. Understanding this concrete calculation is essential before moving on to the abstract machinery of units and counits in the next lesson.</p>
+    <p><strong>You can skim:</strong> Remark 2.1.4 on algebraic theories, if you are not interested in abstract logic. The important takeaway is the conclusion: forgetful functors for algebraic theories always have a left adjoint.</p>
+  </div>
+
+  <div class="ask-reminder">
+    Something unclear? Adjunctions are the most important concept in this course. Don't hesitate to ask -- write your question in the chat and we'll work through it together. If the bijection $\mathscr{B}(F(A), B) \cong \mathscr{A}(A, G(B))$ still feels abstract, ask for more concrete examples with numbers.
+  </div>
+
+  <div class="nav-links">
+    <a href="0004-natural-transformations.html">&larr; Lesson 4: Natural Transformations</a>
+    <a href="../../index.html">Home</a>
+    <a href="0006-adjunctions-units-counits.html">Lesson 6: Units and Counits &rarr;</a>
+  </div>
+
+  <style>
+    table { border-collapse: collapse; margin: 0.5rem 0; font-family: var(--sans); font-size: 0.9rem; }
+    td, th { padding: 0.4rem 0.8rem; vertical-align: top; border: 1px solid var(--border); }
+    th { background: var(--accent-light); text-align: left; }
+    td:first-child { white-space: nowrap; }
+    blockquote { border-left: 4px solid #2c5f8a; padding: 0.5rem 1rem; margin: 1rem 0; background: #f4f8fb; font-style: italic; }
+  </style>
+</body>
+</html>
